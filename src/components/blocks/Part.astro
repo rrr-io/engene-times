@@ -1,0 +1,63 @@
+---
+/**
+ * Sub-chapter heading inside a long feature (e.g. the four parts of
+ * Voice of ENGENEs). Smaller than ChapterHead, revealed from a mask on scroll.
+ *
+ *   <Part number="3.1" title="Fanbases">Optional one-line intro.</Part>
+ */
+interface Props {
+  number?: string;
+  title: string;
+}
+const { number, title } = Astro.props;
+---
+
+<div class="part" data-motion="reveal">
+  {number && (
+    <span class="mask">
+      <span class="num rv">{number}</span>
+    </span>
+  )}
+  <span class="mask">
+    <span class="rv">
+      <h3 class="serif">{title}</h3>
+    </span>
+  </span>
+  <div class="intro">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .part {
+    display: grid;
+    gap: 6px;
+    margin: clamp(56px, 7vw, 96px) 0 28px;
+    padding-top: 20px;
+    border-top: 1.5px solid var(--line);
+  }
+  .mask {
+    overflow: hidden;
+    display: block;
+  }
+  .mask > span {
+    display: block;
+  }
+  .num {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--red);
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(36px, 5vw, 60px);
+    line-height: 1;
+  }
+  .intro :global(p),
+  .intro:not(:empty) {
+    margin: 6px 0 0;
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 62ch;
+  }
+</style>
