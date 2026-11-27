@@ -20,3 +20,4 @@ export { default as IlyHero } from './IlyHero.astro';
 export { default as Letters } from './Letters.astro';
 export { default as Timeline } from './Timeline.astro';
 export { default as ChapterHead } from './ChapterHead.astro';
+export { default as Part } from './Part.astro';

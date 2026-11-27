@@ -29,15 +29,26 @@ Small italic note marking placeholder content. Delete it when real content arriv
 ### `<MemberSpotlight>`
 
 Pinned horizontal reel, one panel per member (line-up from `src/data/members.ts`).
-Each panel unlocks that member's photocard. Use with `hideHead: true`.
+Each panel unlocks that member's photocard. Give it a heading in one of two ways:
+
+- `head={props.feature}` uses the feature's own chapter heading (set `hideHead: true`), or
+- put a `<Part>` inside it when the reel is one part of a longer feature.
 
 ```mdx
 <MemberSpotlight
-  head={props.feature}
   note="Optional small note"
+  label="member fanbase spotlight"
   panels={[{ member: 'Jay', account: '@account', qa: [{ q: 'How it started', a: '…' }] }]}
-/>
+>
+  <Part number="3.2" title="Member Fanbases">
+    Optional intro.
+  </Part>
+</MemberSpotlight>
 ```
+
+### `<Part number="3.1" title="…">intro</Part>`
+
+Sub-chapter heading for long features with several parts (e.g. Voice of ENGENEs).
 
 ### `<TeamGrid people={[{ role, name, note?, image? }]} />`
 

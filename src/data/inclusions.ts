@@ -2,8 +2,10 @@
  * Inclusions: the digital collectibles readers unlock while reading.
  *
  * Every feature can reference one inclusion id in its frontmatter
- * (`inclusion: ticket`). Member photocards are unlocked one by one by the
- * Members Spotlight panels instead (see MemberSpotlight.astro).
+ * (`inclusion: ticket-01`). Member photocards are unlocked one by one by the
+ * Member Fanbases reel in Voice of ENGENEs instead (see MemberSpotlight.astro).
+ *
+ * The order of this list is the order of the cards in the Collection binder.
  *
  * `face` is what the card shows big on its front: a short text or symbol for
  * now; it can become an image path once designers deliver the artwork
@@ -36,8 +38,18 @@ export const INCLUSIONS: Inclusion[] = [
     kind: 'Ticket',
     label: 'Issue 01',
     face: '01',
-    from: 'Editorial Note',
-    anchor: 'editorial-note',
+    from: 'Editor-in-Chief’s Note',
+    anchor: 'editors-note',
+    light: true,
+  },
+  {
+    id: 'sticker-home',
+    issue: ISSUE_01,
+    kind: 'Sticker',
+    label: 'Six years',
+    face: '⌂',
+    from: 'Our Home',
+    anchor: 'our-home',
     light: true,
   },
   ...MEMBERS.map((m): Inclusion => ({
@@ -46,19 +58,9 @@ export const INCLUSIONS: Inclusion[] = [
     kind: 'Photocard',
     label: m,
     face: m[0],
-    from: 'Members Spotlight',
-    anchor: 'members-spotlight',
+    from: 'Voice of ENGENEs',
+    anchor: 'voice-of-engenes',
   })),
-  {
-    id: 'sticker-about',
-    issue: ISSUE_01,
-    kind: 'Sticker',
-    label: 'Our home',
-    face: '♡',
-    from: 'About Us',
-    anchor: 'about-us',
-    light: true,
-  },
   {
     id: 'stickers-voices',
     issue: ISSUE_01,
@@ -80,16 +82,6 @@ export const INCLUSIONS: Inclusion[] = [
     light: true,
   },
   {
-    id: 'sticker-dev',
-    issue: ISSUE_01,
-    kind: 'Sticker',
-    label: 'Hello, ENGENE',
-    face: '</>',
-    from: 'Web Developers’ Corner',
-    anchor: 'web-developers-corner',
-    light: true,
-  },
-  {
     id: 'pc-anniversary',
     issue: ISSUE_01,
     kind: 'Photocard',
@@ -97,6 +89,26 @@ export const INCLUSIONS: Inclusion[] = [
     face: '6',
     from: 'ILY, ENHYPEN.',
     anchor: 'ily-enhypen',
+  },
+  {
+    id: 'sticker-dev',
+    issue: ISSUE_01,
+    kind: 'Sticker',
+    label: 'Hello, ENGENE',
+    face: '</>',
+    from: 'Developer’s Note',
+    anchor: 'developers-note',
+    light: true,
+  },
+  {
+    id: 'sticker-about',
+    issue: ISSUE_01,
+    kind: 'Sticker',
+    label: 'Our home',
+    face: '♡',
+    from: 'About Us',
+    anchor: 'about-us',
+    light: true,
   },
 ];
 

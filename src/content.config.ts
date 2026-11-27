@@ -54,7 +54,7 @@ const features = defineCollection({
     titleEm: z.string().optional(),
     /** One line for the table of contents. */
     summary: z.string(),
-    /** Anchor id used in URLs and the table of contents, e.g. "members-spotlight". */
+    /** Anchor id used in URLs and the table of contents, e.g. "voice-of-engenes". */
     anchor: z.string(),
     /** Background of the whole feature section. */
     theme: z.enum(['paper', 'sand', 'night', 'crimson']).default('paper'),

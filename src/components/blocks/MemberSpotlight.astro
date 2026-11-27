@@ -1,12 +1,16 @@
 ---
 /**
- * Members Spotlight: one full-width panel per fan account. While the section is
+ * Member spotlight reel: one full-width panel per member (used for the
+ * Member Fanbases part of Voice of ENGENEs). While the section is
  * pinned, scrolling down moves the panels sideways ("hreel" in scripts/motion.ts).
  * Without motion it falls back to a native horizontal scroller with snapping.
  *
  * Each panel unlocks that member's photocard when it is on screen.
  *
  *   <MemberSpotlight head={props.feature} panels={[{ member: 'Jungwon', account: '@…', qa: [{ q: '…', a: '…' }] }]} />
+ *
+ * Or put a <Part> inside it as a sub-heading:
+ *   <MemberSpotlight panels={…}><Part number="3.2" title="Member Fanbases" /></MemberSpotlight>
  *
  * `head` takes the feature frontmatter (available as `props.feature` in MDX) so
  * the chapter heading sits inside the pinned section. Use `hideHead: true` in
@@ -31,13 +35,15 @@ interface Props {
   head?: { number: string; title: string; titleEm?: string };
   panels?: Panel[];
   note?: string;
+  /** Small label on each panel, e.g. "member fanbase spotlight". */
+  label?: string;
 }
-const { head, panels = [], note } = Astro.props;
+const { head, panels = [], note, label = 'member fanbase spotlight' } = Astro.props;
 
 const PLACEHOLDER: QA[] = [
-  { q: 'How it started', a: 'Answer from the fan account goes here.' },
-  { q: 'A moment we keep', a: 'Answer from the fan account goes here.' },
-  { q: 'What he means to us', a: 'Answer from the fan account goes here.' },
+  { q: 'How it started', a: 'Answer from the fanbase goes here.' },
+  { q: 'A moment we keep', a: 'Answer from the fanbase goes here.' },
+  { q: 'What he means to us', a: 'Answer from the fanbase goes here.' },
 ];
 
 const items = MEMBERS.map((m) => {
@@ -49,6 +55,8 @@ const items = MEMBERS.map((m) => {
 <div class="spot bleed" data-motion="hreel">
   <div class="wrap head">
     {head && <ChapterHead number={head.number} title={head.title} titleEm={head.titleEm} />}
+    {/* Optional custom heading, e.g. a <Part> when the reel is one part of a feature. */}
+    <slot />
     <div class="meta">
       <span class="count serif" data-count>
         1 / {items.length}
@@ -61,7 +69,7 @@ const items = MEMBERS.map((m) => {
       <article class="panel" data-panel data-unlock={`pc-${memberSlug(it.member)}`}>
         <div>
           <span class="idx">
-            {i + 1} of {items.length} · fan account spotlight
+            {i + 1} of {items.length} · {label}
           </span>
           <h3 class="name serif" data-drift>
             {it.member}
@@ -73,7 +81,7 @@ const items = MEMBERS.map((m) => {
               {it.member[0]}
             </div>
             <div>
-              <strong>{it.account ?? `Fan account for ${it.member}`}</strong>
+              <strong>{it.account ?? `Fanbase for ${it.member}`}</strong>
               <br />
               <span class="sample">Account photo and credit go here</span>
             </div>

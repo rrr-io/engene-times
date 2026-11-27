@@ -1,6 +1,6 @@
 /**
  * Current ENHYPEN members, in the order used across the site
- * (Members Spotlight panels, photocards in the Collection).
+ * (Member Fanbases reel, photocards in the Collection).
  *
  * Update this list if the line-up changes: photocards and spotlight panels are
  * generated from it.

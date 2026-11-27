@@ -181,7 +181,7 @@ function init() {
     });
   });
 
-  // Pinned horizontal reel (Members Spotlight).
+  // Pinned horizontal reel (Member Fanbases in Voice of ENGENEs).
   all('[data-motion~="hreel"]').forEach((section) => {
     const track = section.querySelector<HTMLElement>('[data-track]');
     if (!track) return;
