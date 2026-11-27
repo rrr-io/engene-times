@@ -1,0 +1,19 @@
+---
+/**
+ * Invisible marker: when it scrolls into view, the inclusion is unlocked
+ * (see scripts/unlocks.ts). FeatureSection adds one at the end of each feature
+ * that declares `inclusion:` in its frontmatter.
+ */
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<div class="sentinel bleed" data-unlock={id} aria-hidden="true"></div>
+
+<style>
+  .sentinel {
+    height: 2px;
+  }
+</style>

@@ -1,0 +1,90 @@
+# Branch previews (sandbox environments).
+#
+# Every push to a branch other than main builds the site under the path
+# /<branch-slug>/ and uploads it to /srv/engene-times-previews/<branch-slug>
+# on the server. The result is served at:
+#
+#   https://<PREVIEW_DOMAIN>/<branch-slug>/
+#
+# The link appears in the job summary and, on pull requests, as a
+# "View deployment" button (GitHub environment "preview").
+# Previews show a red banner and are hidden from search engines.
+# Deleting the branch removes its preview (see cleanup-preview.yml).
+name: Deploy preview
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+# A newer push to the same branch cancels the older preview build.
+concurrency:
+  group: preview-${{ github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  deployments: write
+
+env:
+  PREVIEW_DOMAIN: ${{ vars.PREVIEW_DOMAIN || 'preview.engenetimes.com' }}
+  PREVIEW_ROOT: /srv/engene-times-previews
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    environment:
+      name: preview
+      url: ${{ steps.slug.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute preview path
+        id: slug
+        run: |
+          slug="$(.github/scripts/branch-slug.sh "$GITHUB_REF_NAME")"
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"
+          echo "url=https://$PREVIEW_DOMAIN/$slug/" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Type-check content and components
+        run: npm run check
+
+      - name: Build for the preview path
+        run: npm run build
+        env:
+          SITE_URL: https://${{ env.PREVIEW_DOMAIN }}
+          BASE_PATH: /${{ steps.slug.outputs.slug }}/
+          PUBLIC_PREVIEW_BRANCH: ${{ github.ref_name }}
+          PUBLIC_PREVIEW_SHA: ${{ github.sha }}
+
+      - uses: ./.github/actions/setup-ssh
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ vars.SSH_PORT || '22' }}
+          private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Upload to the server
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SLUG: ${{ steps.slug.outputs.slug }}
+        run: |
+          ssh "$SSH_USER@deploy-target" "mkdir -p '$PREVIEW_ROOT/$SLUG'"
+          rsync -az --delete --delay-updates dist/ "$SSH_USER@deploy-target:$PREVIEW_ROOT/$SLUG/"
+
+      - name: Summary
+        env:
+          URL: ${{ steps.slug.outputs.url }}
+        run: |
+          {
+            echo "### Preview ready"
+            echo ""
+            echo "Branch \`$GITHUB_REF_NAME\` → $URL"
+          } >> "$GITHUB_STEP_SUMMARY"

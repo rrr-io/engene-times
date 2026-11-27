@@ -1,0 +1,51 @@
+# ENGENE TIMES — blocks to add to the server Caddyfile (/srv/caddy/Caddyfile).
+# Caddy runs in Docker with /srv mounted at the same path, so these paths work
+# inside the container too. Replace the domains if you use different ones, and
+# keep them in sync with the PROD_DOMAIN / PREVIEW_DOMAIN repository variables.
+
+# ---------------------------------------------------------------- production
+engenetimes.com {
+	root * /srv/engene-times/site
+	encode zstd gzip
+
+	# Hashed build assets never change: cache them for a year.
+	@assets path /_astro/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	file_server
+
+	handle_errors {
+		@notfound expression {err.status_code} == 404
+		rewrite @notfound /404.html
+		file_server
+	}
+}
+
+# www → main domain (permanent redirect, keeps the path)
+www.engenetimes.com {
+	redir https://engenetimes.com{uri} permanent
+}
+
+# ---------------------------------------------------------- branch previews
+# Every branch lives in its own folder: https://preview.engenetimes.com/<branch-slug>/
+preview.engenetimes.com {
+	root * /srv/engene-times-previews
+	encode zstd gzip
+
+	# Previews are sandboxes: keep them out of search engines.
+	header X-Robots-Tag "noindex, nofollow"
+
+	# Optional: protect previews with a password. Generate the hash with
+	#   docker exec caddy caddy hash-password
+	# basic_auth {
+	# 	engene <paste-hash-here>
+	# }
+
+	# The root URL lists all live previews, one folder per branch.
+	file_server browse
+
+	handle_errors {
+		@notfound expression {err.status_code} == 404
+		respond "This preview does not exist (yet). Push to the branch and wait for the workflow." 404
+	}
+}

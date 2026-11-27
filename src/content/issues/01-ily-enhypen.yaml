@@ -1,0 +1,12 @@
+# Issue 01 — the 6th anniversary edition.
+# The file name (without .yaml) is the issue id used in URLs: /issues/01-ily-enhypen
+number: '01'
+title: "ILY,\nENHYPEN."
+subtitle: Our home.
+edition: 6th anniversary edition
+month: November 2026
+standfirst: >-
+  A digital fanzine made by ENGENEs, for ENGENEs. Scroll through seven features, open the
+  letters, and collect the photocards hidden inside.
+finale: pc-anniversary
+status: current

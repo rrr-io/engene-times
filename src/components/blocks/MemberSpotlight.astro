@@ -1,0 +1,194 @@
+---
+/**
+ * Members Spotlight: one full-width panel per fan account. While the section is
+ * pinned, scrolling down moves the panels sideways ("hreel" in scripts/motion.ts).
+ * Without motion it falls back to a native horizontal scroller with snapping.
+ *
+ * Each panel unlocks that member's photocard when it is on screen.
+ *
+ *   <MemberSpotlight head={props.feature} panels={[{ member: 'Jungwon', account: '@…', qa: [{ q: '…', a: '…' }] }]} />
+ *
+ * `head` takes the feature frontmatter (available as `props.feature` in MDX) so
+ * the chapter heading sits inside the pinned section. Use `hideHead: true` in
+ * that feature's frontmatter to avoid a second heading.
+ *
+ * Members without an entry in `panels` get a placeholder panel, so the reel
+ * always shows the whole current line-up from src/data/members.ts.
+ */
+import { MEMBERS, memberSlug } from '../../data/members';
+import ChapterHead from './ChapterHead.astro';
+
+interface QA {
+  q: string;
+  a: string;
+}
+interface Panel {
+  member: string;
+  account?: string;
+  qa?: QA[];
+}
+interface Props {
+  head?: { number: string; title: string; titleEm?: string };
+  panels?: Panel[];
+  note?: string;
+}
+const { head, panels = [], note } = Astro.props;
+
+const PLACEHOLDER: QA[] = [
+  { q: 'How it started', a: 'Answer from the fan account goes here.' },
+  { q: 'A moment we keep', a: 'Answer from the fan account goes here.' },
+  { q: 'What he means to us', a: 'Answer from the fan account goes here.' },
+];
+
+const items = MEMBERS.map((m) => {
+  const p = panels.find((x) => x.member === m);
+  return { member: m, account: p?.account, qa: p?.qa ?? PLACEHOLDER };
+});
+---
+
+<div class="spot bleed" data-motion="hreel">
+  <div class="wrap head">
+    {head && <ChapterHead number={head.number} title={head.title} titleEm={head.titleEm} />}
+    <div class="meta">
+      <span class="count serif" data-count>
+        1 / {items.length}
+      </span>
+      {note && <span class="sample">{note}</span>}
+    </div>
+  </div>
+  <div class="track" data-track>
+    {items.map((it, i) => (
+      <article class="panel" data-panel data-unlock={`pc-${memberSlug(it.member)}`}>
+        <div>
+          <span class="idx">
+            {i + 1} of {items.length} · fan account spotlight
+          </span>
+          <h3 class="name serif" data-drift>
+            {it.member}
+          </h3>
+        </div>
+        <div class="fan">
+          <div class="who">
+            <div class="mono" aria-hidden="true">
+              {it.member[0]}
+            </div>
+            <div>
+              <strong>{it.account ?? `Fan account for ${it.member}`}</strong>
+              <br />
+              <span class="sample">Account photo and credit go here</span>
+            </div>
+          </div>
+          <dl>
+            {it.qa.map((x) => (
+              <div>
+                <dt>{x.q}</dt>
+                <dd>{x.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </article>
+    ))}
+  </div>
+</div>
+
+<style>
+  .spot {
+    padding-top: var(--band);
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .head :global(.chead) {
+    margin: 0;
+  }
+  .meta {
+    display: grid;
+    justify-items: end;
+    text-align: right;
+  }
+  .count {
+    font-size: 28px;
+  }
+  /* Default: native sideways scroller. */
+  .track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  /* With motion: the track is moved by GSAP while the section is pinned. */
+  :global(html.motion) .spot {
+    overflow: hidden;
+  }
+  :global(html.motion) .track {
+    overflow: visible;
+    scroll-snap-type: none;
+    will-change: transform;
+  }
+  .panel {
+    flex: 0 0 100vw;
+    scroll-snap-align: start;
+    min-height: min(100svh, 820px);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+    padding: clamp(32px, 5vw, 64px) max(5vw, 16px);
+  }
+  .idx {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--red);
+  }
+  .name {
+    font-size: clamp(72px, 13vw, 200px);
+    line-height: 0.85;
+    margin: 8px 0 0;
+  }
+  .fan {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    padding: clamp(20px, 3vw, 32px);
+    display: grid;
+    gap: 16px;
+  }
+  .who {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 16px;
+  }
+  .mono {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--crimson);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 28px;
+    flex: none;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 14px;
+  }
+  dt {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--red);
+  }
+  dd {
+    margin: 4px 0 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.3;
+  }
+</style>

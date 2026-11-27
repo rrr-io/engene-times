@@ -1,0 +1,100 @@
+---
+/**
+ * Horizontal timeline whose line draws itself as you scroll ("draw" in
+ * scripts/motion.ts). Stacks into a 2-column grid on phones.
+ *
+ *   <Timeline title="Six years of memories" entries={[{ year: '2020', text: '…' }]} />
+ */
+interface Entry {
+  year: string;
+  text: string;
+}
+interface Props {
+  title: string;
+  entries: Entry[];
+}
+const { title, entries } = Astro.props;
+---
+
+<div class="timeline">
+  <h3 class="display">{title}</h3>
+  <div class="tl" data-motion="draw">
+    <svg viewBox="0 0 1000 6" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        data-path
+        d="M0 3H1000"
+        stroke="currentColor"
+        stroke-width="3"
+        fill="none"
+        vector-effect="non-scaling-stroke"
+      ></path>
+    </svg>
+    <ol class="years" style={`--n:${entries.length}`}>
+      {entries.map((e) => (
+        <li data-step>
+          <b class="serif">{e.year}</b>
+          <span>{e.text}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<style>
+  .timeline {
+    margin-top: 80px;
+  }
+  .tl {
+    position: relative;
+    margin-top: 24px;
+    color: var(--red);
+  }
+  svg {
+    position: absolute;
+    inset: 22px 0 auto;
+    width: 100%;
+    height: 6px;
+  }
+  .years {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 12px;
+    position: relative;
+  }
+  li {
+    display: grid;
+    gap: 8px;
+    padding-top: 44px;
+    position: relative;
+    align-content: start;
+  }
+  li::before {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+  b {
+    font-size: 34px;
+    font-weight: 400;
+  }
+  span {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  @media (max-width: 760px) {
+    .years {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    svg {
+      display: none;
+    }
+  }
+</style>

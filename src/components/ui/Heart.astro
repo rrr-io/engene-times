@@ -1,0 +1,22 @@
+---
+/** Small heart icon used across the issue. Decorative by default. */
+interface Props {
+  size?: number;
+  color?: string;
+  class?: string;
+}
+const { size = 48, color = 'currentColor', class: cls } = Astro.props;
+---
+
+<svg
+  class={cls}
+  width={size}
+  height={Math.round(size * 0.875)}
+  viewBox="0 0 24 21"
+  aria-hidden="true"
+>
+  <path
+    d="M12 21 10.3 19.4C4.2 13.9 0 10.1 0 5.5 0 2.4 2.4 0 5.5 0c1.7 0 3.4.8 4.5 2.1h4C15.1.8 16.8 0 18.5 0 21.6 0 24 2.4 24 5.5c0 4.6-4.2 8.4-10.3 13.9L12 21z"
+    fill={color}
+  ></path>
+</svg>

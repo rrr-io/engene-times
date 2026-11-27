@@ -1,0 +1,32 @@
+---
+/** Huge italic quote, highlighted word by word on scroll. */
+interface Props {
+  cite?: string;
+}
+const { cite } = Astro.props;
+---
+
+<figure class="pq">
+  <blockquote class="serif" data-motion="scrub">
+    <slot />
+  </blockquote>
+  {cite && <figcaption>— {cite}</figcaption>}
+</figure>
+
+<style>
+  .pq {
+    margin: 0 0 12px;
+  }
+  blockquote {
+    margin: 0;
+    font-style: italic;
+    font-size: clamp(34px, 5vw, 64px);
+    line-height: 1.08;
+    max-width: 22ch;
+  }
+  figcaption {
+    margin-top: 12px;
+    font-weight: 600;
+    color: var(--red);
+  }
+</style>

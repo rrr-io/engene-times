@@ -1,0 +1,21 @@
+---
+/**
+ * Letters wall + "write your own" form. Thin Astro wrapper around the React
+ * island, so MDX authors can write <Letters … /> without hydration directives.
+ * The island hydrates only when it scrolls into view (client:visible).
+ */
+import LettersWall from '../islands/LettersWall';
+
+interface Letter {
+  from: string;
+  text: string;
+}
+interface Props {
+  letters: Letter[];
+}
+const { letters } = Astro.props;
+---
+
+<div class="letters-block">
+  <LettersWall client:visible letters={letters} />
+</div>

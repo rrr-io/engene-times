@@ -1,0 +1,143 @@
+---
+/**
+ * Open call for contributors.
+ * The form does not send anything yet (static site, no backend). Point it at a
+ * form service or the future API — see docs/ROADMAP.md.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const steps = [
+  ['Pitch', 'Send your idea with the form.'],
+  ['Assignment', 'Editors pick pitches and pair teams.'],
+  ['Draft', 'Writing in Google Docs, sketches in Figma.'],
+  ['Edit', 'Editing and English copy edit.'],
+  ['Design & motion', 'Layout, scroll storyboard, assets.'],
+  ['Launch', 'Built into the site, then shared.'],
+];
+---
+
+<BaseLayout title="Contribute" active="contribute">
+  <main class="band">
+    <div class="wrap">
+      <p class="label">Open call · Issue 02</p>
+      <h1 class="serif">
+        Make the next issue <em>with us.</em>
+      </h1>
+      <p class="lede" style="margin-top:16px">
+        Everything is published in English, and we help with copy editing. Writers, artists,
+        designers, motion designers, developers and translators are all welcome.
+      </p>
+
+      <ol class="steps">
+        {steps.map(([t, d], i) => (
+          <li>
+            <b class="serif">{i + 1}</b>
+            <strong>{t}</strong>
+            <span>{d}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div class="cols">
+        <div>
+          <h2 class="display">How to deliver assets</h2>
+          <p class="lede" style="margin-top:12px">
+            Illustrations to animate as SVG with named layers · loops as Lottie · interactive
+            stickers as Rive · parallax as layered PNG on one canvas · photos as full-resolution
+            masters · video loops as MP4 + WebM · photocards as PNG 1100×1700, front and back.
+          </p>
+        </div>
+        <form class="card" id="pitch">
+          <label>
+            Name or handle
+            <input name="name" required maxlength="60" />
+          </label>
+          <label>
+            Role
+            <select name="role">
+              <option>Writer</option>
+              <option>Artist</option>
+              <option>Designer</option>
+              <option>Motion</option>
+              <option>Developer</option>
+              <option>Translator / copy editor</option>
+            </select>
+          </label>
+          <label>
+            Your idea<textarea name="idea" rows="4" required maxlength="1000"></textarea>
+          </label>
+          <label class="check">
+            <input type="checkbox" required />I own this work, or have written permission, and agree
+            to it being published with credit.
+          </label>
+          <button class="btn red" type="submit">
+            Submit pitch
+          </button>
+          <p class="formnote" id="pitch-note" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  // Placeholder submit: nothing is sent until a backend or form service is connected.
+  document.getElementById('pitch')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const note = document.getElementById('pitch-note');
+    if (note)
+      note.textContent =
+        'Thanks! Pitches are not sent yet — this form will reach the editors once it is connected.';
+  });
+</script>
+
+<style>
+  h1 {
+    font-size: clamp(56px, 8vw, 104px);
+    line-height: 0.92;
+    margin: 0;
+  }
+  h1 em {
+    color: var(--red);
+  }
+  .steps {
+    list-style: none;
+    padding: 36px 0;
+    margin: 40px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 24px;
+    border-block: 1px solid var(--line);
+  }
+  .steps b {
+    display: block;
+    font-size: 40px;
+    font-weight: 400;
+    color: var(--red);
+  }
+  .steps strong {
+    display: block;
+  }
+  .steps span {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: 40px;
+    align-items: start;
+  }
+  .check {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-weight: 400;
+  }
+  .check input {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    flex: none;
+  }
+</style>

@@ -1,0 +1,45 @@
+/*
+ * Design tokens — the single source of truth for colour and type.
+ * Change the palette here, never with hard-coded hex values in components.
+ *
+ * Palette: paper, ink and one deep red. `light-dark()` gives every token a
+ * night version automatically when the reader's system is in dark mode.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces and text (switch with the theme) */
+  --paper: light-dark(#f2eee6, #161413);
+  --ink: light-dark(#141414, #f2eee6);
+  --sand: light-dark(#e6dfd3, #24211e);
+  --muted: light-dark(#57524b, #bdb6ab);
+  --line: light-dark(#141414, #4a4540);
+  --red: light-dark(#a3122a, #e2566b); /* red for text and lines: AA on paper */
+
+  /* Fixed colours (same in both themes) */
+  --night: #141414;
+  --cream: #f2eee6;
+  --crimson: #a3122a; /* filled red surfaces with white text */
+  --crimson-dark: #7e0e21;
+  --rose: #e2566b; /* red accent on dark surfaces */
+
+  /* Type */
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mast: 'UnifrakturMaguntia', serif;
+  --font-hand: 'Caveat', cursive;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Layout */
+  --max: 1240px;
+  --gutter: max(4vw, 16px);
+  --band: clamp(48px, 7vw, 104px);
+  --header-h: 60px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

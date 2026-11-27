@@ -1,0 +1,43 @@
+---
+/** The Collection: the reader's binder of unlocked inclusions for the current issue. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Binder, { type BinderItem } from '../components/islands/Binder';
+import { getCurrentIssue } from '../lib/issues';
+import { inclusionsFor } from '../data/inclusions';
+import { url } from '../lib/url';
+
+const issue = await getCurrentIssue();
+if (!issue) throw new Error('No issue has status "current" in src/content/issues.');
+const items: BinderItem[] = inclusionsFor(issue.id).map((i) => ({
+  id: i.id,
+  kind: i.kind,
+  label: i.label,
+  face: i.face,
+  from: i.from,
+  light: i.light,
+  href: url(`issues/${issue.id}#${i.anchor}`),
+}));
+const title = `${issue.data.title.replace('\n', ' ')} ${issue.data.subtitle}`;
+---
+
+<BaseLayout title="Collection" active="collection">
+  <main class="band">
+    <div class="wrap">
+      <p class="label">My binder · Issue {issue.data.number}</p>
+      <h1 class="serif">The Collection</h1>
+      <Binder client:load items={items} issueTitle={title} />
+      <p class="sample" style="margin-top:16px">
+        Tap an unlocked card to flip it. Tap a locked one to jump to the feature that hides it.
+        Progress is saved in this browser only.
+      </p>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  h1 {
+    font-size: clamp(56px, 8vw, 104px);
+    line-height: 0.92;
+    margin: 0 0 12px;
+  }
+</style>

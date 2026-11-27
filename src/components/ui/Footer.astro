@@ -1,0 +1,37 @@
+---
+/** Site footer with the fan-made disclaimer. Keep the disclaimer on every page. */
+---
+
+<footer>
+  <div class="wrap">
+    <span class="logo">Engene Times</span>
+    <span class="note">
+      A fan-made, non-profit publication. Not affiliated with BELIFT LAB or HYBE. All work credited
+      to its creators.
+    </span>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--night);
+    color: #cfc9bf;
+    font-size: 14px;
+  }
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 36px;
+  }
+  .logo {
+    font-family: var(--font-mast);
+    color: var(--cream);
+    font-size: 28px;
+  }
+  .note {
+    max-width: 520px;
+  }
+</style>

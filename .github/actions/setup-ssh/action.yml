@@ -1,0 +1,38 @@
+# Composite action: prepares SSH access to the server for rsync/ssh steps.
+# Used by the production deploy, the branch previews and the preview cleanup.
+name: Set up SSH
+description: Writes the deploy key and trusts the server host key.
+inputs:
+  host:
+    description: Server hostname or IP
+    required: true
+  port:
+    description: SSH port
+    required: false
+    default: '22'
+  private-key:
+    description: Private key allowed to log in as the deploy user
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        HOST: ${{ inputs.host }}
+        PORT: ${{ inputs.port }}
+        KEY: ${{ inputs.private-key }}
+      run: |
+        mkdir -p ~/.ssh
+        chmod 700 ~/.ssh
+        printf '%s\n' "$KEY" > ~/.ssh/deploy_key
+        chmod 600 ~/.ssh/deploy_key
+        # Trust the server's host key (first contact from a fresh runner).
+        ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+        # Every later ssh/rsync call picks these options up automatically.
+        cat >> ~/.ssh/config <<CFG
+        Host deploy-target
+          HostName $HOST
+          Port $PORT
+          IdentityFile ~/.ssh/deploy_key
+          IdentitiesOnly yes
+        CFG

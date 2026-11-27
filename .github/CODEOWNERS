@@ -1,0 +1,10 @@
+# Reviewers requested automatically on pull requests.
+# Shared code (blocks, motion engine, layouts, CI) needs a review from the dev lead;
+# feature folders are owned by whoever is working on them.
+# Replace or add GitHub usernames / teams as the team grows.
+
+*                       @rrr-io
+/src/components/        @rrr-io
+/src/scripts/           @rrr-io
+/src/layouts/           @rrr-io
+/.github/               @rrr-io

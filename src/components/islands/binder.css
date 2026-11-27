@@ -1,0 +1,112 @@
+/* Styles for Binder.tsx and the photocards. */
+.bd-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.bd-grid {
+  background: var(--sand);
+  border: 1.5px solid var(--line);
+  padding: clamp(18px, 3vw, 32px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 22px;
+}
+.bd-card {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  aspect-ratio: 55 / 85;
+  perspective: 900px;
+  display: block;
+}
+.bd-card:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+.bd-in {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s;
+  transform-style: preserve-3d;
+}
+.bd-card.flip .bd-in {
+  transform: rotateY(180deg);
+}
+.bd-f,
+.bd-b {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  backface-visibility: hidden;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.bd-f {
+  background: var(--night);
+  color: var(--cream);
+}
+.bd-face {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 1;
+  color: var(--rose);
+}
+.bd-f small,
+.bd-b small {
+  font-size: 12px;
+  opacity: 0.85;
+}
+.bd-f strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.05;
+}
+.bd-b {
+  background: var(--crimson);
+  color: #fff;
+  transform: rotateY(180deg);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+.bd-mast {
+  font-family: var(--font-mast);
+  font-size: 44px;
+  line-height: 1;
+}
+.bd-card.light .bd-f {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+.bd-card.light .bd-face {
+  color: var(--red);
+}
+.bd-card.locked {
+  border-radius: 12px;
+  border: 1.5px dashed var(--muted);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+.bd-card.locked strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 20px;
+  color: var(--ink);
+}

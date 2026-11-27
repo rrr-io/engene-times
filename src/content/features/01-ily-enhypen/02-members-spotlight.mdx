@@ -1,0 +1,41 @@
+---
+# Feature 02 — Members Spotlight
+# One panel per member (line-up in src/data/members.ts). Each panel unlocks that
+# member's photocard. Members missing from `panels` get a placeholder panel.
+issue: 01-ily-enhypen
+order: 2
+number: '02'
+title: Members
+titleEm: Spotlight
+summary: Fan accounts for each member share their stories.
+anchor: members-spotlight
+theme: sand
+hideHead: true
+credits:
+  - role: Interviews
+    name: Fan accounts (names to be confirmed)
+---
+
+<MemberSpotlight
+  head={props.feature}
+  note="Sample answers. Each fan account writes its own."
+  panels={[
+    {
+      member: 'Jungwon',
+      qa: [
+        {
+          q: 'How it started',
+          a: 'One fancam at 2 a.m. and a notes app full of reasons. The account came a week later.',
+        },
+        {
+          q: 'A moment we keep',
+          a: 'The first time the whole timeline trended together. We screenshot everything, always.',
+        },
+        {
+          q: 'What he means to us',
+          a: 'Someone who makes the hard days softer, and a reason to find people who feel the same.',
+        },
+      ],
+    },
+  ]}
+/>

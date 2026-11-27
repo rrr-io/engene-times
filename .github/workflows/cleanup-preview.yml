@@ -1,0 +1,40 @@
+# Removes a branch preview from the server when the branch is deleted
+# (for example after merging a pull request with "Delete branch").
+name: Clean up preview
+
+on:
+  delete:
+
+permissions:
+  contents: read
+
+env:
+  PREVIEW_ROOT: /srv/engene-times-previews
+
+jobs:
+  cleanup:
+    if: github.event.ref_type == 'branch' && github.event.ref != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute preview path
+        id: slug
+        env:
+          BRANCH: ${{ github.event.ref }}
+        run: echo "slug=$(.github/scripts/branch-slug.sh "$BRANCH")" >> "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/setup-ssh
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ vars.SSH_PORT || '22' }}
+          private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Delete the preview folder
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SLUG: ${{ steps.slug.outputs.slug }}
+        run: |
+          # The slug only contains [a-z0-9-], so this path always stays inside PREVIEW_ROOT.
+          ssh "$SSH_USER@deploy-target" "rm -rf -- '$PREVIEW_ROOT/$SLUG'"
+          echo "Removed preview \`$SLUG\`" >> "$GITHUB_STEP_SUMMARY"

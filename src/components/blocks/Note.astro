@@ -1,0 +1,50 @@
+---
+/**
+ * Two-column editorial layout: a short aside on the left, the main text on the
+ * right with a red rule. Used by the Editorial Note and About Us.
+ *
+ *   <Note aside="A message from the team.">
+ *     <Lead>Big opening line…</Lead>
+ *     Regular paragraphs…
+ *   </Note>
+ */
+interface Props {
+  aside?: string;
+}
+const { aside } = Astro.props;
+---
+
+<div class="note">
+  <p class="aside">{aside}</p>
+  <div class="body">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .note {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 40px;
+    margin-bottom: 40px;
+  }
+  .aside {
+    margin: 0;
+    font-size: 18px;
+    color: var(--muted);
+  }
+  .body {
+    grid-column: span 2;
+    border-left: 2px solid var(--red);
+    padding-left: clamp(20px, 3vw, 40px);
+  }
+  .body :global(p) {
+    font-size: 18px;
+    max-width: 64ch;
+  }
+  @media (max-width: 700px) {
+    .body {
+      grid-column: auto;
+    }
+  }
+</style>

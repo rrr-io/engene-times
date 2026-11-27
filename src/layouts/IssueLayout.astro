@@ -1,0 +1,39 @@
+---
+/**
+ * IssueLayout — wraps an issue page.
+ * Adds the reading progress bar and loads the motion engine and the
+ * inclusion unlocker. Ordinary pages (home, collection) don't need them.
+ */
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} active="issue">
+  <div id="progress" aria-hidden="true"></div>
+  <main id="issue">
+    <slot />
+  </main>
+</BaseLayout>
+
+<script>
+  // Bundled by Astro (Vite). Order matters: motion splits text before animating.
+  import '../scripts/motion';
+  import '../scripts/unlocks';
+</script>
+
+<style>
+  #progress {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    z-index: 60;
+  }
+</style>

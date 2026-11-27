@@ -1,0 +1,239 @@
+---
+/**
+ * Home page: current issue cover, table of contents, collection teaser and the
+ * open call for contributors.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CollectionMeter from '../components/islands/CollectionMeter';
+import { getCurrentIssue, getFeatures } from '../lib/issues';
+import { inclusionsFor } from '../data/inclusions';
+import { MEMBERS, memberSlug } from '../data/members';
+import { url } from '../lib/url';
+
+const issue = await getCurrentIssue();
+if (!issue) throw new Error('No issue has status "current" in src/content/issues.');
+const d = issue.data;
+const features = await getFeatures(issue.id);
+const issueUrl = url(`issues/${issue.id}`);
+const ids = inclusionsFor(issue.id).map((i) => i.id);
+const memberIds = MEMBERS.map((m) => `pc-${memberSlug(m)}`);
+const [line1, ...rest] = d.title.split('\n');
+---
+
+<BaseLayout description={d.standfirst}>
+  <main>
+    <section class="band">
+      <div class="wrap hero">
+        <div>
+          <p class="label">
+            Issue {d.number} · {d.edition} · {d.month}
+          </p>
+          <h1 class="serif">
+            {d.title.replace('\n', ' ')} <em>{d.subtitle}</em>
+          </h1>
+          <p class="lede">{d.standfirst}</p>
+          <div class="acts">
+            <a class="btn solid" href={issueUrl}>
+              Read Issue {d.number}
+            </a>
+            <a class="btn" href={url('collection')}>
+              My collection
+            </a>
+          </div>
+        </div>
+        <a class="coverart" href={issueUrl} aria-label={`Open Issue ${d.number}`}>
+          <span class="meta">
+            <span>Engene Times</span>
+            <span>No. {d.number}</span>
+          </span>
+          <svg viewBox="0 0 200 140" aria-hidden="true">
+            <rect x="10" y="30" width="180" height="104" fill="#a3122a"></rect>
+            <path d="M10 30 100 92 190 30" fill="none" stroke="#141414" stroke-width="3"></path>
+            <path
+              d="M100 70c-6-8-20-8-20 4 0 9 20 20 20 20s20-11 20-20c0-12-14-12-20-4z"
+              fill="#f2eee6"
+            ></path>
+          </svg>
+          <span class="t serif">
+            {line1}
+            <br />
+            {rest.join(' ')}
+            <br />
+            <em>{d.subtitle}</em>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="band" style="padding-top:0">
+      <div class="wrap">
+        <p class="label">Inside this issue</p>
+        <ol class="toc">
+          {features.map((f) => (
+            <li>
+              <a href={`${issueUrl}#${f.data.anchor}`}>
+                <span class="n serif">{f.data.number}</span>
+                <span>
+                  <span class="tt serif">
+                    {f.data.title} {f.data.titleEm}
+                  </span>
+                  <span class="d">{f.data.summary}</span>
+                </span>
+                <span class="go">Read →</span>
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href={url('collection')}>
+              <span class="n serif">+</span>
+              <span>
+                <span class="tt serif">The Collection</span>
+                <span class="d">Every inclusion you unlock while reading, in one binder.</span>
+              </span>
+              <span class="go">Open →</span>
+            </a>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band teaser">
+      <div class="wrap">
+        <div>
+          <p class="label">Inclusions</p>
+          <h2 class="display">Read to unlock</h2>
+          <p class="lede" style="margin-top:12px">
+            Every feature hides a photocard, sticker or wallpaper. Reach the end of it and it joins
+            your binder.
+          </p>
+          <CollectionMeter client:idle ids={ids} memberIds={memberIds} />
+          <a class="btn" href={url('collection')}>
+            Open my binder
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap call">
+        <div>
+          <p class="label">Open call · Issue 02</p>
+          <h2 class="display">
+            Write, draw, code <em>with us.</em>
+          </h2>
+        </div>
+        <a class="btn red" href={url('contribute')}>
+          Pitch your idea
+        </a>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+  }
+  h1 {
+    font-size: clamp(56px, 9vw, 112px);
+    line-height: 0.92;
+    margin: 0 0 18px;
+    text-wrap: balance;
+  }
+  h1 em {
+    color: var(--red);
+  }
+  .hero .acts {
+    margin-top: 28px;
+  }
+  .coverart {
+    aspect-ratio: 4 / 5;
+    background: var(--night);
+    color: var(--cream);
+    padding: clamp(20px, 3vw, 32px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none;
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    opacity: 0.8;
+  }
+  .coverart svg {
+    width: 62%;
+    align-self: center;
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  .t {
+    font-size: clamp(44px, 6vw, 80px);
+    line-height: 0.9;
+  }
+  .t em {
+    color: var(--rose);
+  }
+  .toc {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1.5px solid var(--line);
+  }
+  .toc a {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .toc a:hover .tt {
+    color: var(--red);
+  }
+  .n {
+    font-size: 40px;
+    color: var(--red);
+  }
+  .tt {
+    font-size: clamp(26px, 3vw, 34px);
+    line-height: 1.1;
+  }
+  .d {
+    display: block;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .go {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  @media (max-width: 600px) {
+    .toc a {
+      grid-template-columns: 48px minmax(0, 1fr);
+    }
+    .go {
+      display: none;
+    }
+  }
+  .teaser {
+    background: var(--sand);
+    border-block: 1px solid var(--line);
+  }
+  .call {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: space-between;
+    align-items: center;
+  }
+</style>

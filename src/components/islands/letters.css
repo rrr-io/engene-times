@@ -1,0 +1,51 @@
+/* Styles for LettersWall.tsx (imported by the island). */
+.lw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 18px;
+}
+.lw-letter {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  min-height: 200px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--crimson);
+  color: #fff;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.lw-letter:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+.lw-letter.open {
+  background: var(--paper);
+  color: var(--ink);
+  outline: 1.5px solid var(--line);
+}
+.lw-msg {
+  font-family: var(--font-hand);
+  font-size: 25px;
+  line-height: 1.25;
+}
+.lw-letter small {
+  font-size: 14px;
+  font-weight: 600;
+}
+.lw-write {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 40px;
+  align-items: start;
+  margin-top: 80px;
+}
+.lw-hand {
+  font-family: var(--font-hand) !important;
+  font-size: 24px !important;
+}

@@ -1,0 +1,67 @@
+# Production deploy: every push to main builds the site and syncs it to
+# /srv/engene-times/site on the server, where Caddy serves it.
+#
+# Required repository secrets:   SSH_HOST, SSH_USER, SSH_PRIVATE_KEY
+# Optional repository variables: SSH_PORT (default 22), PROD_DOMAIN
+# See docs/DEPLOY.md for the one-time server setup.
+name: Deploy production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two production deploys at the same time; let the running one finish.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PROD_DOMAIN: ${{ vars.PROD_DOMAIN || 'engenetimes.com' }}
+  PROD_DIR: /srv/engene-times/site
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://${{ vars.PROD_DOMAIN || 'engenetimes.com' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Type-check content and components
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+        env:
+          SITE_URL: https://${{ env.PROD_DOMAIN }}
+          BASE_PATH: /
+
+      - uses: ./.github/actions/setup-ssh
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ vars.SSH_PORT || '22' }}
+          private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Upload to the server
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh "$SSH_USER@deploy-target" "mkdir -p '$PROD_DIR'"
+          # --delay-updates swaps files in at the end, so visitors never see a half-uploaded site.
+          rsync -az --delete --delay-updates dist/ "$SSH_USER@deploy-target:$PROD_DIR/"
+
+      - name: Summary
+        run: echo "Deployed **$GITHUB_SHA** to https://$PROD_DOMAIN" >> "$GITHUB_STEP_SUMMARY"

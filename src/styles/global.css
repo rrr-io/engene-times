@@ -1,0 +1,205 @@
+/*
+ * Global styles: reset, typography helpers and the shared layout primitives.
+ * Component-specific styles live in each component's <style> block.
+ */
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  scroll-padding-top: calc(var(--header-h) + 12px);
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.6 var(--font-body);
+  overflow-x: clip;
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+img,
+svg {
+  max-width: 100%;
+}
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* ---------- layout ---------- */
+.wrap {
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.band {
+  padding-block: var(--band);
+}
+
+/* ---------- type helpers ---------- */
+.serif {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+.label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--red);
+  margin: 0 0 12px;
+}
+.lede {
+  font-size: 18px;
+  color: var(--muted);
+  max-width: 62ch;
+  margin: 0;
+}
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1;
+  margin: 0;
+  text-wrap: balance;
+}
+.display em {
+  color: var(--red);
+}
+/* Marks placeholder content in the prototype. Remove once real copy arrives. */
+.sample {
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--red);
+}
+.btn.solid {
+  background: var(--ink);
+  color: var(--paper);
+}
+.btn.red {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #fff;
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ---------- forms ---------- */
+form.card {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  padding: clamp(20px, 3vw, 32px);
+  display: grid;
+  gap: 14px;
+}
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+input,
+textarea,
+select {
+  font: 16px var(--font-body);
+  padding: 12px;
+  border: 1px solid var(--muted);
+  background: var(--paper);
+  color: var(--ink);
+  width: 100%;
+}
+.formnote {
+  font-size: 14px;
+  color: var(--red);
+  min-height: 1.4em;
+  margin: 0;
+}
+
+/* ---------- split-text helpers (filled by scripts/motion.ts) ---------- */
+.w {
+  display: inline-block;
+  white-space: nowrap;
+}
+.c {
+  display: inline-block;
+}
+
+/* ---------- feature sections (see components/FeatureSection.astro) ---------- */
+.feature.theme-sand {
+  background: var(--sand);
+  border-block: 1px solid var(--line);
+}
+.feature.theme-night {
+  background: var(--night);
+  color: var(--cream);
+  --red: var(--rose);
+  --muted: #bdb6ab;
+  --line: #3a3532;
+}
+.feature.theme-crimson {
+  background: var(--crimson);
+  color: #fff;
+}
+/* Plain Markdown inside a feature is kept in the reading column.
+   Blocks that need the full width add the class "bleed". */
+.feature-body > :not(.bleed) {
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.feature-body > p {
+  font-size: 18px;
+  max-width: calc(64ch + 2 * var(--gutter));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Paper panel inside the crimson ILY feature (letters + timeline). */
+.ily-paper {
+  background: var(--paper);
+  color: var(--ink);
+  padding-block: var(--band);
+}
+.ily-paper .display {
+  margin-bottom: 8px;
+}

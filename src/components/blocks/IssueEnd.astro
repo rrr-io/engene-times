@@ -1,0 +1,62 @@
+---
+/** Closing band of an issue: unlocks the final inclusion and points to the binder. */
+import { url } from '../../lib/url';
+import UnlockSentinel from './UnlockSentinel.astro';
+
+interface Props {
+  inclusion?: string;
+}
+const { inclusion } = Astro.props;
+---
+
+<section class="end">
+  <div class="wrap">
+    <div class="pc" aria-hidden="true">
+      E
+    </div>
+    <div class="txt">
+      <p class="serif">You reached the end of this issue.</p>
+      <a class="btn" href={url('collection')}>
+        See your collection
+      </a>
+    </div>
+  </div>
+  {inclusion && <UnlockSentinel id={inclusion} />}
+</section>
+
+<style>
+  .end {
+    background: var(--night);
+    color: var(--cream);
+    padding-block: var(--band);
+  }
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    align-items: center;
+  }
+  .pc {
+    width: 110px;
+    aspect-ratio: 55 / 85;
+    border-radius: 10px;
+    background: var(--crimson);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mast);
+    font-size: 40px;
+    color: #fff;
+  }
+  .txt {
+    flex: 1 1 320px;
+  }
+  p {
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.05;
+    margin: 0 0 14px;
+  }
+  .btn {
+    border-color: var(--cream);
+    color: var(--cream);
+  }
+</style>

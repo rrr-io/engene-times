@@ -1,0 +1,73 @@
+---
+/**
+ * Two rows of message cards drifting in opposite directions as you scroll
+ * ("marquee" in scripts/motion.ts). Cards are duplicated so rows never run out.
+ *
+ *   <QuoteMarquee quotes={[{ tag: 'Voting team', text: '…', who: 'Team name' }]} />
+ */
+interface Quote {
+  tag: string;
+  text: string;
+  who?: string;
+}
+interface Props {
+  quotes: Quote[];
+}
+const { quotes } = Astro.props;
+const half = Math.ceil(quotes.length / 2);
+const rows = [quotes.slice(0, half), quotes.slice(half)].map((r) => [...r, ...r]);
+---
+
+<div class="rows bleed" data-motion="marquee" aria-label="Messages from the fandom">
+  {rows.map((row, i) => (
+    <div class="row" data-row data-dir={i % 2 ? '-1' : '1'}>
+      {row.map((q, j) => (
+        <article class="card" aria-hidden={j >= row.length / 2 ? 'true' : undefined}>
+          <span class="tag">{q.tag}</span>
+          <p class="serif">“{q.text}”</p>
+          {q.who && <small>{q.who}</small>}
+        </article>
+      ))}
+    </div>
+  ))}
+</div>
+
+<style>
+  .rows {
+    overflow: hidden;
+    display: grid;
+    gap: 20px;
+    margin-top: 56px;
+  }
+  .row {
+    display: flex;
+    gap: 20px;
+    width: max-content;
+  }
+  .card {
+    width: min(80vw, 360px);
+    flex: none;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    padding: 24px;
+    display: grid;
+    gap: 14px;
+  }
+  .tag {
+    justify-self: start;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4px 10px;
+  }
+  p {
+    margin: 0;
+    font-size: 23px;
+    line-height: 1.3;
+  }
+  small {
+    font-size: 14px;
+    color: var(--muted);
+  }
+</style>

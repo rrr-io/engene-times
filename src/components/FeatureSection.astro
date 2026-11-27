@@ -1,0 +1,34 @@
+---
+/**
+ * Renders one feature of an issue:
+ *   - a full-width <section> with the feature's background theme
+ *   - the chapter heading (unless `hideHead: true`)
+ *   - the MDX body, with every block from ./blocks available without imports
+ *   - an unlock marker at the end if the feature declares an inclusion
+ *
+ * The MDX body receives the feature frontmatter as `props.feature`.
+ */
+import { render, type CollectionEntry } from 'astro:content';
+import * as blocks from './blocks';
+import ChapterHead from './blocks/ChapterHead.astro';
+import UnlockSentinel from './blocks/UnlockSentinel.astro';
+
+interface Props {
+  entry: CollectionEntry<'features'>;
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const f = entry.data;
+---
+
+<section id={f.anchor} class={`feature theme-${f.theme}`} class:list={{ band: !f.hideHead }}>
+  {!f.hideHead && (
+    <div class="wrap">
+      <ChapterHead number={f.number} title={f.title} titleEm={f.titleEm} />
+    </div>
+  )}
+  <div class="feature-body">
+    <Content components={blocks} feature={f} />
+  </div>
+  {f.inclusion && <UnlockSentinel id={f.inclusion} />}
+</section>

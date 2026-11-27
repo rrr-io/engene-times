@@ -1,0 +1,74 @@
+---
+/** Sticky site header with the blackletter masthead and the main navigation. */
+import { getCollection } from 'astro:content';
+import { url } from '../../lib/url';
+
+interface Props {
+  active?: 'issue' | 'collection' | 'contribute';
+}
+const { active } = Astro.props;
+
+// The "Issue" link always points at the current issue.
+const current = (await getCollection('issues', ({ data }) => data.status === 'current'))[0];
+const issueHref = current ? url(`issues/${current.id}`) : url();
+---
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href={url()}>
+      Engene Times
+    </a>
+    <nav aria-label="Main">
+      <a href={issueHref} class:list={{ on: active === 'issue' }}>
+        Issue {current?.data.number ?? ''}
+      </a>
+      <a href={url('collection')} class:list={{ on: active === 'collection' }}>
+        Collection
+      </a>
+      <a href={url('contribute')} class:list={{ on: active === 'contribute' }}>
+        Contribute
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .top .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 10px;
+  }
+  .logo {
+    font-family: var(--font-mast);
+    font-size: 32px;
+    text-decoration: none;
+    line-height: 1;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  nav a {
+    text-decoration: none;
+    padding: 10px 0;
+    border-bottom: 2px solid transparent;
+  }
+  nav a.on {
+    border-color: var(--red);
+    color: var(--red);
+  }
+</style>

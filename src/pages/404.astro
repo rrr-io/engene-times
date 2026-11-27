@@ -1,0 +1,22 @@
+---
+/** Not found page. Caddy serves it for missing paths (see deploy/Caddyfile.example). */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Page not found">
+  <main class="band">
+    <div class="wrap">
+      <p class="label">404</p>
+      <h1 class="display">
+        This page wandered off <em>somewhere else.</em>
+      </h1>
+      <p class="lede" style="margin:16px 0 28px">
+        The link may be old, or the page has moved.
+      </p>
+      <a class="btn solid" href={url()}>
+        Back to the home page
+      </a>
+    </div>
+  </main>
+</BaseLayout>

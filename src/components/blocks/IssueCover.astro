@@ -1,0 +1,101 @@
+---
+/**
+ * Pinned motion cover at the top of every issue.
+ * Scroll animation lives in scripts/motion.ts ("cover"); this file is only markup.
+ * The envelope is inline SVG so its flap and card can be animated separately.
+ */
+interface Props {
+  number: string;
+  title: string;
+  subtitle: string;
+  edition: string;
+}
+const { number, title, subtitle, edition } = Astro.props;
+// "ILY,\nENHYPEN." -> one animated line per segment.
+const lines = title.split('\n');
+---
+
+<section class="cover" data-motion="cover" aria-label={`${title.replace('\n', ' ')} ${subtitle}`}>
+  <div class="inner" data-cover-inner>
+    <p class="kick">
+      Engene Times · No. {number} · {edition}
+    </p>
+    <svg class="env" viewBox="0 0 200 150" aria-hidden="true">
+      <rect x="10" y="40" width="180" height="104" fill="#5e0a18"></rect>
+      <g data-card>
+        <rect x="30" y="24" width="140" height="100" fill="#f2eee6"></rect>
+        <path
+          d="M100 66c-6-8-20-8-20 4 0 9 20 20 20 20s20-11 20-20c0-12-14-12-20-4z"
+          fill="#a3122a"
+        ></path>
+      </g>
+      <path d="M10 40 100 102 190 40V144H10Z" fill="#a3122a"></path>
+      <path data-flap d="M10 40 100 102 190 40Z" fill="#7e0e21"></path>
+    </svg>
+    <h1 class="serif">
+      {lines.map((l) => (
+        <span class="line" data-split>
+          {l}
+        </span>
+      ))}
+    </h1>
+    <p class="sub serif" data-cover-sub>
+      {subtitle}
+    </p>
+  </div>
+  <p class="hint" data-cover-hint>
+    Scroll to open ↓
+  </p>
+</section>
+
+<style>
+  .cover {
+    /* Full screen minus the sticky header, so the pinned cover is fully visible. */
+    height: calc(100svh - var(--header-h));
+    min-height: 520px;
+    background: var(--night);
+    color: var(--cream);
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+  .inner {
+    display: grid;
+    gap: clamp(12px, 2vh, 24px);
+    justify-items: center;
+    padding: 24px;
+  }
+  .kick {
+    font-size: 14px;
+    opacity: 0.8;
+    margin: 0;
+  }
+  .env {
+    width: clamp(140px, 18vw, 240px);
+    overflow: visible;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(64px, 13vw, 190px);
+    line-height: 0.86;
+  }
+  .line {
+    display: block;
+  }
+  .sub {
+    font-size: clamp(36px, 5vw, 64px);
+    font-style: italic;
+    color: var(--rose);
+    margin: 0;
+  }
+  .hint {
+    position: absolute;
+    bottom: 24px;
+    inset-inline: 0;
+    font-size: 14px;
+    opacity: 0.75;
+    margin: 0;
+  }
+</style>

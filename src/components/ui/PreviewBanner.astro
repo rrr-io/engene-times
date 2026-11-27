@@ -1,0 +1,25 @@
+---
+/**
+ * Shown only in branch previews (the preview workflow sets PUBLIC_PREVIEW_BRANCH).
+ * Tells reviewers which branch and commit they are looking at.
+ */
+import { preview } from '../../lib/url';
+---
+
+{preview.branch && (
+  <div class="preview" role="note">
+    Preview of branch <strong>{preview.branch}</strong>
+    {preview.sha && <span> · commit {preview.sha.slice(0, 7)}</span>}
+    <span> · not the live site</span>
+  </div>
+)}
+
+<style>
+  .preview {
+    background: var(--crimson);
+    color: #fff;
+    font-size: 13px;
+    text-align: center;
+    padding: 6px 16px;
+  }
+</style>

@@ -1,0 +1,276 @@
+/**
+ * Motion editorial engine.
+ *
+ * Blocks never import GSAP themselves: they only declare what they want with a
+ * `data-motion` attribute, and this file wires everything up once per page.
+ * That keeps animations consistent, easy to review, and lets us switch them all
+ * off for readers who prefer reduced motion.
+ *
+ * Supported values of data-motion:
+ *
+ *   cover     Pinned issue cover: title letters rise, envelope opens, card slides out.
+ *             Children: [data-cover-inner] [data-flap] [data-card] [data-cover-sub] [data-cover-hint]
+ *   reveal    Children with class .rv slide up from a mask when the block enters.
+ *   scrub     Words light up one by one as you scroll through the block.
+ *   chars     Letters of every [data-split] child rise as you scroll in.
+ *   up        Direct children fade up in sequence.
+ *   pop       Direct children drop in with a slight random tilt.
+ *   hreel     Pinned horizontal reel: vertical scroll moves [data-track] sideways.
+ *             Optional [data-count] shows "n / total"; [data-unlock] panels still unlock.
+ *   marquee   [data-row] children drift sideways with scroll; data-dir="-1" reverses.
+ *   draw      [data-path] SVG path draws itself; [data-step] children appear along it.
+ *
+ * Without JavaScript, or with prefers-reduced-motion, every element simply
+ * stays in its final, readable state.
+ */
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ------------------------------------------------------------------ */
+/* Text splitting (runs even without motion, it is harmless)           */
+/* ------------------------------------------------------------------ */
+
+/** Wrap every letter of an element in <span class="c"> (inside a no-wrap word). */
+function splitChars(el: HTMLElement) {
+  const text = el.textContent ?? '';
+  el.setAttribute('aria-label', text);
+  el.textContent = '';
+  const word = document.createElement('span');
+  word.className = 'w';
+  word.setAttribute('aria-hidden', 'true');
+  for (const ch of text) {
+    const s = document.createElement('span');
+    s.className = 'c';
+    s.textContent = ch;
+    word.appendChild(s);
+  }
+  el.appendChild(word);
+}
+
+/** Wrap every word of an element in <span class="wd">, keeping inline markup like <em>. */
+function splitWords(el: HTMLElement) {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+  for (const node of nodes) {
+    const frag = document.createDocumentFragment();
+    for (const part of (node.textContent ?? '').split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        frag.appendChild(document.createTextNode(part));
+      } else {
+        const s = document.createElement('span');
+        s.className = 'wd';
+        s.textContent = part;
+        frag.appendChild(s);
+      }
+    }
+    node.replaceWith(frag);
+  }
+}
+
+document.querySelectorAll<HTMLElement>('[data-split]').forEach(splitChars);
+document.querySelectorAll<HTMLElement>('[data-motion~="scrub"]').forEach(splitWords);
+
+/* ------------------------------------------------------------------ */
+/* Animations                                                          */
+/* ------------------------------------------------------------------ */
+
+const all = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
+  Array.from(root.querySelectorAll<T>(sel));
+
+/** Pinned sections stop just below the sticky header instead of hiding under it. */
+const pinStart = () =>
+  `top ${document.querySelector<HTMLElement>('header.top')?.offsetHeight ?? 0}px`;
+
+function init() {
+  gsap.registerPlugin(ScrollTrigger);
+  document.documentElement.classList.add('motion');
+
+  // Reading progress bar (IssueLayout renders #progress).
+  const bar = document.getElementById('progress');
+  if (bar) {
+    gsap.to(bar, {
+      scaleX: 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: document.body,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true,
+      },
+    });
+  }
+
+  // Cover: one pinned timeline, scrubbed by scroll.
+  all('[data-motion~="cover"]').forEach((cover) => {
+    gsap
+      .timeline({
+        scrollTrigger: { trigger: cover, start: pinStart, end: '+=170%', scrub: 1, pin: true },
+      })
+      .to(all('[data-cover-hint]', cover), { opacity: 0, duration: 0.2 }, 0)
+      .from(all('.c', cover), { yPercent: 120, opacity: 0, stagger: 0.035, duration: 0.5 }, 0)
+      .to(all('[data-flap]', cover), { scaleY: -1, transformOrigin: '50% 0%', duration: 0.35 })
+      .to(all('[data-card]', cover), { y: -70, duration: 0.45 })
+      .from(all('[data-cover-sub]', cover), { opacity: 0, y: 30, duration: 0.35 })
+      .to(
+        all('[data-cover-inner]', cover),
+        { scale: 0.92, opacity: 0.35, duration: 0.3 },
+        '+=0.15',
+      );
+  });
+
+  // Mask reveals for chapter headings.
+  all('[data-motion~="reveal"]').forEach((el) => {
+    gsap.from(all('.rv', el), {
+      yPercent: 105,
+      duration: 0.9,
+      ease: 'power3.out',
+      stagger: 0.1,
+      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+    });
+  });
+
+  // Word-by-word highlight.
+  all('[data-motion~="scrub"]').forEach((el) => {
+    gsap.fromTo(
+      all('.wd', el),
+      { opacity: 0.15 },
+      {
+        opacity: 1,
+        stagger: 0.06,
+        ease: 'none',
+        scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true },
+      },
+    );
+  });
+
+  // Big letters rising (ILY hero).
+  all('[data-motion~="chars"]').forEach((el) => {
+    gsap.from(all('.c', el), {
+      yPercent: 100,
+      opacity: 0,
+      stagger: 0.04,
+      ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top 85%', end: 'top 25%', scrub: true },
+    });
+  });
+
+  // Simple staggered entrances.
+  all('[data-motion~="up"]').forEach((el) => {
+    gsap.from(el.children, {
+      y: 48,
+      opacity: 0,
+      stagger: 0.08,
+      duration: 0.7,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+    });
+  });
+  all('[data-motion~="pop"]').forEach((el) => {
+    gsap.from(el.children, {
+      y: 60,
+      opacity: 0,
+      rotate: () => gsap.utils.random(-6, 6),
+      stagger: 0.07,
+      duration: 0.7,
+      ease: 'back.out(1.6)',
+      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+    });
+  });
+
+  // Pinned horizontal reel (Members Spotlight).
+  all('[data-motion~="hreel"]').forEach((section) => {
+    const track = section.querySelector<HTMLElement>('[data-track]');
+    if (!track) return;
+    const panels = track.children.length;
+    const count = section.querySelector<HTMLElement>('[data-count]');
+    const distance = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+    const reel = gsap.to(track, {
+      x: () => -distance(),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: section,
+        start: pinStart,
+        end: () => `+=${distance()}`,
+        pin: true,
+        scrub: 0.3,
+        invalidateOnRefresh: true,
+        // A fast flick can leave the section before the last panel is seen:
+        // ask scripts/unlocks.ts to unlock every panel that was scrolled past.
+        onLeave: () => {
+          all('[data-unlock]', track).forEach((panel) =>
+            window.dispatchEvent(
+              new CustomEvent('engene-times:unlock-request', {
+                detail: { id: panel.dataset.unlock },
+              }),
+            ),
+          );
+        },
+        onUpdate: (self) => {
+          if (count)
+            count.textContent = `${Math.round(self.progress * (panels - 1)) + 1} / ${panels}`;
+        },
+      },
+    });
+    // Each member name drifts in as its panel arrives.
+    all('[data-drift]', track).forEach((name) => {
+      gsap.from(name, {
+        xPercent: 20,
+        opacity: 0.2,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: name.closest('[data-panel]') ?? name,
+          containerAnimation: reel,
+          start: 'left 90%',
+          end: 'left 30%',
+          scrub: true,
+        },
+      });
+    });
+  });
+
+  // Marquee rows.
+  all('[data-motion~="marquee"]').forEach((section) => {
+    all('[data-row]', section).forEach((row) => {
+      const reverse = row.dataset.dir === '-1';
+      gsap.fromTo(
+        row,
+        { xPercent: reverse ? -30 : 0 },
+        {
+          xPercent: reverse ? 0 : -30,
+          ease: 'none',
+          scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true },
+        },
+      );
+    });
+  });
+
+  // Self-drawing line (timeline).
+  all('[data-motion~="draw"]').forEach((el) => {
+    const st = { trigger: el, start: 'top 80%', end: 'bottom 55%', scrub: true };
+    const path = el.querySelector<SVGPathElement>('[data-path]');
+    if (path) {
+      gsap.fromTo(
+        path,
+        { strokeDasharray: 1000, strokeDashoffset: 1000 },
+        { strokeDashoffset: 0, ease: 'none', scrollTrigger: st },
+      );
+    }
+    gsap.from(all('[data-step]', el), {
+      opacity: 0,
+      y: 24,
+      stagger: 0.12,
+      ease: 'none',
+      scrollTrigger: { ...st },
+    });
+  });
+
+  // Fonts and images change heights after load: re-measure pinned sections.
+  window.addEventListener('load', () => ScrollTrigger.refresh());
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+}
+
+if (!reduce) init();

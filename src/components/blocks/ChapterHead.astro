@@ -1,0 +1,61 @@
+---
+/**
+ * Chapter heading: big red number + title, revealed from a mask on scroll.
+ * Rendered automatically by FeatureSection from the feature frontmatter.
+ */
+interface Props {
+  number: string;
+  title: string;
+  titleEm?: string;
+}
+const { number, title, titleEm } = Astro.props;
+---
+
+<div class="chead" data-motion="reveal">
+  <span class="mask">
+    <span class="num rv">{number}</span>
+  </span>
+  <span class="mask">
+    <span class="rv">
+      <h2 class="serif">
+        {title}
+        {titleEm && (
+          <>
+            {' '}
+            <em>{titleEm}</em>
+          </>
+        )}
+      </h2>
+    </span>
+  </span>
+</div>
+
+<style>
+  .chead {
+    display: grid;
+    gap: 8px;
+    margin-bottom: clamp(28px, 4vw, 48px);
+  }
+  .mask {
+    overflow: hidden;
+    display: block;
+  }
+  .mask > span {
+    display: block;
+  }
+  .num {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 8vw, 96px);
+    line-height: 0.9;
+    color: var(--red);
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(44px, 7vw, 96px);
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+  h2 em {
+    color: var(--red);
+  }
+</style>

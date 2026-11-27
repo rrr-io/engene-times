@@ -1,0 +1,64 @@
+---
+/**
+ * Credits for a whole issue, collected from the `credits` frontmatter of each
+ * feature. Nobody has to maintain a separate credits list.
+ */
+interface Feature {
+  number: string;
+  title: string;
+  credits: { role: string; name: string }[];
+}
+interface Props {
+  features: Feature[];
+}
+const { features } = Astro.props;
+const withCredits = features.filter((f) => f.credits.length);
+---
+
+{withCredits.length > 0 && (
+  <section class="band credits">
+    <div class="wrap">
+      <h2 class="display">Credits</h2>
+      <ul>
+        {withCredits.map((f) => (
+          <li>
+            <span class="n serif">{f.number}</span>
+            <span class="t serif">{f.title}</span>
+            <span class="c">{f.credits.map((c) => `${c.role} ${c.name}`).join(' · ')}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0 0;
+    border-top: 1.5px solid var(--line);
+  }
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+  .n {
+    font-size: 24px;
+    color: var(--red);
+    width: 40px;
+  }
+  .t {
+    font-size: 24px;
+    flex: 1 1 220px;
+  }
+  .c {
+    flex: 2 1 360px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+</style>

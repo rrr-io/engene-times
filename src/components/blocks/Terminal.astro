@@ -1,0 +1,97 @@
+---
+/**
+ * A terminal that types itself when it scrolls into view.
+ * Lines starting with "$ " are commands (shown with a red prompt).
+ *
+ *   <Terminal lines={['$ whoami', 'the people who built this home']} />
+ */
+interface Props {
+  lines: string[];
+}
+const { lines } = Astro.props;
+---
+
+<!-- The full text is rendered at build time, so it is readable without JavaScript. -->
+<pre class="term" data-terminal data-lines={JSON.stringify(lines)}>{lines.join('\n')}</pre>
+
+<script>
+  // Types each terminal once, when it is 40% visible. Shows the full text at
+  // once for readers who prefer reduced motion.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function render(el: HTMLElement, done: string[], current = '', cursor = false) {
+    el.textContent = '';
+    for (const line of [...done, ...(current || cursor ? [current] : [])]) {
+      if (line.startsWith('$ ')) {
+        const p = document.createElement('span');
+        p.className = 'p';
+        p.textContent = '$ ';
+        el.append(p, line.slice(2));
+      } else {
+        el.append(line);
+      }
+      el.append('\n');
+    }
+    if (cursor) {
+      el.lastChild?.remove(); // drop the trailing newline so the cursor sits on the last line
+      el.append('█');
+    }
+  }
+
+  function type(el: HTMLElement) {
+    const lines: string[] = JSON.parse(el.dataset.lines ?? '[]');
+    if (reduce) return render(el, lines);
+    const done: string[] = [];
+    let li = 0;
+    let ci = 0;
+    const tick = () => {
+      if (li >= lines.length) return render(el, done, '$ ', true);
+      const line = lines[li];
+      ci++;
+      render(el, done, line.slice(0, ci), true);
+      if (ci >= line.length) {
+        done.push(line);
+        li++;
+        ci = 0;
+        setTimeout(tick, 320);
+      } else {
+        setTimeout(tick, line.startsWith('$ ') ? 60 : 18);
+      }
+    };
+    render(el, []);
+    tick();
+  }
+
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          io.unobserve(e.target);
+          type(e.target as HTMLElement);
+        }
+      }),
+    { threshold: 0.4 },
+  );
+  document.querySelectorAll<HTMLElement>('[data-terminal]').forEach((el) => {
+    if (!reduce) el.textContent = '';
+    io.observe(el);
+  });
+</script>
+
+<style>
+  .term {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    background: #0c0b0a;
+    color: var(--cream);
+    border: 1px solid #3a3532;
+    padding: 24px;
+    min-height: 240px;
+    white-space: pre-wrap;
+    line-height: 1.7;
+    margin: 0;
+  }
+  .term :global(.p) {
+    color: var(--rose);
+  }
+</style>
