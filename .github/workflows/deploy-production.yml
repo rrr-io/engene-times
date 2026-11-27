@@ -1,7 +1,7 @@
 # Production deploy: every push to main builds the site and syncs it to
 # /srv/engene-times/site on the server, where Caddy serves it.
 #
-# Required repository secrets:   SSH_HOST, SSH_USER, SSH_PRIVATE_KEY
+# Required repository secrets:   SSH_HOST, SSH_USER, SSH_KEY
 # Optional repository variables: SSH_PORT (default 22), PROD_DOMAIN
 # See docs/DEPLOY.md for the one-time server setup.
 name: Deploy production
@@ -53,7 +53,7 @@ jobs:
         with:
           host: ${{ secrets.SSH_HOST }}
           port: ${{ vars.SSH_PORT || '22' }}
-          private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          private-key: ${{ secrets.SSH_KEY }}
 
       - name: Upload to the server
         env:

@@ -75,7 +75,7 @@ cat engene_times_deploy.pub >> ~/.ssh/authorized_keys
 | ----------------- | -------- | ----------------------------------------------- |
 | `SSH_HOST`        | secret   | Server hostname or IP                           |
 | `SSH_USER`        | secret   | `ubuntu`                                        |
-| `SSH_PRIVATE_KEY` | secret   | Contents of `engene_times_deploy` (private key) |
+| `SSH_KEY` | secret   | Contents of `engene_times_deploy` (private key) |
 | `SSH_PORT`        | variable | Only if SSH is not on port 22                   |
 | `PROD_DOMAIN`     | variable | e.g. `engenetimes.com`                 |
 | `PREVIEW_DOMAIN`  | variable | e.g. `preview.engenetimes.com`         |
