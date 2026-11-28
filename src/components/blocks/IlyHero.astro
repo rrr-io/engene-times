@@ -2,7 +2,7 @@
 /**
  * Opening of the "ILY, ENHYPEN." feature: giant title rising letter by letter,
  * with hearts floating up in the background (CSS only, off for reduced motion).
- * Use it in a feature with `theme: crimson` and `hideHead: true`.
+ * It draws its own crimson band; use it in a feature with `hideHead: true`.
  */
 import Heart from '../ui/Heart.astro';
 
@@ -51,6 +51,8 @@ const hearts = Array.from({ length: 14 }, (_, i) => ({
     overflow: hidden;
     text-align: center;
     padding-block: var(--band);
+    background: var(--crimson);
+    color: #fff;
   }
   .inner {
     position: relative;

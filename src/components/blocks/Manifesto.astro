@@ -8,9 +8,10 @@
 ---
 
 <div class="manifesto bleed">
-  <p class="serif" data-motion="scrub">
+  <!-- A div, not a <p>: MDX wraps multi-line slot text in its own <p>. -->
+  <div class="serif text" data-motion="scrub">
     <slot />
-  </p>
+  </div>
 </div>
 
 <style>
@@ -19,13 +20,14 @@
     margin: 0 auto clamp(48px, 7vw, 96px);
     padding-inline: var(--gutter);
   }
-  p {
+  .text,
+  .text :global(p) {
     margin: 0;
     font-size: clamp(34px, 5.4vw, 76px);
     line-height: 1.05;
     text-wrap: balance;
   }
-  p :global(em) {
+  .text :global(em) {
     color: var(--red);
   }
 </style>

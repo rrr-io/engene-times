@@ -2,8 +2,8 @@
  * Inclusions: the digital collectibles readers unlock while reading.
  *
  * Every feature can reference one inclusion id in its frontmatter
- * (`inclusion: ticket-01`). Member photocards are unlocked one by one by the
- * Member Fanbases reel in Voice of ENGENEs instead (see MemberSpotlight.astro).
+ * (`inclusion: ticket-01`). Member photocards are unlocked one by one at the
+ * end of each fan account interview instead (see Interview.astro).
  *
  * The order of this list is the order of the cards in the Collection binder.
  *
@@ -11,7 +11,7 @@
  * now; it can become an image path once designers deliver the artwork
  * (PNG 1100×1700, see docs/ASSET_GUIDELINES.md).
  */
-import { MEMBERS, memberSlug } from './members';
+import { memberSlug } from './members';
 
 export type InclusionKind = 'Photocard' | 'Sticker' | 'Sticker set' | 'Wallpaper' | 'Ticket';
 
@@ -30,6 +30,9 @@ export interface Inclusion {
 }
 
 const ISSUE_01 = '01-ily-enhypen';
+
+/** Members with a fan account interview in Issue 01 (see 03-voice-of-engenes.mdx). */
+const INTERVIEWED = ['Jay', 'Sunoo', 'Ni-ki', 'Jungwon'] as const;
 
 export const INCLUSIONS: Inclusion[] = [
   {
@@ -52,7 +55,9 @@ export const INCLUSIONS: Inclusion[] = [
     anchor: 'the-new-era',
     light: true,
   },
-  ...MEMBERS.map((m): Inclusion => ({
+  // One photocard per interviewed member, unlocked by reading their interview
+  // to the end. Add a member here when their interview is published.
+  ...INTERVIEWED.map((m): Inclusion => ({
     id: `pc-${memberSlug(m)}`,
     issue: ISSUE_01,
     kind: 'Photocard',
@@ -82,15 +87,6 @@ export const INCLUSIONS: Inclusion[] = [
     light: true,
   },
   {
-    id: 'pc-anniversary',
-    issue: ISSUE_01,
-    kind: 'Photocard',
-    label: '6th anniversary',
-    face: '6',
-    from: 'ILY, ENHYPEN.',
-    anchor: 'ily-enhypen',
-  },
-  {
     id: 'sticker-dev',
     issue: ISSUE_01,
     kind: 'Sticker',
@@ -109,6 +105,15 @@ export const INCLUSIONS: Inclusion[] = [
     from: 'About Us',
     anchor: 'about-us',
     light: true,
+  },
+  {
+    id: 'pc-anniversary',
+    issue: ISSUE_01,
+    kind: 'Photocard',
+    label: '6th anniversary',
+    face: '6',
+    from: 'ILY, ENHYPEN.',
+    anchor: 'ily-enhypen',
   },
 ];
 

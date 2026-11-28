@@ -21,7 +21,10 @@ const { Content } = await render(entry);
 const f = entry.data;
 ---
 
-<section id={f.anchor} class={`feature theme-${f.theme}`} class:list={{ band: !f.hideHead }}>
+<section
+  id={f.anchor}
+  class:list={['feature', `theme-${f.theme}`, f.hideHead ? 'band-end' : 'band']}
+>
   {!f.hideHead && (
     <div class="wrap">
       <ChapterHead number={f.number} title={f.title} titleEm={f.titleEm} />

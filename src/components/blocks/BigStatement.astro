@@ -15,9 +15,10 @@ const { kicker, after } = Astro.props;
 <div class="big bleed">
   <div class="inner">
     {kicker && <p class="kicker">{kicker}</p>}
-    <p class="serif text" data-motion="scrub">
+    <!-- A div, not a <p>: MDX wraps multi-line slot text in its own <p>. -->
+    <div class="serif text" data-motion="scrub">
       <slot />
-    </p>
+    </div>
     {after && <p class="after">{after}</p>}
   </div>
 </div>
@@ -42,6 +43,9 @@ const { kicker, after } = Astro.props;
     font-size: clamp(36px, 6vw, 88px);
     line-height: 1.02;
     text-wrap: balance;
+  }
+  .text :global(p) {
+    margin: 0;
   }
   .text :global(em) {
     color: var(--red);

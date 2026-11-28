@@ -158,6 +158,15 @@ select {
 }
 
 /* ---------- feature sections (see components/FeatureSection.astro) ---------- */
+/* Features with their own hero (hideHead) start flush with it but still get
+   the full space at the bottom, so the next section never sticks to them. */
+.band-end {
+  padding-bottom: var(--band);
+}
+/* Two light sections in a row: a rule marks where one ends. */
+.feature.theme-paper + .feature.theme-paper {
+  border-top: 1px solid var(--line);
+}
 .feature.theme-sand {
   background: var(--sand);
   border-block: 1px solid var(--line);

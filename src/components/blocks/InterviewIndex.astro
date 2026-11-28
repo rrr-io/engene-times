@@ -1,9 +1,8 @@
 ---
 /**
- * Tabs for a set of interviews: big numbered cards. With JavaScript only one
- * <Interview> is shown at a time (the first, or the one in the URL hash) and
- * the cards switch between them; without JavaScript every interview is shown
- * and the cards are plain jump links.
+ * Contents for a set of interviews: numbered cards that jump to each
+ * <Interview> and open it. Every interview stays on the page in order, so
+ * readers can also just scroll through them one after another.
  *
  *   <InterviewIndex items={[{ member: 'Jay', handle: '@02byjay' }]} />
  */
@@ -19,11 +18,11 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<nav class="index" aria-label="Interviews" data-iv-tabs>
+<nav class="index" aria-label="Interviews in this section">
   <ol data-motion="up">
     {items.map((it, i) => (
       <li>
-        <a href={`#iv-${memberSlug(it.member)}`} data-iv-link>
+        <a href={`#iv-${memberSlug(it.member)}`}>
           <span class="n">{String(i + 1).padStart(2, '0')}</span>
           <span class="m serif">{it.member}</span>
           <span class="h">{it.handle}</span>
@@ -33,47 +32,9 @@ const { items } = Astro.props;
   </ol>
 </nav>
 
-<script>
-  // Interview tabs: show one interview at a time.
-  const tabs = document.querySelector<HTMLElement>('[data-iv-tabs]');
-  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-interview]'));
-
-  function show(id: string, scroll: boolean) {
-    const target = panels.find((p) => p.id === id) ?? panels[0];
-    if (!target) return;
-    panels.forEach((p) => (p.hidden = p !== target));
-    tabs?.querySelectorAll<HTMLAnchorElement>('a[data-iv-link]').forEach((a) => {
-      const on = a.getAttribute('href') === `#${target.id}`;
-      a.classList.toggle('on', on);
-      if (on) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-    });
-    // The page height changed: ask the motion engine to re-measure pinned sections.
-    window.dispatchEvent(new Event('engene-times:layout'));
-    if (scroll) {
-      const top = (tabs ?? target).getBoundingClientRect().top + window.scrollY - 90;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
-  }
-
-  if (tabs && panels.length) {
-    const fromHash = location.hash.slice(1);
-    show(panels.some((p) => p.id === fromHash) ? fromHash : panels[0].id, false);
-    document.addEventListener('click', (e) => {
-      const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-iv-link]');
-      if (!link) return;
-      e.preventDefault();
-      const id = link.getAttribute('href')!.slice(1);
-      history.replaceState(null, '', `#${id}`);
-      show(id, true);
-    });
-  }
-</script>
-
 <style>
   .index {
     margin-top: 28px;
-    position: relative;
   }
   ol {
     list-style: none;
@@ -87,36 +48,24 @@ const { items } = Astro.props;
     display: grid;
     gap: 6px;
     padding: 20px 22px;
-    min-height: 150px;
+    min-height: 140px;
     align-content: space-between;
-    background: var(--paper);
-    color: var(--ink);
-    border: 1.5px solid var(--line);
+    background: var(--night);
+    color: var(--cream);
     text-decoration: none;
-    transition:
-      transform 0.25s,
-      background 0.25s,
-      color 0.25s;
+    transition: transform 0.25s;
   }
   a:hover,
   a:focus-visible {
     transform: translateY(-4px);
   }
-  a.on {
-    background: var(--night);
-    color: var(--cream);
-    border-color: var(--night);
-  }
   .n {
     font-size: 14px;
     font-weight: 600;
-    color: var(--red);
-  }
-  a.on .n {
     color: var(--rose);
   }
   .m {
-    font-size: clamp(34px, 3.4vw, 48px);
+    font-size: clamp(32px, 3.2vw, 46px);
     line-height: 1;
   }
   .h {

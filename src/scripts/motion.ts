@@ -12,7 +12,8 @@
  *             Children: [data-cover-inner] [data-flap] [data-card] [data-cover-sub] [data-cover-hint]
  *   reveal    Children with class .rv slide up from a mask when the block enters.
  *   scrub     Words light up one by one as you scroll through the block.
- *   chars     Letters of every [data-split] child rise as you scroll in.
+ *   chars     Letters of every [data-split] child rise as you scroll in (scrubbed).
+ *   rise      Same letters, played once when the block enters (not tied to scroll).
  *   up        Direct children fade up in sequence.
  *   pop       Direct children drop in with a slight random tilt.
  *   hreel     Pinned horizontal reel: vertical scroll moves [data-track] sideways.
@@ -168,6 +169,18 @@ function init() {
       stagger: 0.04,
       ease: 'none',
       scrollTrigger: { trigger: el, start: 'top 85%', end: 'top 25%', scrub: true },
+    });
+  });
+
+  // Letters rising once on enter (interview names).
+  all('[data-motion~="rise"]').forEach((el) => {
+    gsap.from(all('.c', el), {
+      yPercent: 100,
+      opacity: 0,
+      stagger: 0.035,
+      duration: 0.6,
+      ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none none' },
     });
   });
 

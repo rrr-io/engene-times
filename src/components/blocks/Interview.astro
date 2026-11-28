@@ -1,17 +1,19 @@
 ---
 /**
- * One fan account interview.
+ * One fan account interview, shown as an expandable preview.
  *
- * Desktop: a sticky rail on the left (number, member name, handle, "three
- * words") stays in view while the answers scroll on the right.
- * Mobile: the rail sits on top.
+ * Closed (default with JavaScript): the header and the first answer, fading
+ * out, with a "Read the full interview" button and the reading time.
+ * Open: the whole interview. On desktop a sticky rail on the left keeps the
+ * member's name, the account and the "three words" in view while the answers
+ * scroll on the right. At the end: "Close" (back to the preview) and "Next
+ * interview" (closes this one and opens the next, so readers can go through
+ * every interview in order without losing their place).
  *
- * The body is written in MDX inside the block, using <Q> for topic labels and
- * <Letter> for the message to the member. Interviews are shown one at a time
- * by <InterviewIndex> (tabs); `next` adds a "Next interview" link at the end.
+ * Reading an interview to the end unlocks that member's photocard.
+ * Without JavaScript every interview is simply shown in full.
  *
- *   <Interview number="01" member="Jay" handle="@02byjay"
- *     words={['Warmth', 'Sincerity', 'Inspiration']} next="Sunoo">
+ *   <Interview number="01" member="Jay" handle="@02byjay" words={['Warmth', 'Sincerity', 'Inspiration']}>
  *     <Q>In three words</Q>
  *     Paragraphs…
  *     <Letter to="Jay" from="@02byjay">…</Letter>
@@ -27,22 +29,39 @@ interface Props {
   member: string;
   handle: string;
   words: string[];
-  next?: string;
   accent?: { light: string; dark: string };
 }
-const { number, member, handle, words, next, accent } = Astro.props;
+const { number, member, handle, words, accent } = Astro.props;
+const slug = memberSlug(member);
 const style = accent ? `--red: light-dark(${accent.light}, ${accent.dark});` : undefined;
+
+// Render the body once to count words for the reading time (≈ 220 words/min).
+const html = await Astro.slots.render('default');
+const wordCount = html
+  .replace(/<[^>]+>/g, ' ')
+  .split(/\s+/)
+  .filter(Boolean).length;
+const minutes = Math.max(1, Math.round(wordCount / 220));
 ---
 
-<article class="iv-wrap" id={`iv-${memberSlug(member)}`} style={style} data-interview>
+<article
+  class="iv-wrap"
+  id={`iv-${slug}`}
+  style={style}
+  data-interview
+  data-member={member}
+  aria-labelledby={`iv-${slug}-name`}
+>
   <div class="iv">
     <header class="rail">
       <div class="rail-in">
         <p class="kicker">Fan account interview / {number}</p>
-        <h4 class="serif name" data-motion="chars">
+        <h4 class="serif name" id={`iv-${slug}-name`} data-motion="rise">
           <span data-split>{member.toUpperCase()}</span>
         </h4>
-        <p class="handle">{handle}</p>
+        <p class="handle">
+          {handle} · {minutes} min read
+        </p>
         <ul class="words" data-motion="pop" aria-label="In three words">
           {words.map((w) => (
             <li class="serif">{w}</li>
@@ -50,37 +69,96 @@ const style = accent ? `--red: light-dark(${accent.light}, ${accent.dark});` : u
         </ul>
       </div>
     </header>
-    <div class="body">
-      <slot />
-      <p class="end">— {handle}</p>
-      {next && (
-        <a class="next" href={`#iv-${memberSlug(next)}`} data-iv-link>
-          Next interview: <span class="serif">{next}</span> →
-        </a>
-      )}
+    <div class="col">
+      <div class="body" id={`iv-${slug}-body`} data-iv-body>
+        <Fragment set:html={html} />
+        <p class="end">— {handle}</p>
+        <div class="unlock" data-unlock={`pc-${slug}`} aria-hidden="true"></div>
+      </div>
+      <div class="actions" data-iv-actions hidden>
+        <button
+          type="button"
+          class="btn solid open"
+          data-iv-open
+          aria-controls={`iv-${slug}-body`}
+          aria-expanded="false"
+        >
+          Read the full interview <span class="mins">· {minutes} min</span>
+        </button>
+        <button type="button" class="btn close" data-iv-close aria-controls={`iv-${slug}-body`}>
+          ↑ Close interview
+        </button>
+        <button type="button" class="btn red next" data-iv-next hidden>
+          Next interview: <span class="serif" data-iv-next-name></span> →
+        </button>
+      </div>
     </div>
   </div>
 </article>
 
+<script>
+  // Expand / collapse interviews and walk through them in order.
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-interview]'));
+  const layoutChanged = () => window.dispatchEvent(new Event('engene-times:layout'));
+
+  function setOpen(item: HTMLElement, open: boolean, scroll = false) {
+    item.dataset.state = open ? 'open' : 'closed';
+    item.querySelector('[data-iv-open]')?.setAttribute('aria-expanded', String(open));
+    layoutChanged();
+    if (scroll) {
+      const top = item.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  }
+
+  items.forEach((item, i) => {
+    const actions = item.querySelector<HTMLElement>('[data-iv-actions]');
+    if (!actions) return;
+    actions.hidden = false;
+    const next = items[i + 1];
+    const nextBtn = item.querySelector<HTMLElement>('[data-iv-next]');
+    if (next && nextBtn) {
+      nextBtn.hidden = false;
+      const label = nextBtn.querySelector('[data-iv-next-name]');
+      if (label) label.textContent = next.dataset.member ?? '';
+      nextBtn.addEventListener('click', () => {
+        setOpen(item, false);
+        setOpen(next, true, true);
+      });
+    }
+    item.querySelector('[data-iv-open]')?.addEventListener('click', () => setOpen(item, true));
+    item
+      .querySelector('[data-iv-close]')
+      ?.addEventListener('click', () => setOpen(item, false, true));
+    // A link straight to an interview (#iv-jay) opens it.
+    setOpen(item, location.hash === `#${item.id}`);
+  });
+
+  // Jumping from the interview index opens the target.
+  window.addEventListener('hashchange', () => {
+    const target = items.find((it) => `#${it.id}` === location.hash);
+    if (target && target.dataset.state !== 'open') setOpen(target, true);
+  });
+</script>
+
 <style>
-  /* The outer element takes the reading column; the inner one draws the rule,
-     so the red line lines up with the text instead of the column padding. */
   .iv-wrap {
-    margin-top: clamp(40px, 6vw, 80px);
+    margin-top: clamp(40px, 6vw, 72px);
+    scroll-margin-top: 80px;
   }
   .iv {
     padding-top: 28px;
     border-top: 3px solid var(--red);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: 28px;
   }
   @media (min-width: 960px) {
     .iv {
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       gap: clamp(40px, 5vw, 88px);
     }
-    .rail-in {
+    [data-state='open'] .rail-in {
       position: sticky;
       top: calc(var(--header-h) + 32px);
     }
@@ -104,31 +182,45 @@ const style = accent ? `--red: light-dark(${accent.light}, ${accent.dark});` : u
     margin: 8px 0 0;
     font-size: min(15cqi, 128px);
     line-height: 0.85;
-    overflow-wrap: anywhere;
   }
   .handle {
     margin: 12px 0 0;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 600;
   }
   .words {
     list-style: none;
     padding: 0;
-    margin: 28px 0 0;
+    margin: 24px 0 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 14px;
+    gap: 10px 12px;
   }
   .words li {
-    font-size: clamp(28px, 3.2vw, 44px);
+    font-size: clamp(24px, 2.8vw, 40px);
     font-style: italic;
     color: var(--red);
     border: 1.5px solid var(--red);
     border-radius: 999px;
-    padding: 2px 22px 6px;
+    padding: 2px 20px 6px;
   }
+  .col,
   .body {
     max-width: 66ch;
+  }
+  /* Closed: a preview of the first answer, fading out. */
+  [data-state='closed'] .body {
+    max-height: 19rem;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 45%, transparent);
+    mask-image: linear-gradient(#000 45%, transparent);
+  }
+  [data-state='closed'] .close,
+  [data-state='closed'] .next {
+    display: none;
+  }
+  [data-state='open'] .open {
+    display: none;
   }
   /* Only the answer paragraphs: pull quotes and letters keep their own sizes. */
   .body > :global(p) {
@@ -144,20 +236,24 @@ const style = accent ? `--red: light-dark(${accent.light}, ${accent.dark});` : u
     font-weight: 600;
     color: var(--red);
   }
-  .next {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 10px;
-    margin-top: 28px;
-    padding: 14px 22px;
-    min-height: 48px;
-    background: var(--night);
-    color: var(--cream);
-    text-decoration: none;
-    font-weight: 600;
+  .unlock {
+    height: 2px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .actions[hidden] {
+    display: none;
+  }
+  .mins {
+    font-weight: 400;
+    opacity: 0.8;
   }
   .next .serif {
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 400;
   }
 </style>

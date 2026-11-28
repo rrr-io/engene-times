@@ -7,7 +7,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CollectionMeter from '../components/islands/CollectionMeter';
 import { getCurrentIssue, getFeatures } from '../lib/issues';
 import { inclusionsFor } from '../data/inclusions';
-import { MEMBERS, memberSlug } from '../data/members';
 import { url } from '../lib/url';
 
 const issue = await getCurrentIssue();
@@ -16,7 +15,10 @@ const d = issue.data;
 const features = await getFeatures(issue.id);
 const issueUrl = url(`issues/${issue.id}`);
 const ids = inclusionsFor(issue.id).map((i) => i.id);
-const memberIds = MEMBERS.map((m) => `pc-${memberSlug(m)}`);
+// One slot per member photocard of this issue (from the fan account interviews).
+const memberIds = inclusionsFor(issue.id)
+  .filter((i) => i.kind === 'Photocard' && i.anchor === 'voice-of-engenes')
+  .map((i) => i.id);
 const [line1, ...rest] = d.title.split('\n');
 ---
 
