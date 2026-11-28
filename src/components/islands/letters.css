@@ -2,41 +2,149 @@
 .lw-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  gap: 18px;
+  gap: 28px 22px;
+  align-items: start;
 }
-.lw-letter {
+/* ---- Closed: an envelope ---- */
+.lw-env {
   all: unset;
   box-sizing: border-box;
   cursor: pointer;
-  min-height: 200px;
-  padding: 22px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  background: var(--crimson);
-  color: #fff;
-  transition:
-    background 0.3s,
-    color 0.3s;
+  transition: transform 0.25s;
 }
-.lw-letter:focus-visible {
+.lw-env:focus-visible {
   outline: 3px solid var(--red);
-  outline-offset: 3px;
+  outline-offset: 4px;
 }
-.lw-letter.open {
-  background: var(--paper);
-  color: var(--ink);
-  outline: 1.5px solid var(--line);
+.lw-env:not(.open):hover {
+  transform: translateY(-3px);
+}
+.lw-front {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--crimson);
+  color: var(--cream);
+}
+/* Bottom pocket: the two side folds meeting under the flap. */
+.lw-fold {
+  position: absolute;
+  inset: 0;
+  background: #b51c36;
+  clip-path: polygon(0 100%, 50% 38%, 100% 100%);
+}
+/* Top flap, closed over the pocket. Lifts a little on hover. */
+.lw-flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 54%;
+  background: #8a0e22;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  transition: transform 0.3s;
+}
+.lw-env:hover .lw-flap {
+  transform: scaleY(0.9);
+}
+/* Flat wax seal where the flap closes; it wobbles on hover. */
+.lw-seal {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 58px;
+  height: 58px;
+  translate: -50% -50%;
+  transition: rotate 0.3s;
+}
+.lw-seal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lw-env:hover .lw-seal {
+  rotate: -12deg;
+}
+.lw-from {
+  position: absolute;
+  inset: auto 14px 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.lw-front .lw-hint {
+  position: absolute;
+  left: 50%;
+  top: 70%;
+  translate: -50% 0;
+  padding: 4px 10px;
+  border: 1px solid rgb(242 238 230 / 0.6);
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ---- Open: the letter pulled out, envelope pocket below ---- */
+.lw-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 12px;
+  padding: 22px 22px 46px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 30px,
+      color-mix(in srgb, var(--red) 18%, transparent) 30px 31px
+    ),
+    var(--cream);
+  color: var(--night);
+  border: 1.5px solid var(--night);
+  animation: lw-out 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes lw-out {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
 }
 .lw-msg {
   font-family: var(--font-hand);
   font-size: 25px;
-  line-height: 1.25;
+  line-height: 31px;
 }
-.lw-letter small {
-  font-size: 14px;
+.lw-sheet small {
+  align-self: flex-end;
+  font-family: var(--font-hand);
+  font-size: 21px;
+  color: var(--crimson);
+}
+.lw-pocket {
+  position: relative;
+  z-index: 1;
+  height: 70px;
+  margin-top: -34px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+  background: var(--crimson);
+  color: var(--cream);
+  clip-path: polygon(0 0, 50% 48%, 100% 0, 100% 100%, 0 100%);
+}
+.lw-pocket .lw-hint {
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .lw-write {
   display: grid;
@@ -48,4 +156,11 @@
 .lw-hand {
   font-family: var(--font-hand) !important;
   font-size: 24px !important;
+}
+
+/* Phones: one envelope per row, so make them wider than tall. */
+@media (max-width: 560px) {
+  .lw-front {
+    aspect-ratio: 16 / 9;
+  }
 }

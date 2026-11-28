@@ -1,7 +1,8 @@
 ---
 /**
- * Contents for a set of interviews: numbered cards that jump to each
- * <Interview> and open it. Every interview stays on the page in order, so
+ * Contents for a set of interviews: each card is a letter (airmail envelope
+ * with a numbered stamp, "To" the member, "From" the fan account) that jumps
+ * to its <Interview> and opens it. Every interview stays on the page in order, so
  * readers can also just scroll through them one after another.
  *
  *   <InterviewIndex items={[{ member: 'Jay', handle: '@02byjay' }]} />
@@ -22,10 +23,23 @@ const { items } = Astro.props;
   <ol data-motion="up">
     {items.map((it, i) => (
       <li>
-        <a href={`#iv-${memberSlug(it.member)}`}>
-          <span class="n">{String(i + 1).padStart(2, '0')}</span>
-          <span class="m serif">{it.member}</span>
-          <span class="h">{it.handle}</span>
+        <a href={`#iv-${memberSlug(it.member)}`} class="env">
+          <span class="stamp" aria-hidden="true">
+            <span>{String(i + 1).padStart(2, '0')}</span>
+          </span>
+          <span class="postmark" aria-hidden="true">
+            ENGENE TIMES · 6TH
+          </span>
+          <span class="to">
+            <span class="lbl">To</span>
+            <span class="m serif">{it.member}</span>
+          </span>
+          <span class="from">
+            <span class="lbl">From</span> {it.handle}
+          </span>
+          <span class="cta">
+            Open the letter <span aria-hidden="true">→</span>
+          </span>
         </a>
       </li>
     ))}
@@ -41,35 +55,116 @@ const { items } = Astro.props;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 18px;
   }
-  a {
+  /* Airmail envelope: striped red / ink border around a paper face. */
+  .env {
+    position: relative;
     display: grid;
-    gap: 6px;
-    padding: 20px 22px;
-    min-height: 140px;
-    align-content: space-between;
-    background: var(--night);
-    color: var(--cream);
+    grid-template-rows: 1fr auto auto;
+    gap: 4px;
+    min-height: 210px;
+    /* Top padding keeps the name clear of the stamp and postmark. */
+    padding: 84px 22px 18px;
+    border: 9px solid transparent;
+    background:
+      linear-gradient(var(--cream), var(--cream)) padding-box,
+      repeating-linear-gradient(
+          -45deg,
+          var(--crimson) 0 12px,
+          var(--cream) 12px 18px,
+          var(--night) 18px 30px,
+          var(--cream) 30px 36px
+        )
+        border-box;
+    color: var(--night);
     text-decoration: none;
+    box-shadow: 0 14px 28px -20px rgb(0 0 0 / 0.6);
     transition: transform 0.25s;
   }
-  a:hover,
-  a:focus-visible {
-    transform: translateY(-4px);
+  .env:hover,
+  .env:focus-visible {
+    transform: translateY(-4px) rotate(-0.6deg);
   }
-  .n {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--rose);
+  /* Postage stamp: perforated edge (dashed outline) and the interview number. */
+  .stamp {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 50px;
+    height: 60px;
+    padding: 5px;
+    background: var(--cream);
+    outline: 3px dotted var(--cream);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    transform: rotate(4deg);
+  }
+  .stamp span {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    background: var(--crimson);
+    color: var(--cream);
+    font-family: var(--font-display);
+    font-size: 22px;
+  }
+  /* Round postmark half over the stamp. */
+  .postmark {
+    position: absolute;
+    top: 30px;
+    right: 48px;
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid color-mix(in srgb, var(--night) 45%, transparent);
+    border-radius: 50%;
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-align: center;
+    padding: 8px;
+    color: color-mix(in srgb, var(--night) 55%, transparent);
+    transform: rotate(-14deg);
+    pointer-events: none;
+  }
+  .lbl {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--crimson);
+  }
+  .to {
+    align-self: end;
+    display: grid;
+    gap: 2px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid color-mix(in srgb, var(--night) 30%, transparent);
   }
   .m {
-    font-size: clamp(32px, 3.2vw, 46px);
+    font-size: clamp(32px, 3.2vw, 44px);
     line-height: 1;
   }
-  .h {
-    font-size: 14px;
-    opacity: 0.8;
+  .from {
+    font-family: var(--font-hand);
+    font-size: 21px;
+  }
+  .from .lbl {
+    font-family: var(--font-body);
+    margin-right: 4px;
+  }
+  .cta {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--crimson);
+  }
+  .env:hover .cta span,
+  .env:focus-visible .cta span {
+    display: inline-block;
+    transform: translateX(4px);
   }
 </style>
