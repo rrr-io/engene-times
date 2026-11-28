@@ -48,8 +48,8 @@ export const INCLUSIONS: Inclusion[] = [
     kind: 'Sticker',
     label: 'Six years',
     face: '⌂',
-    from: 'Our Home',
-    anchor: 'our-home',
+    from: 'The New Era',
+    anchor: 'the-new-era',
     light: true,
   },
   ...MEMBERS.map((m): Inclusion => ({

@@ -203,3 +203,10 @@ select {
 .ily-paper .display {
   margin-bottom: 8px;
 }
+
+/* @handles mentioned in articles: <span class="mention">@name</span> */
+.mention {
+  font-weight: 600;
+  color: var(--red);
+  white-space: nowrap;
+}

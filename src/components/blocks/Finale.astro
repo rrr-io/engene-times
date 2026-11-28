@@ -1,0 +1,42 @@
+---
+/**
+ * Big centred closing lines (e.g. "Happy sixth anniversary, ENHYPEN.").
+ * Each line rises letter by letter as it scrolls in.
+ *
+ *   <Finale lines={['Happy sixth anniversary, ENHYPEN.', 'And happy six years to us, ENGENE.']} />
+ */
+interface Props {
+  lines: string[];
+}
+const { lines } = Astro.props;
+---
+
+<div class="finale" data-motion="chars">
+  {lines.map((l, i) => (
+    <p class:list={['serif', { alt: i % 2 === 1 }]}>
+      {l.split(' ').map((w) => (
+        <>
+          <span data-split>{w}</span>{' '}
+        </>
+      ))}
+    </p>
+  ))}
+</div>
+
+<style>
+  .finale {
+    text-align: center;
+    margin-block: clamp(56px, 8vw, 112px);
+  }
+  p {
+    margin: 0;
+    font-size: clamp(36px, 6vw, 84px);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .alt {
+    font-style: italic;
+    color: var(--red);
+    margin-top: 12px;
+  }
+</style>

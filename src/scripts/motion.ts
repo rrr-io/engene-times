@@ -19,6 +19,8 @@
  *             Optional [data-count] shows "n / total"; [data-unlock] panels still unlock.
  *   marquee   [data-row] children drift sideways with scroll; data-dir="-1" reverses.
  *   draw      [data-path] SVG path draws itself; [data-step] children appear along it.
+ *   litany    Pinned list: each [data-item] appears in turn, then [data-end].
+ *   strike    A line ([data-strike] > i) is drawn through a phrase as you scroll.
  *
  * Without JavaScript, or with prefers-reduced-motion, every element simply
  * stays in its final, readable state.
@@ -32,21 +34,32 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Text splitting (runs even without motion, it is harmless)           */
 /* ------------------------------------------------------------------ */
 
-/** Wrap every letter of an element in <span class="c"> (inside a no-wrap word). */
+/**
+ * Wrap every letter of an element in <span class="c">, grouped per word in a
+ * no-wrap <span class="w"> so words never break mid-way. Spaces stay real text
+ * nodes, so lines can still wrap between words.
+ */
 function splitChars(el: HTMLElement) {
   const text = el.textContent ?? '';
   el.setAttribute('aria-label', text);
   el.textContent = '';
-  const word = document.createElement('span');
-  word.className = 'w';
-  word.setAttribute('aria-hidden', 'true');
-  for (const ch of text) {
-    const s = document.createElement('span');
-    s.className = 'c';
-    s.textContent = ch;
-    word.appendChild(s);
-  }
-  el.appendChild(word);
+  text.split(/(\s+)/).forEach((part) => {
+    if (!part) return;
+    if (/^\s+$/.test(part)) {
+      el.appendChild(document.createTextNode(' '));
+      return;
+    }
+    const word = document.createElement('span');
+    word.className = 'w';
+    word.setAttribute('aria-hidden', 'true');
+    for (const ch of part) {
+      const s = document.createElement('span');
+      s.className = 'c';
+      s.textContent = ch;
+      word.appendChild(s);
+    }
+    el.appendChild(word);
+  });
 }
 
 /** Wrap every word of an element in <span class="wd">, keeping inline markup like <em>. */
@@ -266,6 +279,36 @@ function init() {
       ease: 'none',
       scrollTrigger: { ...st },
     });
+  });
+
+  // Pinned list, one phrase at a time (Editor-in-Chief's Note).
+  all('[data-motion~="litany"]').forEach((el) => {
+    const items = all('[data-item]', el);
+    gsap
+      .timeline({
+        scrollTrigger: {
+          trigger: el,
+          start: pinStart,
+          end: `+=${items.length * 45}%`,
+          scrub: 0.5,
+          pin: true,
+        },
+      })
+      .from(items, { opacity: 0, y: 40, stagger: 0.5, duration: 0.5 })
+      .from(all('[data-end]', el), { opacity: 0, y: 20, duration: 0.5 });
+  });
+
+  // Strike-through drawn across a phrase (cover story headline).
+  all('[data-motion~="strike"]').forEach((el) => {
+    gsap.fromTo(
+      all('[data-strike] > i', el),
+      { scaleX: 0 },
+      {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: el, start: 'top 60%', end: 'center 30%', scrub: true },
+      },
+    );
   });
 
   // Fonts and images change heights after load: re-measure pinned sections.

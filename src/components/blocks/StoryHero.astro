@@ -1,0 +1,100 @@
+---
+/**
+ * Opening of a cover story. The phrase in `from` is struck through as the
+ * reader scrolls, so the headline visibly turns from one idea into the next
+ * ("the Future of K-pop" → "This Is K-pop").
+ *
+ *   <StoryHero kicker="Cover story / Six years of becoming"
+ *     before="From" from="the Future of K-pop" between="to" to="“This Is K-pop”:"
+ *     title="The New Era" standfirst="…" byline="By miamorenha" />
+ */
+interface Props {
+  kicker: string;
+  before: string;
+  from: string;
+  between: string;
+  to: string;
+  title: string;
+  standfirst: string;
+  byline: string;
+}
+const { kicker, before, from, between, to, title, standfirst, byline } = Astro.props;
+---
+
+<header class="story wrap" data-motion="strike">
+  <p class="kicker">{kicker}</p>
+  <h2 class="serif">
+    <span class="sm">{before}</span>
+    <span class="from" data-strike>
+      {from}
+      <i aria-hidden="true"></i>
+    </span>
+    <span class="sm">{between}</span>
+    <span class="to">{to}</span>
+    <span class="era" data-motion="chars">
+      <span data-split>{title}</span>
+    </span>
+  </h2>
+  <p class="stand serif">{standfirst}</p>
+  <p class="by">{byline}</p>
+</header>
+
+<style>
+  .story {
+    padding-top: var(--band);
+  }
+  .kicker {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--red);
+    margin: 0 0 20px;
+  }
+  h2 {
+    margin: 0;
+    display: grid;
+    gap: 4px;
+    line-height: 0.95;
+  }
+  .sm {
+    font-size: clamp(24px, 3vw, 36px);
+    font-style: italic;
+    opacity: 0.75;
+  }
+  .from {
+    position: relative;
+    justify-self: start;
+    font-size: clamp(40px, 6vw, 84px);
+  }
+  .from i {
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    top: 54%;
+    height: 0.08em;
+    background: var(--red);
+    transform-origin: 0 50%;
+  }
+  .to {
+    font-size: clamp(48px, 8vw, 116px);
+    color: var(--red);
+  }
+  .era {
+    font-size: clamp(64px, 12vw, 180px);
+    line-height: 0.85;
+    margin-top: 12px;
+  }
+  .stand {
+    font-style: italic;
+    font-size: clamp(22px, 2.6vw, 32px);
+    line-height: 1.25;
+    max-width: 34ch;
+    margin: 32px 0 12px;
+  }
+  .by {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+</style>

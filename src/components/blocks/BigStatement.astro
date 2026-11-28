@@ -1,0 +1,60 @@
+---
+/**
+ * A full-width statement that lights up word by word, with an optional small
+ * line underneath. Use it for the last words of a story.
+ *
+ *   <BigStatement kicker="The next chapter" after="Six years of becoming…">They were once the future…</BigStatement>
+ */
+interface Props {
+  kicker?: string;
+  after?: string;
+}
+const { kicker, after } = Astro.props;
+---
+
+<div class="big bleed">
+  <div class="inner">
+    {kicker && <p class="kicker">{kicker}</p>}
+    <p class="serif text" data-motion="scrub">
+      <slot />
+    </p>
+    {after && <p class="after">{after}</p>}
+  </div>
+</div>
+
+<style>
+  .big {
+    margin-block: clamp(56px, 8vw, 112px) 0;
+  }
+  .inner {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+  }
+  .kicker {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--red);
+    margin: 0 0 16px;
+  }
+  .text {
+    margin: 0;
+    font-size: clamp(36px, 6vw, 88px);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .text :global(em) {
+    color: var(--red);
+  }
+  .after {
+    margin: 28px 0 0;
+    padding-top: 16px;
+    border-top: 2px solid var(--red);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--red);
+    max-width: 52ch;
+  }
+</style>

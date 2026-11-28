@@ -94,6 +94,51 @@ Horizontal timeline whose line draws itself on scroll.
 
 The standard chapter heading. Added automatically unless `hideHead: true`.
 
+## Article blocks
+
+### `<Manifesto>…</Manifesto>`
+
+Opening statement set very large, words lighting up on scroll. Use `<em>` for the red part.
+
+### `<Litany items={['Every vote cast,', '…']} end="…" />`
+
+Pinned dark panel: each phrase appears in turn as you scroll, then the closing line.
+
+### `<Finale lines={['Happy sixth anniversary, ENHYPEN.', '…']} />`
+
+Big centred closing lines rising letter by letter (every other line in italic red).
+
+### `<StoryHero kicker before from between to title standfirst byline />`
+
+Cover-story opening: the `from` phrase is struck through on scroll, `to` is the new idea,
+`title` rises letter by letter. Use with `hideHead: true`.
+
+### `<BigStatement kicker="…" after="…">…</BigStatement>`
+
+Full-width closing statement lit word by word; `<em>` words turn red.
+
+### `<InterviewIndex items={[{ member, handle }]} />`
+
+Numbered cards that jump to each `<Interview>`.
+
+### `<Interview number member handle words={[…]} accent?>…</Interview>`
+
+One interview: name rising letter by letter, handle, the "three words" as chips, then the
+body. Inside it use `<Q>` for topic labels and `<Letter>` for messages to the member.
+`accent={{ light: '#1f4f9c', dark: '#8fb3ef' }}` recolours that interview only.
+
+### `<Q>How it started</Q>`
+
+Small topic label with a rule, used inside interviews.
+
+### `<Letter to="Jay" from="@handle">…</Letter>`
+
+Handwritten letter card on lined paper that drops in on scroll.
+
+### Mentions
+
+Write `<span class="mention">@handle</span>` to highlight an account name in body text.
+
 ### Full-width content
 
 Markdown is kept in the reading column. To make your own HTML full-width, add

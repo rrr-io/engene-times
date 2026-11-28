@@ -1,0 +1,31 @@
+---
+/**
+ * Opening statement set very large across the full width; words light up one
+ * by one while scrolling. Used to open the Editor-in-Chief's Note.
+ *
+ *   <Manifesto>Behind a successful group is a strong fandom.</Manifesto>
+ */
+---
+
+<div class="manifesto bleed">
+  <p class="serif" data-motion="scrub">
+    <slot />
+  </p>
+</div>
+
+<style>
+  .manifesto {
+    max-width: var(--max);
+    margin: 0 auto clamp(48px, 7vw, 96px);
+    padding-inline: var(--gutter);
+  }
+  p {
+    margin: 0;
+    font-size: clamp(34px, 5.4vw, 76px);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  p :global(em) {
+    color: var(--red);
+  }
+</style>

@@ -1,0 +1,102 @@
+---
+/**
+ * One fan account interview.
+ *
+ * Header: number, the member's name rising letter by letter, the account
+ * handle, and the "three words" popping in one by one. The body is written
+ * in MDX inside the block, using <Q> for topic labels and <Letter> for the
+ * message to the member.
+ *
+ *   <Interview number="01" member="Jay" handle="@02byjay" words={['Warmth', 'Sincerity', 'Inspiration']}>
+ *     <Q>In three words</Q>
+ *     Paragraphs…
+ *     <Letter to="Jay" from="@02byjay">…</Letter>
+ *   </Interview>
+ *
+ * `accent` overrides the red for this interview only (e.g. blue for Jungwon,
+ * because the interview is about blue).
+ */
+import { memberSlug } from '../../data/members';
+
+interface Props {
+  number: string;
+  member: string;
+  handle: string;
+  words: string[];
+  accent?: { light: string; dark: string };
+}
+const { number, member, handle, words, accent } = Astro.props;
+const style = accent ? `--red: light-dark(${accent.light}, ${accent.dark});` : undefined;
+---
+
+<article class="iv" id={`iv-${memberSlug(member)}`} style={style}>
+  <header>
+    <p class="kicker">Fan account interview / {number}</p>
+    <h4 class="serif name" data-motion="chars">
+      <span data-split>{member.toUpperCase()}</span>
+    </h4>
+    <p class="handle">{handle}</p>
+    <ul class="words" data-motion="pop" aria-label="In three words">
+      {words.map((w) => (
+        <li class="serif">{w}</li>
+      ))}
+    </ul>
+  </header>
+  <div class="body">
+    <slot />
+  </div>
+  <p class="end">— {handle}</p>
+</article>
+
+<style>
+  .iv {
+    margin-top: clamp(72px, 10vw, 140px);
+    padding-top: 28px;
+    border-top: 3px solid var(--red);
+  }
+  .kicker {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--red);
+    margin: 0;
+  }
+  .name {
+    margin: 8px 0 0;
+    font-size: clamp(72px, 13vw, 180px);
+    line-height: 0.85;
+  }
+  .handle {
+    margin: 10px 0 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .words {
+    list-style: none;
+    padding: 0;
+    margin: 28px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+  .words li {
+    font-size: clamp(28px, 4vw, 48px);
+    font-style: italic;
+    color: var(--red);
+    border: 1.5px solid var(--red);
+    border-radius: 999px;
+    padding: 2px 22px 6px;
+  }
+  .body {
+    margin-top: 40px;
+    max-width: 68ch;
+  }
+  .body :global(p) {
+    font-size: 18px;
+    line-height: 1.7;
+  }
+  .end {
+    margin: 32px 0 0;
+    font-weight: 600;
+    color: var(--red);
+  }
+</style>

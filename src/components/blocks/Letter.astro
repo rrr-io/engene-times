@@ -1,0 +1,59 @@
+---
+/**
+ * A handwritten letter card, slightly tilted, that drops in on scroll.
+ * Used for messages addressed directly to a member.
+ *
+ *   <Letter to="Jay" from="@02byjay">Jay, I hope you know…</Letter>
+ */
+interface Props {
+  to: string;
+  from: string;
+}
+const { to, from } = Astro.props;
+---
+
+<div class="wrapL" data-motion="pop">
+  <figure class="letter">
+    <p class="to">To {to},</p>
+    <div class="txt">
+      <slot />
+    </div>
+    <figcaption>{from}</figcaption>
+  </figure>
+</div>
+
+<style>
+  .wrapL {
+    margin: 48px 0;
+  }
+  .letter {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+    border-top: 6px solid var(--red);
+    padding: clamp(24px, 4vw, 44px);
+    transform: rotate(-0.8deg);
+    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.45);
+    background-image: repeating-linear-gradient(
+      transparent 0 39px,
+      color-mix(in srgb, var(--red) 18%, transparent) 39px 40px
+    );
+  }
+  .to,
+  .txt :global(p),
+  figcaption {
+    font-family: var(--font-hand);
+    font-size: clamp(24px, 2.6vw, 30px) !important;
+    line-height: 40px !important;
+    margin: 0 0 8px;
+  }
+  .to {
+    color: var(--red);
+  }
+  figcaption {
+    text-align: right;
+    color: var(--red);
+    margin: 12px 0 0;
+  }
+</style>

@@ -1,0 +1,69 @@
+---
+/**
+ * Table of contents for a set of interviews: big numbered cards that jump to
+ * each interview (anchors are "iv-<member-slug>").
+ *
+ *   <InterviewIndex items={[{ member: 'Jay', handle: '@02byjay' }]} />
+ */
+import { memberSlug } from '../../data/members';
+
+interface Item {
+  member: string;
+  handle: string;
+}
+interface Props {
+  items: Item[];
+}
+const { items } = Astro.props;
+---
+
+<ol class="index" data-motion="pop">
+  {items.map((it, i) => (
+    <li>
+      <a href={`#iv-${memberSlug(it.member)}`}>
+        <span class="n">{String(i + 1).padStart(2, '0')}</span>
+        <span class="m serif">{it.member}</span>
+        <span class="h">{it.handle}</span>
+      </a>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .index {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 16px;
+  }
+  a {
+    display: grid;
+    gap: 6px;
+    padding: 22px;
+    min-height: 170px;
+    align-content: space-between;
+    background: var(--night);
+    color: var(--cream);
+    text-decoration: none;
+    transition: transform 0.25s;
+  }
+  a:hover,
+  a:focus-visible {
+    transform: translateY(-4px);
+  }
+  .n {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--rose);
+  }
+  .m {
+    font-size: clamp(36px, 4vw, 52px);
+    line-height: 1;
+  }
+  .h {
+    font-size: 14px;
+    opacity: 0.8;
+  }
+</style>
