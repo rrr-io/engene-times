@@ -311,9 +311,22 @@ function init() {
     );
   });
 
+  // Triggers were created per animation type, not in page order. Pinned
+  // sections add scroll space for everything below them, so sort the triggers
+  // by their position on the page before measuring, or later pins would be
+  // measured without the space added by earlier ones.
+  const remeasure = () => {
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+  };
+  remeasure();
+
+  // Blocks that change the page height (e.g. interview tabs) ask for a re-measure.
+  window.addEventListener('engene-times:layout', remeasure);
+
   // Fonts and images change heights after load: re-measure pinned sections.
-  window.addEventListener('load', () => ScrollTrigger.refresh());
-  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  window.addEventListener('load', remeasure);
+  document.fonts?.ready.then(remeasure);
 }
 
 if (!reduce) init();

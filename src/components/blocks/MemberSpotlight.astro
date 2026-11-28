@@ -114,10 +114,17 @@ const items = MEMBERS.map((m) => {
   .head :global(.chead) {
     margin: 0;
   }
+  .head :global(.part) {
+    flex: 1 1 420px;
+    margin-block: 0;
+    border-top: 0;
+    padding-top: 0;
+  }
   .meta {
     display: grid;
     justify-items: end;
     text-align: right;
+    margin-left: auto;
   }
   .count {
     font-size: 28px;
@@ -129,8 +136,22 @@ const items = MEMBERS.map((m) => {
     scroll-snap-type: x mandatory;
   }
   /* With motion: the track is moved by GSAP while the section is pinned. */
+  /* While pinned, the whole block (heading + panels) fits in one screen. */
   :global(html.motion) .spot {
     overflow: hidden;
+    height: calc(100svh - var(--header-h));
+    min-height: 560px;
+    display: flex;
+    flex-direction: column;
+    padding-top: 24px;
+  }
+  :global(html.motion) .track {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  :global(html.motion) .panel {
+    min-height: 0;
+    padding-block: 24px;
   }
   :global(html.motion) .track {
     overflow: visible;
@@ -153,7 +174,7 @@ const items = MEMBERS.map((m) => {
     color: var(--red);
   }
   .name {
-    font-size: clamp(72px, 13vw, 200px);
+    font-size: clamp(64px, 10vw, 168px);
     line-height: 0.85;
     margin: 8px 0 0;
   }

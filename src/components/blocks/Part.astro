@@ -32,7 +32,8 @@ const { number, title } = Astro.props;
   .part {
     display: grid;
     gap: 6px;
-    margin: clamp(56px, 7vw, 96px) 0 28px;
+    /* margin-block only: the reading column sets the side margins */
+    margin-block: clamp(56px, 7vw, 96px) 28px;
     padding-top: 20px;
     border-top: 1.5px solid var(--line);
   }

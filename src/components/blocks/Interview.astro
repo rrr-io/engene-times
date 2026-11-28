@@ -2,12 +2,16 @@
 /**
  * One fan account interview.
  *
- * Header: number, the member's name rising letter by letter, the account
- * handle, and the "three words" popping in one by one. The body is written
- * in MDX inside the block, using <Q> for topic labels and <Letter> for the
- * message to the member.
+ * Desktop: a sticky rail on the left (number, member name, handle, "three
+ * words") stays in view while the answers scroll on the right.
+ * Mobile: the rail sits on top.
  *
- *   <Interview number="01" member="Jay" handle="@02byjay" words={['Warmth', 'Sincerity', 'Inspiration']}>
+ * The body is written in MDX inside the block, using <Q> for topic labels and
+ * <Letter> for the message to the member. Interviews are shown one at a time
+ * by <InterviewIndex> (tabs); `next` adds a "Next interview" link at the end.
+ *
+ *   <Interview number="01" member="Jay" handle="@02byjay"
+ *     words={['Warmth', 'Sincerity', 'Inspiration']} next="Sunoo">
  *     <Q>In three words</Q>
  *     Paragraphs…
  *     <Letter to="Jay" from="@02byjay">…</Letter>
@@ -23,36 +27,67 @@ interface Props {
   member: string;
   handle: string;
   words: string[];
+  next?: string;
   accent?: { light: string; dark: string };
 }
-const { number, member, handle, words, accent } = Astro.props;
+const { number, member, handle, words, next, accent } = Astro.props;
 const style = accent ? `--red: light-dark(${accent.light}, ${accent.dark});` : undefined;
 ---
 
-<article class="iv" id={`iv-${memberSlug(member)}`} style={style}>
-  <header>
-    <p class="kicker">Fan account interview / {number}</p>
-    <h4 class="serif name" data-motion="chars">
-      <span data-split>{member.toUpperCase()}</span>
-    </h4>
-    <p class="handle">{handle}</p>
-    <ul class="words" data-motion="pop" aria-label="In three words">
-      {words.map((w) => (
-        <li class="serif">{w}</li>
-      ))}
-    </ul>
-  </header>
-  <div class="body">
-    <slot />
+<article class="iv-wrap" id={`iv-${memberSlug(member)}`} style={style} data-interview>
+  <div class="iv">
+    <header class="rail">
+      <div class="rail-in">
+        <p class="kicker">Fan account interview / {number}</p>
+        <h4 class="serif name" data-motion="chars">
+          <span data-split>{member.toUpperCase()}</span>
+        </h4>
+        <p class="handle">{handle}</p>
+        <ul class="words" data-motion="pop" aria-label="In three words">
+          {words.map((w) => (
+            <li class="serif">{w}</li>
+          ))}
+        </ul>
+      </div>
+    </header>
+    <div class="body">
+      <slot />
+      <p class="end">— {handle}</p>
+      {next && (
+        <a class="next" href={`#iv-${memberSlug(next)}`} data-iv-link>
+          Next interview: <span class="serif">{next}</span> →
+        </a>
+      )}
+    </div>
   </div>
-  <p class="end">— {handle}</p>
 </article>
 
 <style>
+  /* The outer element takes the reading column; the inner one draws the rule,
+     so the red line lines up with the text instead of the column padding. */
+  .iv-wrap {
+    margin-top: clamp(40px, 6vw, 80px);
+  }
   .iv {
-    margin-top: clamp(72px, 10vw, 140px);
     padding-top: 28px;
     border-top: 3px solid var(--red);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  @media (min-width: 960px) {
+    .iv {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(40px, 5vw, 88px);
+    }
+    .rail-in {
+      position: sticky;
+      top: calc(var(--header-h) + 32px);
+    }
+    .words {
+      flex-direction: column;
+      align-items: flex-start;
+    }
   }
   .kicker {
     font-size: 14px;
@@ -60,13 +95,19 @@ const style = accent ? `--red: light-dark(${accent.light}, ${accent.dark});` : u
     color: var(--red);
     margin: 0;
   }
+  /* The name scales with the rail's width (cqi), so long names like JUNGWON
+     always fit beside the text instead of running into it. */
+  .rail-in {
+    container-type: inline-size;
+  }
   .name {
     margin: 8px 0 0;
-    font-size: clamp(72px, 13vw, 180px);
+    font-size: min(15cqi, 128px);
     line-height: 0.85;
+    overflow-wrap: anywhere;
   }
   .handle {
-    margin: 10px 0 0;
+    margin: 12px 0 0;
     font-size: 18px;
     font-weight: 600;
   }
@@ -79,7 +120,7 @@ const style = accent ? `--red: light-dark(${accent.light}, ${accent.dark});` : u
     gap: 10px 14px;
   }
   .words li {
-    font-size: clamp(28px, 4vw, 48px);
+    font-size: clamp(28px, 3.2vw, 44px);
     font-style: italic;
     color: var(--red);
     border: 1.5px solid var(--red);
@@ -87,16 +128,36 @@ const style = accent ? `--red: light-dark(${accent.light}, ${accent.dark});` : u
     padding: 2px 22px 6px;
   }
   .body {
-    margin-top: 40px;
-    max-width: 68ch;
+    max-width: 66ch;
   }
-  .body :global(p) {
+  /* Only the answer paragraphs: pull quotes and letters keep their own sizes. */
+  .body > :global(p) {
     font-size: 18px;
     line-height: 1.7;
+    margin: 0 0 1.1em;
+  }
+  .body > :global(.q:first-child) {
+    margin-top: 0 !important;
   }
   .end {
-    margin: 32px 0 0;
+    margin: 32px 0 0 !important;
     font-weight: 600;
     color: var(--red);
+  }
+  .next {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 28px;
+    padding: 14px 22px;
+    min-height: 48px;
+    background: var(--night);
+    color: var(--cream);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .next .serif {
+    font-size: 26px;
+    font-weight: 400;
   }
 </style>

@@ -180,9 +180,15 @@ select {
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
-.feature-body > p {
+/* Paragraphs keep a comfortable line length but start on the same left edge
+   as every other block (the left edge of .wrap). */
+.feature-body > p:not(.bleed) {
   font-size: 18px;
-  max-width: calc(64ch + 2 * var(--gutter));
+  box-sizing: content-box;
+  max-width: 64ch;
+  padding-inline: 0;
+  margin-left: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
+  margin-right: var(--gutter);
 }
 
 @media (prefers-reduced-motion: reduce) {
