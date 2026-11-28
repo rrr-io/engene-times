@@ -1,0 +1,178 @@
+/* Styles for AdminPanel.tsx (imported by the island). */
+.ad-login {
+  max-width: 420px;
+}
+.ad-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.ad-bar p {
+  margin: 0 auto 0 0;
+}
+.ad-bar .btn {
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+/* Tabs: one per kind of submission. */
+.ad-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1.5px solid var(--line);
+}
+.ad-tabs button {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1.5px;
+}
+.ad-tabs button.on {
+  border-color: var(--red);
+  color: var(--red);
+}
+.ad-tabs button:focus-visible {
+  outline: 3px solid var(--red);
+}
+.ad-badge {
+  min-width: 24px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--crimson);
+  color: #fff;
+  font: 600 13px var(--font-body);
+  text-align: center;
+}
+.ad-help {
+  margin: 12px 0 20px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* Status filter. */
+.ad-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ad-filter label {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1.5px solid var(--line);
+  cursor: pointer;
+  font-weight: 600;
+}
+.ad-filter label.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.ad-filter input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.ad-filter label:has(input:focus-visible) {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* Submission cards. */
+.ad-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.ad-card {
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-left-width: 6px;
+}
+.ad-card.st-pending {
+  border-left-color: var(--red);
+}
+.ad-card header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ad-card h3 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.ad-status {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ad-status.st-pending {
+  color: var(--red);
+}
+.ad-meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ad-preview {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+}
+.ad-card dl {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.ad-card dt {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ad-card dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.ad-card .long dd {
+  white-space: pre-wrap;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.ad-note textarea {
+  font-size: 14px;
+}
+.ad-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ad-actions .btn {
+  min-height: 40px;
+  padding: 0 16px;
+}
+.ad-actions .ad-delete {
+  margin-left: auto;
+  border-color: transparent;
+  color: var(--red);
+}

@@ -164,3 +164,24 @@
     aspect-ratio: 16 / 9;
   }
 }
+
+/* Character counter under the message box. */
+.lw-count {
+  justify-self: end;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+.lw-count.full {
+  color: var(--red);
+  opacity: 1;
+}
+
+/* Honeypot field: off-screen, never seen by people. */
+.lw-trap {
+  position: absolute !important;
+  left: -10000px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0;
+}

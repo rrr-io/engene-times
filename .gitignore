@@ -16,3 +16,9 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Local API database
+server/data/
+*.db
+*.db-wal
+*.db-shm

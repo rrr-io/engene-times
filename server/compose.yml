@@ -1,0 +1,23 @@
+# ENGENE TIMES API on the server, next to Caddy.
+# No port is published: only Caddy reaches it, over the shared "web" network
+# (https://engenetimes.com/api/* → engene-api:8787).
+#
+#   cd /srv/engene-times/api && docker compose up -d --build
+services:
+  api:
+    build: .
+    container_name: engene-api
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      # The database lives outside the code folder, so deploys never touch it.
+      - /srv/engene-times/api-data:/data
+    networks:
+      - web
+    # Small on purpose: the server hosts many projects.
+    mem_limit: 160m
+    cpus: 0.5
+
+networks:
+  web:
+    external: true

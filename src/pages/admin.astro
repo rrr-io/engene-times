@@ -1,0 +1,28 @@
+---
+/**
+ * Editors' admin panel: letters waiting for approval, pitches for the next
+ * issues, and any future reader form. Talks to the API (server/); without the
+ * API it only shows the login error. Not linked anywhere and kept out of
+ * search engines. See docs/API.md.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AdminPanel from '../components/islands/AdminPanel';
+---
+
+<BaseLayout title="Admin" noindex>
+  <main class="band">
+    <div class="wrap">
+      <p class="label">Editors</p>
+      <h1 class="serif">Inbox</h1>
+      <AdminPanel client:only="react" />
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  h1 {
+    font-size: clamp(48px, 7vw, 88px);
+    line-height: 0.95;
+    margin: 0 0 32px;
+  }
+</style>

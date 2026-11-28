@@ -1,8 +1,8 @@
 ---
 /**
  * Open call for contributors.
- * The form does not send anything yet (static site, no backend). Point it at a
- * form service or the future API — see docs/ROADMAP.md.
+ * The pitch form posts to the API (POST /api/submissions/pitch); editors read
+ * pitches in the admin panel (/admin). See docs/API.md.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -53,6 +53,15 @@ const steps = [
             <input name="name" required maxlength="60" />
           </label>
           <label>
+            Where can we reach you?
+            <input
+              name="contact"
+              required
+              maxlength="120"
+              placeholder="X / Instagram handle or email"
+            />
+          </label>
+          <label>
             Role
             <select name="role">
               <option>Writer</option>
@@ -67,9 +76,11 @@ const steps = [
             Your idea<textarea name="idea" rows="4" required maxlength="1000"></textarea>
           </label>
           <label class="check">
-            <input type="checkbox" required />I own this work, or have written permission, and agree
-            to it being published with credit.
+            <input type="checkbox" name="consent" required />I own this work, or have written
+            permission, and agree to it being published with credit.
           </label>
+          {/* Honeypot: hidden from people, bots fill it in and get ignored. */}
+          <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <button class="btn red" type="submit">
             Submit pitch
           </button>
@@ -81,17 +92,47 @@ const steps = [
 </BaseLayout>
 
 <script>
-  // Placeholder submit: nothing is sent until a backend or form service is connected.
-  document.getElementById('pitch')?.addEventListener('submit', (e) => {
+  import { postJSON } from '../lib/api';
+
+  // Send the pitch to the editors (it shows up in the admin panel).
+  const form = document.getElementById('pitch') as HTMLFormElement | null;
+  const note = document.getElementById('pitch-note');
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const note = document.getElementById('pitch-note');
-    if (note)
-      note.textContent =
-        'Thanks! Pitches are not sent yet — this form will reach the editors once it is connected.';
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const data = new FormData(form);
+    const field = (name: string) => String(data.get(name) ?? '');
+    if (button) button.disabled = true;
+    if (note) note.textContent = 'Sending…';
+    try {
+      await postJSON('/submissions/pitch', {
+        name: field('name'),
+        contact: field('contact'),
+        role: field('role'),
+        idea: field('idea'),
+        consent: data.get('consent') === 'on',
+        website: field('website'),
+        issue: '02',
+      });
+      form.reset();
+      if (note)
+        note.textContent = 'Thank you! Your pitch reached the editors; we will contact you.';
+    } catch (err) {
+      if (note) note.textContent = (err as Error).message;
+    } finally {
+      if (button) button.disabled = false;
+    }
   });
 </script>
 
 <style>
+  .trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
   h1 {
     font-size: clamp(56px, 8vw, 104px);
     line-height: 0.92;

@@ -30,4 +30,8 @@ export default defineConfig({
     format: 'directory',
   },
   integrations: [mdx(), react()],
+  vite: {
+    // `npm run dev`: forward /api to a local API (cd server && npm run dev).
+    server: { proxy: { '/api': 'http://localhost:8787' } },
+  },
 });

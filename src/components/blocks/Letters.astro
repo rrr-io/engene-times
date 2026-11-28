@@ -3,6 +3,10 @@
  * Letters wall + "write your own" form. Thin Astro wrapper around the React
  * island, so MDX authors can write <Letters … /> without hydration directives.
  * The island hydrates only when it scrolls into view (client:visible).
+ *
+ * `letters` are the sample letters shown until the editors approve the first
+ * real ones. The issue slug is taken from the page URL, so letters sent from
+ * an issue stay on that issue's wall.
  */
 import LettersWall from '../islands/LettersWall';
 
@@ -14,8 +18,9 @@ interface Props {
   letters: Letter[];
 }
 const { letters } = Astro.props;
+const issue = Astro.params.issue ?? 'unknown';
 ---
 
 <div class="letters-block">
-  <LettersWall client:visible letters={letters} />
+  <LettersWall client:visible letters={letters} issue={issue} />
 </div>

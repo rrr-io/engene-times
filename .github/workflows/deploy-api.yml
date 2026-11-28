@@ -1,0 +1,63 @@
+# API deploy: when something in server/ changes on main, copy server/ to
+# /srv/engene-times/api on the server and rebuild the container there.
+#
+# Uses the same secrets and variables as deploy-production.yml
+# (SSH_HOST, SSH_USER, SSH_PRIVATE_KEY, optional SSH_PORT).
+# One-time server setup: docs/API.md.
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - '.github/workflows/deploy-api.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  API_DIR: /srv/engene-times/api
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install, type-check and test
+        working-directory: server
+        run: |
+          npm ci
+          npm run check
+          npm test
+
+      - uses: ./.github/actions/setup-ssh
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ vars.SSH_PORT || '22' }}
+          private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Upload and restart
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh "$SSH_USER@deploy-target" "mkdir -p '$API_DIR'"
+          # .env (server settings) and node_modules stay as they are on the server.
+          rsync -az --delete --exclude node_modules --exclude .env --exclude data \
+            server/ "$SSH_USER@deploy-target:$API_DIR/"
+          ssh "$SSH_USER@deploy-target" "cd '$API_DIR' && docker compose up -d --build && docker image prune -f"
+
+      - name: Summary
+        run: echo "API deployed from **$GITHUB_SHA**" >> "$GITHUB_STEP_SUMMARY"

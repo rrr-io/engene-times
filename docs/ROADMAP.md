@@ -10,13 +10,15 @@
 - Gallery artwork uses generated patterns (`pattern:` in the MDX) until real
   pieces exist.
 
-## Needs a backend (not in this static version)
+## Backend
 
-- **Contribute form** — currently shows a message and sends nothing. Options:
-  a form service, or a small API on the server (Docker on the `web` network,
-  like the other backends).
-- **Letters wall** — letters are saved only in the writer's browser. A shared
-  wall needs an API where editors approve letters before they appear.
+- **Letters wall** and **Contribute form** now go to the API (`server/`) and
+  the admin panel (`/admin`). See `API.md`.
+- Next: email the editors when something new arrives; more reader forms
+  (quotes, spotlight answers, gallery) — add them in `server/src/kinds.ts`.
+
+## Not started
+
 - **Shareable binder image** — export the collection as an image (canvas) once
   downloads are allowed in the target browsers.
 

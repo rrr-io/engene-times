@@ -1,0 +1,25 @@
+{
+  "name": "engene-times-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ENGENE TIMES API: reader submissions (letters, pitches) and the editors' admin panel.",
+  "scripts": {
+    "start": "node src/index.ts",
+    "dev": "node --watch src/index.ts",
+    "test": "node --test test/*.test.ts",
+    "editor": "node src/cli.ts",
+    "check": "tsc -p ."
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

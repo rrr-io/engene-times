@@ -12,6 +12,12 @@ engenetimes.com {
 	@assets path /_astro/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"
 
+	# API (server/): letters, pitches and the admin panel. The container is
+	# on the shared "web" network; see docs/API.md.
+	handle /api/* {
+		reverse_proxy engene-api:8787
+	}
+
 	file_server
 
 	handle_errors {
@@ -40,6 +46,12 @@ preview.engenetimes.com {
 	# basic_auth {
 	# 	engene <paste-hash-here>
 	# }
+
+	# Previews use the same API (submissions are marked "sent from a preview"
+	# in the admin panel).
+	handle /api/* {
+		reverse_proxy engene-api:8787
+	}
 
 	# The root URL lists all live previews, one folder per branch.
 	file_server browse

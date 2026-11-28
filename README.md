@@ -36,8 +36,11 @@ npm run dev        # http://localhost:4321
   `src/scripts/motion.ts`. Blocks just declare `data-motion="…"`.
 - **Reduced motion** is respected everywhere: with it on (or without JavaScript)
   every page is static and fully readable.
-- **Progress** (unlocked inclusions, letters) is stored in the reader's browser.
-  No accounts, no tracking.
+- **Progress** (unlocked inclusions) is stored in the reader's browser.
+  No reader accounts, no tracking.
+- **A small API** (`server/`, Hono + SQLite in Docker) receives letters and
+  pitches; editors approve them in the admin panel at `/admin`. See
+  [`docs/API.md`](docs/API.md).
 
 ## Repository layout
 
@@ -47,12 +50,14 @@ npm run dev        # http://localhost:4321
     deploy-production.yml   push to main  → live site
     deploy-preview.yml      push to any other branch → preview sandbox
     cleanup-preview.yml     branch deleted → preview removed
+    deploy-api.yml          server/ changed on main → API container rebuilt
   actions/setup-ssh/        shared SSH setup for the workflows
   scripts/branch-slug.sh    branch name → safe preview folder name
   CODEOWNERS, PULL_REQUEST_TEMPLATE.md, ISSUE_TEMPLATE/
 deploy/
   Caddyfile.example         server blocks for production and previews
 docs/                       guides for developers, editors and designers
+server/                     API: reader submissions + admin panel backend
 public/                     static files copied as-is (favicon, artwork)
 src/
   content.config.ts         schemas that validate every issue and feature
@@ -99,6 +104,7 @@ Details: [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md).
 | [`docs/BLOCKS.md`](docs/BLOCKS.md)                     | Everyone: every block you can use in MDX   |
 | [`docs/ASSET_GUIDELINES.md`](docs/ASSET_GUIDELINES.md) | Designers: formats for images and motion   |
 | [`docs/DEPLOY.md`](docs/DEPLOY.md)                     | Maintainers: server setup, secrets, Caddy  |
+| [`docs/API.md`](docs/API.md)                           | Maintainers: API, admin panel, editors     |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md)                   | What is placeholder and what comes next    |
 
 ## Content status

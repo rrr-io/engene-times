@@ -15,12 +15,15 @@ interface Props {
   description?: string;
   /** Which nav item to highlight. */
   active?: 'issue' | 'collection' | 'contribute';
+  /** Keep this page out of search engines (e.g. the admin panel). */
+  noindex?: boolean;
 }
 
 const {
   title,
   description = 'ENGENE TIMES — a digital multimedia fanzine made by ENGENEs, for ENGENEs.',
   active,
+  noindex = false,
 } = Astro.props;
 
 const fullTitle = title ? `${title} · ENGENE TIMES` : 'ENGENE TIMES';
@@ -40,7 +43,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     {/* Previews must never show up in search engines. */}
-    {preview.branch && <meta name="robots" content="noindex, nofollow" />}
+    {(preview.branch || noindex) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
