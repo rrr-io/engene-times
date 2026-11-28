@@ -9,7 +9,7 @@
 export const YEARS = [2021, 2022, 2023, 2024, 2025, 2026] as const;
 
 /** Members whose six photos are ready (slugs, see memberSlug in members.ts). */
-export const WITH_PHOTOS: string[] = ['jungwon', 'jay'];
+export const WITH_PHOTOS: string[] = ['jungwon', 'jay', 'jake', 'sunghoon', 'sunoo', 'niki'];
 
 export const yearPhoto = (slug: string, year: number) =>
   `features/01-ily-enhypen/years/${slug}-${year}.webp`;
