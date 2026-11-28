@@ -1,0 +1,293 @@
+---
+/**
+ * Six years of ENHYPEN — a small interactive break between articles.
+ *
+ * One member's yearly profile photo (2021–2026), lined up by the eyes, so the
+ * face seems to change. The photo plays through the years on its own while in
+ * view; moving the mouse or dragging a finger across it takes over: left is
+ * 2021, right is 2026. Member names switch the face.
+ *
+ *   <ThroughTheYears />
+ *   <ThroughTheYears title="Six years of ENHYPEN" />
+ *
+ * Photos and the list of members with photos come from src/data/years.ts
+ * (made with tools/years.mjs). Members without photos yet are not listed.
+ * With reduced motion it never plays on its own; dragging still works.
+ */
+import { MEMBERS, memberSlug } from '../../data/members';
+import { WITH_PHOTOS, YEARS, yearPhoto } from '../../data/years';
+import { url } from '../../lib/url';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Six years of ENHYPEN' } = Astro.props;
+const members = MEMBERS.map((name) => ({ name, slug: memberSlug(name) })).filter((m) =>
+  WITH_PHOTOS.includes(m.slug),
+);
+const first = members[0]?.slug ?? '';
+---
+
+<section class="ty bleed" data-years data-member={first} aria-label={title}>
+  <div class="ty-in wrap">
+    <div class="ty-side">
+      <h3 class="serif">{title}</h3>
+      <div class="ty-names" role="tablist" aria-label="Member">
+        {members.map((m) => (
+          <button
+            type="button"
+            role="tab"
+            data-tab={m.slug}
+            aria-selected={m.slug === first ? 'true' : 'false'}
+          >
+            {m.name}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="ty-face" data-face>
+      {members.map((m) => (
+        <div class="ty-stack" data-stack={m.slug} role="tabpanel" aria-label={m.name}>
+          {YEARS.map((y) => (
+            <img
+              src={url(yearPhoto(m.slug, y))}
+              alt={`${m.name}, ${y}`}
+              width="800"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+            />
+          ))}
+        </div>
+      ))}
+      <span class="ty-year serif" data-year aria-hidden="true">
+        {YEARS[0]}
+      </span>
+      <span class="ty-ticks" aria-hidden="true">
+        {YEARS.map(() => (
+          <i />
+        ))}
+      </span>
+    </div>
+  </div>
+</section>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-years]').forEach((section) => {
+    const face = section.querySelector<HTMLElement>('[data-face]');
+    const label = section.querySelector<HTMLElement>('[data-year]');
+    const ticks = Array.from(section.querySelectorAll<HTMLElement>('.ty-ticks i'));
+    if (!face) return;
+    const stacks = Array.from(section.querySelectorAll<HTMLElement>('[data-stack]'));
+    const count = stacks[0]?.children.length ?? 0;
+    if (count < 2) return;
+    const last = count - 1;
+    const years = Array.from(stacks[0]!.children, (img) => (img as HTMLImageElement).alt.slice(-4));
+    section.classList.add('live');
+
+    // Photos sit in year order, each above the previous: photo i fades in
+    // over the previous one between positions i-1 and i.
+    let pos = 0;
+    const show = (p: number) => {
+      pos = Math.min(last, Math.max(0, p));
+      stacks.forEach((stack) =>
+        Array.from(stack.children).forEach((img, i) => {
+          (img as HTMLElement).style.opacity =
+            i === 0 ? '1' : String(Math.min(1, Math.max(0, pos - (i - 1))));
+        }),
+      );
+      const now = Math.round(pos);
+      if (label) label.textContent = years[now] ?? '';
+      ticks.forEach((t, i) => t.classList.toggle('on', i === now));
+    };
+    show(0);
+
+    // Plays through the years on its own (pausing on each), only while visible.
+    let playing = false;
+    let visible = false;
+    let raf = 0;
+    let resumeAt = 0;
+    const HOLD = 900; // ms on each year
+    const FADE = 700; // ms between years
+    let phaseStart = 0;
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      if (!playing || t < resumeAt) return;
+      if (!phaseStart) phaseStart = t;
+      const step = HOLD + FADE;
+      const elapsed = (t - phaseStart) % (step * count);
+      const year = Math.floor(elapsed / step);
+      const into = elapsed % step;
+      const fade = into < HOLD ? 0 : (into - HOLD) / FADE;
+      const eased = fade * fade * (3 - 2 * fade);
+      // After 2026 it fades back to 2021 in one go.
+      show(year === last ? last * (1 - eased) : year + eased);
+    };
+    const update = () => {
+      playing = visible && !reduce;
+      if (visible && !raf) raf = requestAnimationFrame(tick);
+      if (!visible && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+      update();
+    }).observe(face);
+
+    // Mouse or finger across the photo: left = 2021, right = 2026.
+    // Playing resumes 2.5 s after the last movement, from the year shown.
+    const take = (e: PointerEvent) => {
+      const r = face.getBoundingClientRect();
+      show(((e.clientX - r.left) / r.width) * last * 1.08 - 0.04 * last);
+      resumeAt = performance.now() + 2500;
+      phaseStart = resumeAt - Math.round(pos) * (HOLD + FADE);
+    };
+    face.addEventListener('pointermove', take);
+    face.addEventListener('pointerdown', (e) => {
+      face.setPointerCapture(e.pointerId);
+      take(e);
+    });
+
+    // Member names.
+    section.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        section.dataset.member = tab.dataset.tab;
+        section
+          .querySelectorAll('[data-tab]')
+          .forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      });
+    });
+  });
+</script>
+
+<style>
+  .ty {
+    background: var(--night);
+    color: var(--cream);
+    padding-block: clamp(56px, 9vw, 112px);
+    overflow: hidden;
+  }
+  .ty-in {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(28px, 6vw, 96px);
+  }
+  .ty-side {
+    display: grid;
+    gap: 22px;
+    max-width: 420px;
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(40px, 5.4vw, 76px);
+    line-height: 0.95;
+    font-weight: 400;
+  }
+  .ty-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+  }
+  .ty-names button {
+    all: unset;
+    cursor: pointer;
+    padding: 4px 0;
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2vw, 26px);
+    color: #8f877c;
+    border-bottom: 1px solid transparent;
+  }
+  .ty-names button[aria-selected='true'] {
+    color: var(--cream);
+    border-color: var(--rose);
+  }
+  .ty-names button:focus-visible {
+    outline: 2px solid var(--rose);
+    outline-offset: 3px;
+  }
+
+  /* The face: photos stacked; dragging across it changes the year. */
+  .ty-face {
+    position: relative;
+    flex: none;
+    width: clamp(220px, 30vw, 380px);
+    aspect-ratio: 4 / 5;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .ty-stack {
+    display: none;
+    position: absolute;
+    inset: 0;
+  }
+  .ty[data-member='jungwon'] [data-stack='jungwon'],
+  .ty[data-member='jay'] [data-stack='jay'],
+  .ty[data-member='jake'] [data-stack='jake'],
+  .ty[data-member='sunghoon'] [data-stack='sunghoon'],
+  .ty[data-member='sunoo'] [data-stack='sunoo'],
+  .ty[data-member='niki'] [data-stack='niki'] {
+    display: block;
+  }
+  .ty-stack img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  .ty-year {
+    position: absolute;
+    left: 14px;
+    bottom: 8px;
+    font-size: clamp(30px, 3.4vw, 44px);
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 1px 10px rgb(0 0 0 / 0.45);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  /* Six small marks along the bottom edge: which year, and that it moves sideways. */
+  .ty-ticks {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -14px;
+    display: flex;
+    gap: 4px;
+    pointer-events: none;
+  }
+  .ty-ticks i {
+    flex: 1;
+    height: 3px;
+    background: #3a3532;
+    transition: background 0.2s;
+  }
+  .ty-ticks i.on {
+    background: var(--rose);
+  }
+
+  /* Without JavaScript only the first year shows (the photos are stacked). */
+  .ty:not(.live) .ty-ticks {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    .ty-in {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .ty-face {
+      width: min(100%, 320px);
+      align-self: center;
+    }
+  }
+</style>

@@ -135,6 +135,15 @@ Small topic label with a rule, used inside interviews.
 
 Handwritten letter card on lined paper that drops in on scroll.
 
+### `<ThroughTheYears />`
+
+"Six years of ENHYPEN": a small interactive break. A member's yearly profile
+photo (2021–2026), lined up by the eyes, plays through the years on its own;
+moving the mouse or a finger across the photo scrubs through them (left 2021,
+right 2026). Member names switch the face. Photos come from
+`src/data/years.ts`, made with `node tools/years.mjs tools/years.json <photos
+folder>` (eye positions in `tools/years.json`). Optional `title`.
+
 ### Mentions
 
 Write `<span class="mention">@handle</span>` to highlight an account name in body text.

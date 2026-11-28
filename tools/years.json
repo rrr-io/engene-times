@@ -1,0 +1,67 @@
+{
+  "issue": "01-ily-enhypen",
+  "_comment": "Eye centres (pupils) in % of the photo's width (x) and height (y). Measure them once per photo in any image editor; tools/years.mjs lines the faces up from these.",
+  "_hide": "Boxes [x0, y0, x1, y1] in % painted over with the nearby background before aligning: the ENniversary year logos, which sit in the same place for every member.",
+  "hide": {
+    "2021": [[80, 90, 100, 100]],
+    "2022": [[0, 0, 18, 9]],
+    "2023": [[0, 0, 22, 6]],
+    "2024": [[0, 93, 17, 100]],
+    "2025": [[0, 0, 20, 6]],
+    "2026": [[0, 0, 20, 6]]
+  },
+  "photos": {
+    "jungwon": {
+      "2021": {
+        "left": [38.3, 33.4],
+        "right": [56.6, 33.0]
+      },
+      "2022": {
+        "left": [42.7, 29.2],
+        "right": [57.3, 29.1]
+      },
+      "2023": {
+        "left": [42.4, 29.8],
+        "right": [57.2, 29.7]
+      },
+      "2024": {
+        "left": [41.4, 36.4],
+        "right": [60.3, 36.4]
+      },
+      "2025": {
+        "left": [40.9, 38.6],
+        "right": [59.1, 38.6]
+      },
+      "2026": {
+        "left": [42.0, 38.8],
+        "right": [60.0, 39.0]
+      }
+    },
+    "jay": {
+      "2021": {
+        "left": [40.2, 33.1],
+        "right": [60.0, 32.9]
+      },
+      "2022": {
+        "left": [42.7, 29.9],
+        "right": [58.3, 30.2]
+      },
+      "2023": {
+        "left": [42.2, 30.1],
+        "right": [57.0, 30.1]
+      },
+      "2024": {
+        "left": [40.6, 37.8],
+        "right": [60.3, 37.8]
+      },
+      "2025": {
+        "left": [40.2, 39.5],
+        "right": [59.25, 39.2]
+      },
+      "2026": {
+        "left": [41.1, 39.0],
+        "right": [60.6, 39.3]
+      }
+    }
+  }
+}

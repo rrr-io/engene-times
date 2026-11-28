@@ -30,3 +30,4 @@ export { default as InterviewIndex } from './InterviewIndex.astro';
 export { default as Interview } from './Interview.astro';
 export { default as Q } from './Q.astro';
 export { default as Letter } from './Letter.astro';
+export { default as ThroughTheYears } from './ThroughTheYears.astro';
