@@ -18,6 +18,36 @@ export interface BinderItem {
   /** Link to the feature that hides this inclusion. */
   href: string;
   light?: boolean;
+  /** Front photo (already base-path aware). */
+  image?: string;
+  /** Printed number, e.g. "03 / 06". */
+  number?: string;
+  back?: 'mama-2026';
+  /** Locked with "coming soon": not a link yet. */
+  comingSoon?: boolean;
+}
+
+/** Back of the MAMA 2026 photocards: crimson, gold, text only (no third-party logos). */
+function MamaBack({ item }: { item: BinderItem }) {
+  return (
+    <span className="bd-b mama">
+      <span className="mm-frame" aria-hidden="true" />
+      <span className="mm-top">
+        <span className="bd-mast">Engene Times</span>
+        <small>Issue 01</small>
+      </span>
+      <span className="mm-mid">
+        <small>2026 MAMA AWARDS</small>
+        <strong className="mm-daesang">DAESANG</strong>
+        <small>Fans’ Choice of the Year with Visa</small>
+      </span>
+      <span className="mm-bot">
+        <strong>{item.label}</strong>
+        <small>{item.number}</small>
+        <small>Celebrating with ENGENE ♥</small>
+      </span>
+    </span>
+  );
 }
 
 interface Props {
@@ -103,25 +133,55 @@ export default function Binder({ items, issueTitle }: Props) {
               onClick={() => flip(it.id)}
             >
               <span className="bd-in">
-                <span className="bd-f">
-                  <small>{it.kind}</small>
-                  <span className="bd-face">{it.face}</span>
-                  <span>
-                    <strong>{it.label}</strong>
-                    <br />
-                    <small>Engene Times</small>
+                {it.image ? (
+                  <span className="bd-f photo">
+                    <img
+                      src={it.image}
+                      alt={`${it.label} holding the 2026 MAMA trophies`}
+                      loading="lazy"
+                    />
+                    <span className="ph-label">
+                      <strong>{it.label}</strong>
+                      <small>MAMA 2026 · {it.number}</small>
+                    </span>
                   </span>
-                </span>
-                <span className="bd-b">
-                  <span className="bd-mast">ET</span>
-                  <small>
-                    ILY, ENHYPEN.
-                    <br />
-                    Our home.
-                  </small>
-                </span>
+                ) : (
+                  <span className="bd-f">
+                    <small>{it.kind}</small>
+                    <span className="bd-face">{it.face}</span>
+                    <span>
+                      <strong>{it.label}</strong>
+                      <br />
+                      <small>Engene Times</small>
+                    </span>
+                  </span>
+                )}
+                {it.back === 'mama-2026' ? (
+                  <MamaBack item={it} />
+                ) : (
+                  <span className="bd-b">
+                    <span className="bd-mast">ET</span>
+                    <small>
+                      ILY, ENHYPEN.
+                      <br />
+                      Our home.
+                    </small>
+                  </span>
+                )}
               </span>
             </button>
+          ) : it.comingSoon ? (
+            <span
+              key={it.id}
+              className="bd-card locked soon"
+              aria-label={`${it.label} ${it.kind}: interview coming soon`}
+            >
+              <span>
+                {it.kind} {it.number && `· ${it.number}`}
+              </span>
+              <strong>{it.label}</strong>
+              <span>Interview coming soon</span>
+            </span>
           ) : (
             <a
               key={it.id}
@@ -129,7 +189,9 @@ export default function Binder({ items, issueTitle }: Props) {
               href={it.href}
               aria-label={`Locked ${it.kind}. Read ${it.from} to unlock`}
             >
-              <span>{it.kind}</span>
+              <span>
+                {it.kind} {it.number && `· ${it.number}`}
+              </span>
               <strong>Locked</strong>
               <span>Read {it.from}</span>
             </a>

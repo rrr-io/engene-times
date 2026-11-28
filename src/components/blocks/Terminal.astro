@@ -12,7 +12,10 @@ const { lines } = Astro.props;
 ---
 
 <!-- The full text is rendered at build time, so it is readable without JavaScript. -->
-<pre class="term" data-terminal data-lines={JSON.stringify(lines)}>{lines.join('\n')}</pre>
+<!-- The outer div takes the reading column; the <pre> keeps its own padding. -->
+<div class="term-wrap">
+  <pre class="term" data-terminal data-lines={JSON.stringify(lines)}>{lines.join('\n')}</pre>
+</div>
 
 <script>
   // Types each terminal once, when it is 40% visible. Shows the full text at
@@ -79,6 +82,9 @@ const { lines } = Astro.props;
 </script>
 
 <style>
+  .term-wrap {
+    margin-block: 32px;
+  }
   .term {
     font-family: var(--font-mono);
     font-size: 15px;
@@ -86,7 +92,9 @@ const { lines } = Astro.props;
     color: var(--cream);
     border: 1px solid #3a3532;
     padding: 24px;
-    min-height: 240px;
+    /* No fixed height: the box grows line by line as the text is typed. */
+    min-height: calc(1.7em + 48px);
+    transition: height 0.2s;
     white-space: pre-wrap;
     line-height: 1.7;
     margin: 0;

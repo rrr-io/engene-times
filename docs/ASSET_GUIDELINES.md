@@ -47,3 +47,19 @@ Lower case, hyphens, no spaces.
 - Inclusions (photocards, stickers): `public/inclusions/<issue-id>/`
 - Source files (PSD, AEP, Figma exports) stay in the team's shared drive, not in
   the repository.
+
+## Making photocards from photos
+
+`tools/photocards.mjs` crops photos to the photocard ratio (55 × 85) and exports
+WebP files to `public/inclusions/<issue>/pc-<slug>.webp`. Keep the source photos
+outside the repository and describe them in a small JSON file:
+
+```json
+{
+  "issue": "01-ily-enhypen",
+  "cards": [{ "slug": "jake", "src": "/path/to/photo.jpg", "focusX": 0.5, "focusY": 0.5 }]
+}
+```
+
+`focusX` / `focusY` (0–1) say where the face is, so the crop keeps it in the card.
+Then run `node tools/photocards.mjs path/to/cards.json`.

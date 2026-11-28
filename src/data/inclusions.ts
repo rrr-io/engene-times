@@ -11,7 +11,7 @@
  * now; it can become an image path once designers deliver the artwork
  * (PNG 1100×1700, see docs/ASSET_GUIDELINES.md).
  */
-import { memberSlug } from './members';
+import { MEMBERS, memberSlug } from './members';
 
 export type InclusionKind = 'Photocard' | 'Sticker' | 'Sticker set' | 'Wallpaper' | 'Ticket';
 
@@ -27,12 +27,24 @@ export interface Inclusion {
   anchor: string;
   /** Stickers, tickets and wallpapers use the light card style. */
   light?: boolean;
+  /** Front artwork in /public (path without leading slash). Replaces `face`. */
+  image?: string;
+  /** Printed card number, e.g. "03 / 06". */
+  number?: string;
+  /** Design used for the back of the card. Default: the ENGENE TIMES back. */
+  back?: 'mama-2026';
+  /** Shown locked with "coming soon" and no link until it can be unlocked. */
+  comingSoon?: boolean;
 }
 
 const ISSUE_01 = '01-ily-enhypen';
 
-/** Members with a fan account interview in Issue 01 (see 03-voice-of-engenes.mdx). */
-const INTERVIEWED = ['Jay', 'Sunoo', 'Ni-ki', 'Jungwon'] as const;
+/**
+ * Members whose fan account interview is published in Issue 01
+ * (see 03-voice-of-engenes.mdx). Their MAMA 2026 photocard unlocks at the end
+ * of the interview; the others show "Interview coming soon" until added here.
+ */
+const INTERVIEWED: readonly string[] = ['Jay', 'Sunoo', 'Ni-ki', 'Jungwon'];
 
 export const INCLUSIONS: Inclusion[] = [
   {
@@ -55,9 +67,9 @@ export const INCLUSIONS: Inclusion[] = [
     anchor: 'the-new-era',
     light: true,
   },
-  // One photocard per interviewed member, unlocked by reading their interview
-  // to the end. Add a member here when their interview is published.
-  ...INTERVIEWED.map((m): Inclusion => ({
+  // MAMA 2026 photocard set (celebrating the Daesang, Fans' Choice of the Year
+  // with Visa): one card per member, artwork made with tools/photocards.mjs.
+  ...MEMBERS.map((m, i): Inclusion => ({
     id: `pc-${memberSlug(m)}`,
     issue: ISSUE_01,
     kind: 'Photocard',
@@ -65,6 +77,10 @@ export const INCLUSIONS: Inclusion[] = [
     face: m[0],
     from: 'Voice of ENGENEs',
     anchor: 'voice-of-engenes',
+    image: `inclusions/${ISSUE_01}/pc-${memberSlug(m)}.webp`,
+    number: `${String(i + 1).padStart(2, '0')} / ${String(MEMBERS.length).padStart(2, '0')}`,
+    back: 'mama-2026',
+    comingSoon: !INTERVIEWED.includes(m),
   })),
   {
     id: 'stickers-voices',

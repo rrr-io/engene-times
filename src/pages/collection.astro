@@ -16,6 +16,10 @@ const items: BinderItem[] = inclusionsFor(issue.id).map((i) => ({
   from: i.from,
   light: i.light,
   href: url(`issues/${issue.id}#${i.anchor}`),
+  image: i.image ? url(i.image) : undefined,
+  number: i.number,
+  back: i.back,
+  comingSoon: i.comingSoon,
 }));
 const title = `${issue.data.title.replace('\n', ' ')} ${issue.data.subtitle}`;
 ---
@@ -30,6 +34,7 @@ const title = `${issue.data.title.replace('\n', ' ')} ${issue.data.subtitle}`;
         Tap an unlocked card to flip it. Tap a locked one to jump to the feature that hides it.
         Progress is saved in this browser only.
       </p>
+      <p class="sample">Photocard photos: ENHYPEN via Weverse.</p>
     </div>
   </main>
 </BaseLayout>

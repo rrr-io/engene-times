@@ -110,3 +110,102 @@
   font-size: 20px;
   color: var(--ink);
 }
+
+/* ---------- photo fronts ---------- */
+.bd-f.photo {
+  padding: 0;
+  background: var(--night);
+}
+.bd-f.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ph-label {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 28px 12px 10px;
+  display: grid;
+  gap: 2px;
+  color: #fff;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.65));
+}
+.ph-label strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1;
+}
+.ph-label small {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  opacity: 0.9;
+}
+
+/* ---------- MAMA 2026 back: crimson + gold ---------- */
+/* Sizes use cqi (card width) so the back looks the same at every card size. */
+.bd-card {
+  container-type: inline-size;
+}
+.bd-b.mama {
+  --gold: #e3c06b;
+  background:
+    radial-gradient(circle at 50% 38%, rgb(255 255 255 / 0.1), transparent 60%),
+    linear-gradient(160deg, #7e0e21, #a3122a 55%, #5e0a18);
+  justify-content: space-between;
+  padding: 14px 10px;
+  gap: 0;
+}
+.mm-frame {
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.mm-top,
+.mm-mid,
+.mm-bot {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  text-align: center;
+}
+.bd-b.mama .bd-mast {
+  font-size: 13cqi;
+  color: #fff;
+}
+.bd-b.mama small {
+  font-size: max(8px, 5.6cqi);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 1;
+  color: var(--gold);
+}
+.mm-daesang {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 16.5cqi;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #fff3c4, #e3c06b 45%, #b8892f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin: 2px 0;
+}
+.mm-bot strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 12cqi;
+  color: #fff;
+}
+
+/* ---------- coming soon ---------- */
+.bd-card.soon {
+  cursor: default;
+  opacity: 0.75;
+}
