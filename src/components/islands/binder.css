@@ -144,64 +144,69 @@
   opacity: 0.9;
 }
 
-/* ---------- MAMA 2026 back: crimson + gold ---------- */
-/* Sizes use cqi (card width) so the back looks the same at every card size. */
+/* ---------- MAMA 2026 back: crimson with fine vertical ribs ---------- */
+/* Sizes use cqw (card width, not cqi: inside the vertical text cqi would follow
+   the text direction and mean the card height) so the back looks the same at every card size. */
 .bd-card {
   container-type: inline-size;
 }
 .bd-b.mama {
-  --gold: #e3c06b;
+  padding: 0;
+  color: var(--cream);
   background:
-    radial-gradient(circle at 50% 38%, rgb(255 255 255 / 0.1), transparent 60%),
-    linear-gradient(160deg, #7e0e21, #a3122a 55%, #5e0a18);
-  justify-content: space-between;
-  padding: 14px 10px;
-  gap: 0;
-}
-.mm-frame {
-  position: absolute;
-  inset: 7px;
-  border: 1px solid var(--gold);
-  border-radius: 8px;
-  pointer-events: none;
-}
-.mm-top,
-.mm-mid,
-.mm-bot {
-  position: relative;
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-  text-align: center;
-}
-.bd-b.mama .bd-mast {
-  font-size: 13cqi;
-  color: #fff;
+    repeating-linear-gradient(90deg, transparent 0 1.6cqw, rgb(0 0 0 / 0.09) 1.6cqw 1.9cqw),
+    var(--crimson);
 }
 .bd-b.mama small {
-  font-size: max(8px, 5.6cqi);
-  letter-spacing: 0.08em;
+  font-size: max(7px, 4.4cqw);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.35;
   text-transform: uppercase;
-  opacity: 1;
-  color: var(--gold);
+  opacity: 0.8;
+}
+.mm-side {
+  position: absolute;
+  inset: 5cqw auto 5cqw 4cqw;
+  display: flex;
+  /* In vertical text "column" means side by side: award lines next to DAESANG. */
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2cqw;
+  writing-mode: vertical-rl;
+  /* Every glyph turned the same way (otherwise the apostrophe stands upright). */
+  text-orientation: sideways;
+  white-space: nowrap;
+  text-align: start;
+  transform: rotate(180deg);
 }
 .mm-daesang {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 16.5cqi;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  background: linear-gradient(180deg, #fff3c4, #e3c06b 45%, #b8892f);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  margin: 2px 0;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 19cqw;
+  line-height: 0.85;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.mm-num {
+  position: absolute;
+  top: 6cqw;
+  right: 5cqw;
+}
+.mm-bot {
+  position: absolute;
+  right: 5cqw;
+  bottom: 6cqw;
+  display: grid;
+  gap: 1cqw;
+  text-align: right;
 }
 .mm-bot strong {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 12cqi;
-  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 6cqw;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 /* ---------- coming soon ---------- */

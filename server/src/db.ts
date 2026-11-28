@@ -7,6 +7,7 @@
  *   submissions  everything readers send: letters, pitches, future forms.
  *                One generic table; `kind` says which form it came from and
  *                `payload` holds the form fields as JSON.
+ *   attachments  files sent with a submission (the files live in UPLOADS_DIR)
  *
  * Migrations run in order on start-up; PRAGMA user_version remembers which
  * ones are already applied. Never edit a migration that has shipped: add a
@@ -44,6 +45,17 @@ const MIGRATIONS = [
      reviewed_by TEXT
    );
    CREATE INDEX submissions_list ON submissions (kind, status, created_at);`,
+  // 2: files attached to a submission (stored on disk, see files.ts).
+  `CREATE TABLE attachments (
+     id            INTEGER PRIMARY KEY,
+     submission_id INTEGER NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
+     filename      TEXT NOT NULL,
+     mime          TEXT NOT NULL,
+     size          INTEGER NOT NULL,
+     stored_name   TEXT NOT NULL UNIQUE,
+     created_at    TEXT NOT NULL
+   );
+   CREATE INDEX attachments_submission ON attachments (submission_id);`,
 ];
 
 export type Db = DatabaseSync;

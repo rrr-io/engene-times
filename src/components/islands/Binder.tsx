@@ -31,20 +31,19 @@ export interface BinderItem {
 function MamaBack({ item }: { item: BinderItem }) {
   return (
     <span className="bd-b mama">
-      <span className="mm-frame" aria-hidden="true" />
-      <span className="mm-top">
-        <span className="bd-mast">Engene Times</span>
-        <small>Issue 01</small>
+      {/* Award running up the left edge, read bottom to top. */}
+      <span className="mm-side">
+        <strong className="mm-daesang">Daesang</strong>
+        <small>
+          Fans’ Choice of the Year with Visa
+          <br />
+          2026 MAMA Awards
+        </small>
       </span>
-      <span className="mm-mid">
-        <small>2026 MAMA AWARDS</small>
-        <strong className="mm-daesang">DAESANG</strong>
-        <small>Fans’ Choice of the Year with Visa</small>
-      </span>
+      <small className="mm-num">{item.number}</small>
       <span className="mm-bot">
         <strong>{item.label}</strong>
-        <small>{item.number}</small>
-        <small>Celebrating with ENGENE ♥</small>
+        <small>Engene Times</small>
       </span>
     </span>
   );

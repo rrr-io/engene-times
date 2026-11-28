@@ -1,19 +1,17 @@
 ---
 /**
- * Open call for contributors.
- * The pitch form posts to the API (POST /api/submissions/pitch); editors read
- * pitches in the admin panel (/admin). See docs/API.md.
+ * Open call for contributors: one form to pitch an idea for the next issue,
+ * with samples as attachments and/or a link (e.g. a Google Drive folder).
+ * It posts to the API (POST /api/submissions/pitch); editors read pitches,
+ * open the files and follow the links in the admin panel (/admin).
+ * Limits must match `attachments` for "pitch" in server/src/kinds.ts.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const steps = [
-  ['Pitch', 'Send your idea with the form.'],
-  ['Assignment', 'Editors pick pitches and pair teams.'],
-  ['Draft', 'Writing in Google Docs, sketches in Figma.'],
-  ['Edit', 'Editing and English copy edit.'],
-  ['Design & motion', 'Layout, scroll storyboard, assets.'],
-  ['Launch', 'Built into the site, then shared.'],
-];
+const MAX_FILES = 5;
+const MAX_FILE_MB = 20;
+const MAX_TOTAL_MB = 40;
+const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,application/pdf,video/mp4,video/webm';
 ---
 
 <BaseLayout title="Contribute" active="contribute">
@@ -23,31 +21,41 @@ const steps = [
       <h1 class="serif">
         Make the next issue <em>with us.</em>
       </h1>
-      <p class="lede" style="margin-top:16px">
-        Everything is published in English, and we help with copy editing. Writers, artists,
-        designers, motion designers, developers and translators are all welcome.
+      <p class="lede intro">
+        Writers, artists, designers, motion designers, developers and translators are all welcome.
+        Everything is published in English, and we help with copy editing.
       </p>
 
-      <ol class="steps">
-        {steps.map(([t, d], i) => (
-          <li>
-            <b class="serif">{i + 1}</b>
-            <strong>{t}</strong>
-            <span>{d}</span>
-          </li>
-        ))}
-      </ol>
-
       <div class="cols">
-        <div>
-          <h2 class="display">How to deliver assets</h2>
-          <p class="lede" style="margin-top:12px">
-            Illustrations to animate as SVG with named layers · loops as Lottie · interactive
-            stickers as Rive · parallax as layered PNG on one canvas · photos as full-resolution
-            masters · video loops as MP4 + WebM · photocards as PNG 1100×1700, front and back.
-          </p>
+        <div class="what">
+          <h2 class="display">What to send</h2>
+          <ol>
+            <li>
+              <strong>Your idea</strong>
+              <span>A few lines are enough: what you want to make and why.</span>
+            </li>
+            <li>
+              <strong>Some samples</strong>
+              <span>
+                Attach up to {MAX_FILES} files (images, PDF or video, {MAX_FILE_MB} MB each), or
+                share a Google Drive link set to “Anyone with the link”.
+              </span>
+            </li>
+            <li>
+              <strong>Where to reach you</strong>
+              <span>The editors read every pitch and reply there.</span>
+            </li>
+          </ol>
         </div>
-        <form class="card" id="pitch">
+
+        <form
+          class="card"
+          id="pitch"
+          novalidate
+          data-max-files={MAX_FILES}
+          data-max-file-mb={MAX_FILE_MB}
+          data-max-total-mb={MAX_TOTAL_MB}
+        >
           <label>
             Name or handle
             <input name="name" required maxlength="60" />
@@ -75,6 +83,27 @@ const steps = [
           <label>
             Your idea<textarea name="idea" rows="4" required maxlength="1000"></textarea>
           </label>
+          <label>
+            <span>
+              Link to samples <span class="opt">· optional</span>
+            </span>
+            <input
+              name="link"
+              type="url"
+              maxlength="500"
+              inputmode="url"
+              placeholder="https://drive.google.com/…"
+            />
+          </label>
+          <div class="files">
+            <label>
+              <span>
+                Attachments <span class="opt">· optional, up to {MAX_FILES} files</span>
+              </span>
+              <input id="pitch-files" name="files" type="file" multiple accept={ACCEPT} />
+            </label>
+            <ul id="pitch-file-list" aria-live="polite"></ul>
+          </div>
           <label class="check">
             <input type="checkbox" name="consent" required />I own this work, or have written
             permission, and agree to it being published with credit.
@@ -92,29 +121,88 @@ const steps = [
 </BaseLayout>
 
 <script>
-  import { postJSON } from '../lib/api';
+  import { postForm } from '../lib/api';
 
-  // Send the pitch to the editors (it shows up in the admin panel).
   const form = document.getElementById('pitch') as HTMLFormElement | null;
+  // Limits come from the page (data-* attributes on the form).
+  const MAX_FILES = Number(form?.dataset.maxFiles);
+  const MAX_FILE_MB = Number(form?.dataset.maxFileMb);
+  const MAX_TOTAL_MB = Number(form?.dataset.maxTotalMb);
+  const MB = 1024 * 1024;
+  const input = document.getElementById('pitch-files') as HTMLInputElement | null;
+  const list = document.getElementById('pitch-file-list');
   const note = document.getElementById('pitch-note');
+
+  const size = (bytes: number) =>
+    bytes >= MB ? `${(bytes / MB).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+  /** The files chosen so far; the reader can remove any of them. */
+  let chosen: File[] = [];
+
+  const accepted = (input?.accept ?? '').split(',');
+
+  function problem(): string {
+    const odd = chosen.find((f) => !accepted.includes(f.type));
+    if (odd) return `"${odd.name}" is not an image, PDF or video. Share it with a link instead.`;
+    if (chosen.length > MAX_FILES) return `Attach at most ${MAX_FILES} files.`;
+    const big = chosen.find((f) => f.size > MAX_FILE_MB * MB);
+    if (big) return `"${big.name}" is larger than ${MAX_FILE_MB} MB. Share it with a link instead.`;
+    const total = chosen.reduce((n, f) => n + f.size, 0);
+    if (total > MAX_TOTAL_MB * MB)
+      return `Attachments can be at most ${MAX_TOTAL_MB} MB in total. Share the rest with a link.`;
+    return '';
+  }
+
+  function render() {
+    if (!list) return;
+    list.replaceChildren(
+      ...chosen.map((file, i) => {
+        const li = document.createElement('li');
+        const name = document.createElement('span');
+        name.textContent = `${file.name} · ${size(file.size)}`;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', `Remove ${file.name}`);
+        remove.addEventListener('click', () => {
+          chosen = chosen.filter((_, j) => j !== i);
+          render();
+        });
+        li.append(name, remove);
+        return li;
+      }),
+    );
+    if (note) note.textContent = problem();
+  }
+
+  // Adding files keeps the ones already chosen (pick in several rounds).
+  input?.addEventListener('change', () => {
+    chosen = [...chosen, ...Array.from(input.files ?? [])];
+    input.value = '';
+    render();
+  });
+
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (!form.reportValidity()) return;
+    const issue = problem();
+    if (issue) {
+      if (note) note.textContent = issue;
+      return;
+    }
     const data = new FormData(form);
-    const field = (name: string) => String(data.get(name) ?? '');
+    data.delete('files');
+    chosen.forEach((f) => data.append('files', f));
+    data.set('issue', '02');
+
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (button) button.disabled = true;
-    if (note) note.textContent = 'Sending…';
+    if (note) note.textContent = chosen.length ? 'Uploading…' : 'Sending…';
     try {
-      await postJSON('/submissions/pitch', {
-        name: field('name'),
-        contact: field('contact'),
-        role: field('role'),
-        idea: field('idea'),
-        consent: data.get('consent') === 'on',
-        website: field('website'),
-        issue: '02',
-      });
+      await postForm('/submissions/pitch', data);
       form.reset();
+      chosen = [];
+      render();
       if (note)
         note.textContent = 'Thank you! Your pitch reached the editors; we will contact you.';
     } catch (err) {
@@ -126,13 +214,6 @@ const steps = [
 </script>
 
 <style>
-  .trap {
-    position: absolute;
-    left: -10000px;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-  }
   h1 {
     font-size: clamp(56px, 8vw, 104px);
     line-height: 0.92;
@@ -141,33 +222,85 @@ const steps = [
   h1 em {
     color: var(--red);
   }
-  .steps {
-    list-style: none;
-    padding: 36px 0;
-    margin: 40px 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
-    gap: 24px;
-    border-block: 1px solid var(--line);
-  }
-  .steps b {
-    display: block;
-    font-size: 40px;
-    font-weight: 400;
-    color: var(--red);
-  }
-  .steps strong {
-    display: block;
-  }
-  .steps span {
-    font-size: 14px;
-    color: var(--muted);
+  .intro {
+    margin: 16px 0 56px;
+    max-width: 60ch;
   }
   .cols {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
     gap: 40px;
     align-items: start;
+  }
+  .what ol {
+    list-style: none;
+    counter-reset: step;
+    margin: 20px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 22px;
+  }
+  .what li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    column-gap: 12px;
+  }
+  .what li::before {
+    content: counter(step);
+    grid-row: span 2;
+    font-family: var(--font-display);
+    font-size: 40px;
+    line-height: 1;
+    color: var(--red);
+  }
+  .what span {
+    color: var(--muted);
+  }
+  .opt {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .files ul {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  /* :global because the list items are created by the script (no scoped class). */
+  .files :global(li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .files :global(li button) {
+    all: unset;
+    cursor: pointer;
+    flex: none;
+    color: var(--red);
+    font-weight: 600;
+  }
+  .files :global(li button:focus-visible) {
+    outline: 2px solid var(--red);
+  }
+  input[type='file'] {
+    padding: 10px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  input[type='file']::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font: 600 14px var(--font-body);
+    cursor: pointer;
   }
   .check {
     display: flex;
@@ -180,5 +313,12 @@ const steps = [
     height: 20px;
     margin-top: 3px;
     flex: none;
+  }
+  .trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
   }
 </style>

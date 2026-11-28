@@ -6,6 +6,8 @@
  *   GET    /api/health
  *   GET    /api/letters?issue=<slug>          approved letters for the wall
  *   POST   /api/submissions/:kind             a reader sends a letter, a pitch…
+ *                                              JSON, or multipart/form-data when
+ *                                              files are attached ("files" field)
  *
  * Admin (needs the session cookie from /api/admin/login)
  *   POST   /api/admin/login                   { username, password }
@@ -14,9 +16,12 @@
  *   GET    /api/admin/kinds                   forms, fields and pending counts
  *   GET    /api/admin/submissions?kind=&status=&issue=
  *   PATCH  /api/admin/submissions/:id         { status?, note? }
- *   DELETE /api/admin/submissions/:id
+ *   DELETE /api/admin/submissions/:id         also deletes its attachments
+ *   GET    /api/admin/attachments/:id         view / download an attachment
  */
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { Hono, type Context, type Next } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
@@ -25,6 +30,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { checkLogin, createSession, deleteSession, type Editor, sessionEditor } from './auth.ts';
 import type { config as Config } from './config.ts';
 import { type Db, now } from './db.ts';
+import { ACCEPTED_LABEL, cleanName, type FileType, removeFile, saveFile, sniff } from './files.ts';
 import { KINDS, validate } from './kinds.ts';
 import { rateLimiter } from './rate-limit.ts';
 
@@ -34,6 +40,13 @@ const STATUSES = ['pending', 'approved', 'rejected'] as const;
 const MAX_PENDING = 5000;
 
 type Env = { Variables: { editor: Editor } };
+
+interface Attachment {
+  id: number;
+  filename: string;
+  mime: string;
+  size: number;
+}
 
 interface Row {
   id: number;
@@ -75,7 +88,10 @@ export function createApp(db: Db, config: typeof Config) {
       const origin = c.req.header('origin');
       if (!origin || !config.allowedOrigins.includes(origin))
         return c.json({ error: 'Requests from this site are not allowed.' }, 403);
-      if (c.req.method !== 'DELETE' && !c.req.header('content-type')?.includes('application/json'))
+      const type = c.req.header('content-type') ?? '';
+      const multipartOk =
+        c.req.path.startsWith('/api/submissions/') && type.startsWith('multipart/form-data');
+      if (c.req.method !== 'DELETE' && !type.includes('application/json') && !multipartOk)
         return c.json({ error: 'Send JSON.' }, 415);
     }
     await next();
@@ -88,6 +104,15 @@ export function createApp(db: Db, config: typeof Config) {
     await next();
   };
 
+  const attachmentsOf = db.prepare(
+    'SELECT id, filename, mime, size FROM attachments WHERE submission_id = ? ORDER BY id',
+  );
+  const withAttachments = ({ payload, ...r }: Row) => ({
+    ...r,
+    payload: JSON.parse(payload),
+    attachments: attachmentsOf.all(r.id) as unknown as Attachment[],
+  });
+
   const readJson = async (c: Context): Promise<Record<string, unknown> | null> => {
     try {
       const body = await c.req.json();
@@ -98,9 +123,13 @@ export function createApp(db: Db, config: typeof Config) {
   };
 
   app.use('*', secureHeaders());
-  app.use(
-    '*',
-    bodyLimit({ maxSize: 16 * 1024, onError: (c) => c.json({ error: 'Too large.' }, 413) }),
+  // Small bodies everywhere, except submissions, which may carry attachments.
+  const tooLarge = (c: Context) =>
+    c.json({ error: 'Too large. Attach fewer or smaller files, or share a link instead.' }, 413);
+  const smallBody = bodyLimit({ maxSize: 16 * 1024, onError: tooLarge });
+  const uploadBody = bodyLimit({ maxSize: 45 * 1024 * 1024, onError: tooLarge });
+  app.use('*', (c, next) =>
+    c.req.path.startsWith('/api/submissions/') ? uploadBody(c, next) : smallBody(c, next),
   );
   app.use('*', sameSite);
   app.use('*', async (c, next) => {
@@ -133,8 +162,27 @@ export function createApp(db: Db, config: typeof Config) {
     const kindName = c.req.param('kind');
     const kind = KINDS[kindName];
     if (!kind) return c.json({ error: 'Unknown form.' }, 404);
-    const body = await readJson(c);
-    if (!body) return c.json({ error: 'Send JSON.' }, 400);
+
+    // JSON, or multipart/form-data when the reader attached files.
+    let body: Record<string, unknown> | null;
+    let files: File[] = [];
+    if ((c.req.header('content-type') ?? '').startsWith('multipart/form-data')) {
+      try {
+        const form = await c.req.parseBody({ all: true });
+        const raw = form.files;
+        files = (Array.isArray(raw) ? raw : raw ? [raw] : []).filter(
+          (f): f is File => f instanceof File && f.size > 0,
+        );
+        body = Object.fromEntries(
+          Object.entries(form).filter(([k, v]) => k !== 'files' && typeof v === 'string'),
+        );
+      } catch {
+        body = null;
+      }
+    } else {
+      body = await readJson(c);
+    }
+    if (!body) return c.json({ error: 'The form could not be read. Try again.' }, 400);
 
     // Honeypot: a hidden "website" field people never see. Bots fill it in;
     // pretend it worked and drop it.
@@ -151,26 +199,77 @@ export function createApp(db: Db, config: typeof Config) {
     const result = validate(kind, body);
     if (!result.ok) return c.json({ error: result.error }, 400);
 
+    // Check attachments: allowed for this form, how many, how big, which type.
+    const accepted: { file: File; type: FileType; bytes: Uint8Array }[] = [];
+    if (files.length) {
+      const rules = kind.attachments;
+      if (!rules) return c.json({ error: 'This form does not take attachments.' }, 400);
+      if (files.length > rules.maxFiles)
+        return c.json({ error: `Attach at most ${rules.maxFiles} files.` }, 400);
+      const total = files.reduce((n, f) => n + f.size, 0);
+      if (total > rules.maxTotalMb * 1024 * 1024)
+        return c.json(
+          { error: `Attachments can be at most ${rules.maxTotalMb} MB in total.` },
+          400,
+        );
+      const { used } = db
+        .prepare('SELECT COALESCE(SUM(size), 0) AS used FROM attachments')
+        .get() as { used: number };
+      if (used + total > config.uploadsMaxTotalMb * 1024 * 1024)
+        return c.json({ error: 'We cannot take files right now. Share a link instead.' }, 503);
+      for (const file of files) {
+        const name = cleanName(file.name);
+        if (file.size > rules.maxFileMb * 1024 * 1024)
+          return c.json({ error: `"${name}" is larger than ${rules.maxFileMb} MB.` }, 400);
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const type = sniff(bytes);
+        if (!type)
+          return c.json(
+            { error: `"${name}" is not a file type we accept (${ACCEPTED_LABEL}).` },
+            400,
+          );
+        accepted.push({ file, type, bytes });
+      }
+    }
+
     const { n } = db
       .prepare(`SELECT COUNT(*) AS n FROM submissions WHERE kind = ? AND status = 'pending'`)
       .get(kindName) as { n: number };
     if (n >= MAX_PENDING) return c.json({ error: 'The inbox is full. Try again later.' }, 503);
 
+    // Files first, then one transaction for the rows; on failure remove the files.
+    const stored = accepted.map((a) => saveFile(config.uploadsDir, a.type, a.bytes));
     const origin = c.req.header('origin');
-    const info = db
-      .prepare(
-        `INSERT INTO submissions (kind, issue, payload, source, ip_hash, created_at)
+    try {
+      db.exec('BEGIN');
+      const info = db
+        .prepare(
+          `INSERT INTO submissions (kind, issue, payload, source, ip_hash, created_at)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+        )
+        .run(
+          kindName,
+          result.issue,
+          JSON.stringify(result.payload),
+          origin ? new URL(origin).host : null,
+          hash,
+          now(),
+        );
+      const id = Number(info.lastInsertRowid);
+      const addFile = db.prepare(
+        `INSERT INTO attachments (submission_id, filename, mime, size, stored_name, created_at)
          VALUES (?, ?, ?, ?, ?, ?)`,
-      )
-      .run(
-        kindName,
-        result.issue,
-        JSON.stringify(result.payload),
-        origin ? new URL(origin).host : null,
-        hash,
-        now(),
       );
-    return c.json({ ok: true, id: Number(info.lastInsertRowid) }, 201);
+      accepted.forEach((a, i) =>
+        addFile.run(id, cleanName(a.file.name), a.type.mime, a.bytes.length, stored[i]!, now()),
+      );
+      db.exec('COMMIT');
+      return c.json({ ok: true, id, files: accepted.length }, 201);
+    } catch (err) {
+      db.exec('ROLLBACK');
+      stored.forEach((name) => removeFile(config.uploadsDir, name));
+      throw err;
+    }
   });
 
   // ----------------------------------------------------------------- admin
@@ -233,9 +332,7 @@ export function createApp(db: Db, config: typeof Config) {
          ORDER BY created_at DESC LIMIT 500`,
       )
       .all(kind, kind, status, status, issue, issue) as unknown as Row[];
-    return c.json({
-      submissions: rows.map(({ payload, ...r }) => ({ ...r, payload: JSON.parse(payload) })),
-    });
+    return c.json({ submissions: rows.map(withAttachments) });
   });
 
   app.patch('/admin/submissions/:id', async (c) => {
@@ -264,12 +361,43 @@ export function createApp(db: Db, config: typeof Config) {
       )
       .get(id) as Row | undefined;
     if (!row) return c.json({ error: 'Not found.' }, 404);
-    return c.json({ ...row, payload: JSON.parse(row.payload) });
+    return c.json(withAttachments(row));
   });
 
   app.delete('/admin/submissions/:id', (c) => {
-    const info = db.prepare('DELETE FROM submissions WHERE id = ?').run(Number(c.req.param('id')));
-    return info.changes ? c.json({ ok: true }) : c.json({ error: 'Not found.' }, 404);
+    const id = Number(c.req.param('id'));
+    const files = db
+      .prepare('SELECT stored_name FROM attachments WHERE submission_id = ?')
+      .all(id) as { stored_name: string }[];
+    const info = db.prepare('DELETE FROM submissions WHERE id = ?').run(id);
+    if (!info.changes) return c.json({ error: 'Not found.' }, 404);
+    files.forEach((f) => removeFile(config.uploadsDir, f.stored_name));
+    return c.json({ ok: true });
+  });
+
+  app.get('/admin/attachments/:id', (c) => {
+    const row = db
+      .prepare('SELECT filename, mime, stored_name FROM attachments WHERE id = ?')
+      .get(Number(c.req.param('id'))) as
+      { filename: string; mime: string; stored_name: string } | undefined;
+    if (!row) return c.json({ error: 'Not found.' }, 404);
+    let bytes: Buffer;
+    try {
+      bytes = readFileSync(join(config.uploadsDir, row.stored_name));
+    } catch {
+      return c.json({ error: 'The file is missing on the server.' }, 404);
+    }
+    // Shown in the browser (preview), never run: the type was checked on upload,
+    // nosniff stops the browser guessing, and the CSP sandboxes the response.
+    return c.body(new Uint8Array(bytes), 200, {
+      'Content-Type': row.mime,
+      'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(row.filename)}`,
+      // (Chrome refuses to show PDFs in a sandboxed page, so PDFs skip `sandbox`.)
+      'Content-Security-Policy': `default-src 'none'; img-src 'self'; media-src 'self'${
+        row.mime === 'application/pdf' ? '' : '; sandbox'
+      }`,
+      'Cache-Control': 'private, max-age=3600',
+    });
   });
 
   app.notFound((c) => c.json({ error: 'Not found.' }, 404));

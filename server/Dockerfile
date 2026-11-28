@@ -7,6 +7,7 @@ WORKDIR /app
 ENV NODE_ENV=production \
     NODE_OPTIONS=--disable-warning=ExperimentalWarning \
     DB_PATH=/data/engene-times.db \
+    UPLOADS_DIR=/data/uploads \
     PORT=8787
 
 COPY package.json package-lock.json ./

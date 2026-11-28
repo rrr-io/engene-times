@@ -14,8 +14,9 @@ services:
       - /srv/engene-times/api-data:/data
     networks:
       - web
-    # Small on purpose: the server hosts many projects.
-    mem_limit: 160m
+    # Small on purpose: the server hosts many projects. 256 MB leaves room for
+    # a pitch with 40 MB of attachments being checked in memory.
+    mem_limit: 256m
     cpus: 0.5
 
 networks:

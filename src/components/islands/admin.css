@@ -176,3 +176,51 @@
   border-color: transparent;
   color: var(--red);
 }
+
+/* Attachments: thumbnails for images, a tile for PDF / video. */
+.ad-files ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+}
+.ad-files a {
+  display: grid;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.ad-files img,
+.ad-filetype {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: var(--sand);
+}
+.ad-filetype {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--red);
+}
+.ad-files a:hover img,
+.ad-files a:hover .ad-filetype,
+.ad-files a:focus-visible img {
+  outline: 2px solid var(--red);
+}
+.ad-filename {
+  display: grid;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.ad-filename small {
+  color: var(--muted);
+}
+.ad-card dd a {
+  color: var(--red);
+  overflow-wrap: anywhere;
+}

@@ -6,6 +6,8 @@
  *   with the number waiting for review.
  * - Filter by status; approve, reject or put back to "pending"; add an
  *   internal note; delete spam.
+ * - Attachments: images show as thumbnails (click to open full size), PDFs
+ *   and videos open in a new tab; links (e.g. Google Drive) are clickable.
  * - Approved letters appear on the issue's wall for everyone within a minute.
  *
  * Everything it shows comes from the API and is rendered as text by React,
@@ -20,8 +22,14 @@ type Status = 'pending' | 'approved' | 'rejected';
 interface Field {
   name: string;
   label: string;
-  type: 'text' | 'choice' | 'consent';
+  type: 'text' | 'choice' | 'consent' | 'url';
   multiline?: boolean;
+}
+interface Attachment {
+  id: number;
+  filename: string;
+  mime: string;
+  size: number;
 }
 interface Kind {
   name: string;
@@ -42,6 +50,7 @@ interface Submission {
   created_at: string;
   reviewed_at: string | null;
   reviewed_by: string | null;
+  attachments: Attachment[];
 }
 
 const STATUS_LABEL: Record<Status, string> = {
@@ -64,6 +73,41 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
     throw err;
   }
   return data;
+}
+
+const fileUrl = (id: number) => `${API_BASE}/admin/attachments/${id}`;
+const fileSize = (bytes: number) =>
+  bytes >= 1024 * 1024
+    ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+/** Files sent with a submission: thumbnails for images, links for the rest. */
+function Attachments({ files }: { files: Attachment[] }) {
+  if (!files.length) return null;
+  return (
+    <div className="ad-files">
+      <dt>Attachments ({files.length})</dt>
+      <ul>
+        {files.map((f) => (
+          <li key={f.id}>
+            <a href={fileUrl(f.id)} target="_blank" rel="noopener noreferrer">
+              {f.mime.startsWith('image/') ? (
+                <img src={fileUrl(f.id)} alt="" loading="lazy" />
+              ) : (
+                <span className="ad-filetype">
+                  {f.mime === 'application/pdf' ? 'PDF' : 'Video'}
+                </span>
+              )}
+              <span className="ad-filename">
+                {f.filename}
+                <small>{fileSize(f.size)}</small>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 const when = (iso: string) =>
@@ -158,14 +202,27 @@ function Card({
             <div key={f.name} className={f.multiline ? 'long' : undefined}>
               <dt>{f.label}</dt>
               <dd>
-                {f.type === 'consent'
-                  ? item.payload[f.name]
-                    ? 'Yes'
-                    : 'No'
-                  : String(item.payload[f.name] ?? '—')}
+                {f.type === 'consent' ? (
+                  item.payload[f.name] ? (
+                    'Yes'
+                  ) : (
+                    'No'
+                  )
+                ) : f.type === 'url' && typeof item.payload[f.name] === 'string' ? (
+                  <a
+                    href={String(item.payload[f.name])}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                  >
+                    {String(item.payload[f.name])}
+                  </a>
+                ) : (
+                  String(item.payload[f.name] ?? '—')
+                )}
               </dd>
             </div>
           ))}
+        <Attachments files={item.attachments ?? []} />
       </dl>
 
       <label className="ad-note">

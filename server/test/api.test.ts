@@ -5,12 +5,16 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createApp } from '../src/app.ts';
 import { upsertEditor } from '../src/auth.ts';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { config } from '../src/config.ts';
 import { openDb } from '../src/db.ts';
 
 const ORIGIN = 'https://engenetimes.com';
 const db = openDb(':memory:');
-const app = createApp(db, { ...config, allowedOrigins: [ORIGIN], trustProxy: true });
+const uploadsDir = mkdtempSync(join(tmpdir(), 'et-uploads-'));
+const app = createApp(db, { ...config, allowedOrigins: [ORIGIN], trustProxy: true, uploadsDir });
 upsertEditor(db, 'rio', 'a-long-test-password');
 
 let ip = 0;
@@ -140,4 +144,108 @@ test('kinds list counts pending submissions', async () => {
 test('logout ends the session', async () => {
   await req('POST', '/api/admin/logout', {}, { cookie });
   assert.equal((await req('GET', '/api/admin/me', undefined, { cookie })).status, 401);
+});
+
+// ------------------------------------------------------------ attachments
+
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+
+function pitchForm(files: [Uint8Array<ArrayBuffer>, string][], extra: Record<string, string> = {}) {
+  const form = new FormData();
+  const fields = {
+    name: 'Mia',
+    contact: 'mia@example.com',
+    role: 'Artist',
+    idea: 'Fan art',
+    consent: 'on',
+    ...extra,
+  };
+  for (const [k, v] of Object.entries(fields)) form.append(k, v);
+  for (const [bytes, name] of files) form.append('files', new File([bytes], name));
+  return form;
+}
+function postForm(form: FormData, ipEnd: string) {
+  return app.request('/api/submissions/pitch', {
+    method: 'POST',
+    headers: { origin: ORIGIN, 'x-forwarded-for': `10.1.0.${ipEnd}` },
+    body: form,
+  });
+}
+
+test('a pitch with a Drive link and an image is stored and editors can open the image', async () => {
+  const res = await postForm(
+    pitchForm([[PNG, 'sketch.png']], { link: 'https://drive.google.com/drive/folders/abc' }),
+    '1',
+  );
+  assert.equal(res.status, 201);
+  const login = await req('POST', '/api/admin/login', {
+    username: 'rio',
+    password: 'a-long-test-password',
+  });
+  const c = login.headers.get('set-cookie')!.split(';')[0]!;
+  const list = await (
+    await req('GET', '/api/admin/submissions?kind=pitch', undefined, { cookie: c })
+  ).json();
+  const mia = list.submissions.find((s: { payload: { name: string } }) => s.payload.name === 'Mia');
+  assert.equal(mia.payload.link, 'https://drive.google.com/drive/folders/abc');
+  assert.equal(mia.attachments.length, 1);
+  assert.equal(mia.attachments[0].filename, 'sketch.png');
+  const file = await req('GET', `/api/admin/attachments/${mia.attachments[0].id}`, undefined, {
+    cookie: c,
+  });
+  assert.equal(file.status, 200);
+  assert.equal(file.headers.get('content-type'), 'image/png');
+  assert.equal((await req('GET', `/api/admin/attachments/${mia.attachments[0].id}`)).status, 401);
+  // Deleting the pitch deletes the file too.
+  assert.equal(
+    (await req('DELETE', `/api/admin/submissions/${mia.id}`, undefined, { cookie: c })).status,
+    200,
+  );
+  assert.equal(
+    (await req('GET', `/api/admin/attachments/${mia.attachments[0].id}`, undefined, { cookie: c }))
+      .status,
+    404,
+  );
+});
+
+test('files that are not images, PDF or video are refused, whatever their name', async () => {
+  const fake = new TextEncoder().encode('<script>alert(1)</script>');
+  const res = await postForm(pitchForm([[fake, 'innocent.png']]), '2');
+  assert.equal(res.status, 400);
+  assert.match((await res.json()).error, /not a file type/);
+});
+
+test('more than five files are refused', async () => {
+  const res = await postForm(
+    pitchForm(
+      Array.from({ length: 6 }, (_, i) => [PNG, `${i}.png`] as [Uint8Array<ArrayBuffer>, string]),
+    ),
+    '3',
+  );
+  assert.equal(res.status, 400);
+});
+
+test('links must be https', async () => {
+  const res = await postForm(pitchForm([], { link: 'javascript:alert(1)' }), '4');
+  assert.equal(res.status, 400);
+});
+
+test('letters do not take attachments', async () => {
+  const form = new FormData();
+  form.append('from', 'a');
+  form.append('text', 'b');
+  form.append('files', new File([PNG], 'x.png'));
+  const res = await app.request('/api/submissions/letter', {
+    method: 'POST',
+    headers: { origin: ORIGIN, 'x-forwarded-for': '10.1.0.5' },
+    body: form,
+  });
+  assert.equal(res.status, 400);
+});
+
+test('attachments larger than the 16 KB JSON limit are accepted', async () => {
+  const big = new Uint8Array(300 * 1024);
+  big.set(PNG);
+  const res = await postForm(pitchForm([[big, 'big.png']]), '6');
+  assert.equal(res.status, 201);
 });

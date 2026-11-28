@@ -28,6 +28,17 @@ sites (`ALLOWED_ORIGINS`), 5 submissions per form per visitor every 10
 minutes, a hidden honeypot field for bots, 16 KB body limit, 8 login attempts
 per 15 minutes. Visitor IPs are never stored, only a salted hash.
 
+## Attachments
+
+Pitches can carry up to 5 files (JPG, PNG, WEBP, GIF, PDF, MP4, WEBM; 20 MB
+each, 40 MB in total) and a link (e.g. a Google Drive folder). The type is
+checked from the file's content, not its name. Files are stored with random
+names in `/srv/engene-times/api-data/uploads` and only logged-in editors can
+open them: in the admin panel images show as thumbnails, PDFs and videos open
+in a new tab. Deleting a pitch deletes its files. When attachments reach
+`UPLOADS_MAX_TOTAL_MB` in total (default 3000), new files are refused and
+readers are asked to share a link instead.
+
 ## One-time server setup
 
 ```bash
@@ -70,6 +81,9 @@ Check it works: `curl https://engenetimes.com/api/health` → `{"ok":true}`.
 ```bash
 docker exec engene-api node src/cli.ts backup
 # → /srv/engene-times/api-data/engene-times-backup-YYYY-MM-DD.db
+
+# Attachments are plain files: copy the folder too.
+sudo tar czf ~/engene-uploads-$(date +%F).tgz -C /srv/engene-times/api-data uploads
 ```
 
 ## Previews

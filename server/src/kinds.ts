@@ -17,7 +17,9 @@ export type Field =
       multiline?: boolean;
     }
   | { name: string; label: string; type: 'choice'; options: string[]; required?: boolean }
-  | { name: string; label: string; type: 'consent' };
+  | { name: string; label: string; type: 'consent' }
+  /** An https:// link (e.g. a Google Drive folder). */
+  | { name: string; label: string; type: 'url'; required?: boolean };
 
 export interface Kind {
   /** Name shown in the admin panel. */
@@ -27,6 +29,8 @@ export interface Kind {
   fields: Field[];
   /** The field shown as the title of each card in the admin panel. */
   titleField: string;
+  /** Files readers can attach. Leave out to accept none. */
+  attachments?: { maxFiles: number; maxFileMb: number; maxTotalMb: number };
 }
 
 export const KINDS: Record<string, Kind> = {
@@ -43,6 +47,7 @@ export const KINDS: Record<string, Kind> = {
     label: 'Pitches',
     help: 'Ideas sent from the Contribute page for the next issues. Never shown publicly.',
     titleField: 'name',
+    attachments: { maxFiles: 5, maxFileMb: 20, maxTotalMb: 40 },
     fields: [
       { name: 'name', label: 'Name or handle', type: 'text', max: 60, required: true },
       { name: 'contact', label: 'Contact', type: 'text', max: 120, required: true },
@@ -61,6 +66,7 @@ export const KINDS: Record<string, Kind> = {
         ],
       },
       { name: 'idea', label: 'Idea', type: 'text', max: 1000, required: true, multiline: true },
+      { name: 'link', label: 'Link to samples', type: 'url' },
       { name: 'consent', label: 'Owns the work / has permission', type: 'consent' },
     ],
   },
@@ -88,7 +94,9 @@ export function validate(kind: Kind, body: Record<string, unknown>): Validated {
   for (const f of kind.fields) {
     const raw = body[f.name];
     if (f.type === 'consent') {
-      if (raw !== true) return { ok: false, error: `${f.label}: please tick the box.` };
+      // JSON sends true; an HTML form sends "on".
+      if (raw !== true && raw !== 'on')
+        return { ok: false, error: `${f.label}: please tick the box.` };
       payload[f.name] = true;
       continue;
     }
@@ -101,6 +109,16 @@ export function validate(kind: Kind, body: Record<string, unknown>): Validated {
       return { ok: false, error: `${f.label} can be at most ${f.max} characters.` };
     if (f.type === 'choice' && !f.options.includes(value))
       return { ok: false, error: `${f.label}: unknown option.` };
+    if (f.type === 'url') {
+      let url: URL | null = null;
+      try {
+        url = new URL(value);
+      } catch {
+        /* not a URL */
+      }
+      if (!url || url.protocol !== 'https:' || value.length > 500)
+        return { ok: false, error: `${f.label}: paste a full link starting with https://` };
+    }
     payload[f.name] = value;
   }
   const issue = typeof body.issue === 'string' && ISSUE.test(body.issue) ? body.issue : null;

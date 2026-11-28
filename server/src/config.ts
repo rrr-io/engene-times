@@ -15,6 +15,10 @@ export const config = {
   port: Number(process.env.PORT ?? 8787),
   /** SQLite file. In Docker this lives on the mounted /data volume. */
   dbPath: process.env.DB_PATH ?? './data/engene-times.db',
+  /** Folder for attachments (pitch samples). In Docker, on the /data volume too. */
+  uploadsDir: process.env.UPLOADS_DIR ?? './data/uploads',
+  /** Stop accepting attachments once they take this much space in total (MB). */
+  uploadsMaxTotalMb: Number(process.env.UPLOADS_MAX_TOTAL_MB ?? 3000),
   /**
    * Sites allowed to send requests that change data (submissions, admin
    * actions). Requests whose Origin header is not in this list are refused.
