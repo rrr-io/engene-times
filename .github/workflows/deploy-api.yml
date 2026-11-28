@@ -47,7 +47,7 @@ jobs:
         with:
           host: ${{ secrets.SSH_HOST }}
           port: ${{ vars.SSH_PORT || '22' }}
-          private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          private-key: ${{ secrets.SSH_KEY }}
 
       - name: Upload and restart
         env:
