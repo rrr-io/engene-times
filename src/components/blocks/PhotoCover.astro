@@ -34,6 +34,7 @@ interface Props {
 const { number, title, subtitle, edition, month, cover } = Astro.props;
 const lines = title.split('\n');
 const mast = [...'Engene Times'];
+import Icon from '../ui/Icon.astro';
 ---
 
 <section
@@ -89,7 +90,10 @@ const mast = [...'Engene Times'];
       {cover.lines.map((l, i) => (
         <li style={`--i:${i}`}>
           <a href={l.to ? `#${l.to}` : undefined}>
-            <strong>{l.kick}</strong>
+            <strong>
+              {l.kick}
+              <Icon name="right" class="pc-go" />
+            </strong>
             <span class={l.short ? 'long' : undefined}>{l.text}</span>
             {l.short && <span class="short">{l.short}</span>}
           </a>
@@ -275,11 +279,11 @@ const mast = [...'Engene Times'];
     font: 400 clamp(22px, 1.9vw, 32px) / 1 var(--font-display);
   }
   /* A small arrow says "this goes somewhere". */
-  .lines strong::after {
-    content: ' →';
-    font-family: var(--font-body);
-    font-size: 0.55em;
-    vertical-align: 0.25em;
+  .lines :global(.pc-go) {
+    margin-left: 0.15em;
+    width: 0.5em;
+    height: 0.5em;
+    vertical-align: 0.15em;
     opacity: 0.7;
     transition:
       margin 0.2s,
@@ -289,9 +293,9 @@ const mast = [...'Engene Times'];
   .lines a:focus-visible {
     border-color: var(--rose);
   }
-  .lines a:hover strong::after,
-  .lines a:focus-visible strong::after {
-    margin-left: 0.25em;
+  .lines a:hover :global(.pc-go),
+  .lines a:focus-visible :global(.pc-go) {
+    margin-left: 0.35em;
     opacity: 1;
   }
   .lines a:focus-visible {

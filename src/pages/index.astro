@@ -3,6 +3,7 @@
  * Home page: current issue cover, table of contents, collection teaser and the
  * open call for contributors.
  */
+import Icon from '../components/ui/Icon.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CollectionMeter from '../components/islands/CollectionMeter';
 import CoverCard from '../components/ui/CoverCard.astro';
@@ -94,7 +95,9 @@ const [line1, ...rest] = d.title.split('\n');
                   </span>
                   <span class="d">{f.data.summary}</span>
                 </span>
-                <span class="go">Read →</span>
+                <span class="go">
+                  Read <Icon name="right" />
+                </span>
               </a>
             </li>
           ))}
@@ -105,7 +108,9 @@ const [line1, ...rest] = d.title.split('\n');
                 <span class="tt serif">The Collection</span>
                 <span class="d">Every inclusion you unlock while reading, in one binder.</span>
               </span>
-              <span class="go">Open →</span>
+              <span class="go">
+                Open <Icon name="right" />
+              </span>
             </a>
           </li>
         </ol>

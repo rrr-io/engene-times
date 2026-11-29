@@ -20,6 +20,7 @@
  *
  * React escapes text by default, so reader input can never inject markup.
  */
+import Icon from './Icon';
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { API_BASE, postJSON } from '../../lib/api';
 import { KEY_LETTERS, readJSON, writeJSON } from '../../scripts/store';
@@ -681,7 +682,7 @@ export default function LettersWall({ letters: samples, issue }: Props) {
             disabled={edges.start}
             aria-label="Previous letters"
           >
-            ←
+            <Icon name="left" />
           </button>
           <button
             type="button"
@@ -689,7 +690,7 @@ export default function LettersWall({ letters: samples, issue }: Props) {
             disabled={edges.end}
             aria-label="More letters"
           >
-            →
+            <Icon name="right" />
           </button>
         </div>
       </div>
@@ -743,13 +744,13 @@ export default function LettersWall({ letters: samples, issue }: Props) {
             <Full l={current} />
             <div className="lw-reader-nav">
               <button type="button" onClick={() => step(-1)} aria-label="Previous letter">
-                ←
+                <Icon name="left" />
               </button>
               <span>
                 {(reading ?? 0) + 1} / {all.length}
               </span>
               <button type="button" onClick={() => step(1)} aria-label="Next letter">
-                →
+                <Icon name="right" />
               </button>
               <button type="button" className="lw-close" onClick={() => setReading(null)}>
                 Close

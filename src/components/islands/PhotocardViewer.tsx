@@ -13,6 +13,7 @@
  * - Keyboard: ← → to move, F or Space to flip, Esc to close.
  * - Without WebGL: the same cards drawn flat, flipping with CSS.
  */
+import Icon from './Icon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CARD_H,
@@ -252,10 +253,10 @@ export default function PhotocardViewer({ cards, start, onClose }: Props) {
           onClick={() => go(-1)}
           aria-label="Previous card"
         >
-          ←
+          <Icon name="left" />
         </button>
         <button type="button" className="btn pv-flip" onClick={flip}>
-          ↻ Flip
+          <Icon name="turn" /> Flip
         </button>
         <button
           type="button"
@@ -270,10 +271,14 @@ export default function PhotocardViewer({ cards, start, onClose }: Props) {
             setTimeout(() => setSaveLabel(''), 2400);
           }}
         >
-          {saveLabel || '↓ Download'}
+          {saveLabel || (
+            <>
+              <Icon name="down" /> Download
+            </>
+          )}
         </button>
         <button type="button" className="pv-arrow" onClick={() => go(1)} aria-label="Next card">
-          →
+          <Icon name="right" />
         </button>
       </div>
 
@@ -291,7 +296,7 @@ export default function PhotocardViewer({ cards, start, onClose }: Props) {
           </li>
         ))}
       </ol>
-      <p className="pv-hint">Drag the card to turn it · ← → to browse</p>
+      <p className="pv-hint">Drag the card to turn it · arrow keys to browse</p>
     </div>
   );
 }

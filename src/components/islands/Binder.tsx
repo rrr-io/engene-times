@@ -6,6 +6,7 @@
  * link to the feature that hides them. Progress comes from localStorage via
  * scripts/store.ts and updates live if an unlock happens in another tab.
  */
+import Icon from './Icon';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { skyStars, sparkPath } from '../../lib/photocard-art';
 import type { Effect } from '../../scripts/card3d';
@@ -206,7 +207,7 @@ export default function Binder({ items, issueTitle }: Props) {
       </div>
 
       <p className="bd-hint" aria-hidden={learned}>
-        <span aria-hidden="true">↻</span> Tap a card to turn it over
+        <Icon name="turn" /> Tap a card to turn it over
       </p>
 
       {/* Photocards and stickers in two separate sheets of the binder. */}
@@ -245,7 +246,7 @@ export default function Binder({ items, issueTitle }: Props) {
                     onClick={() => flip(it.id)}
                   >
                     <span className="bd-flipbadge" aria-hidden="true">
-                      ↻ Flip
+                      <Icon name="turn" /> Flip
                     </span>
                     <span className="bd-in">
                       {it.image ? (

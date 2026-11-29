@@ -10,6 +10,7 @@ interface Props {
   devs: Dev[];
 }
 const { devs } = Astro.props;
+import Icon from '../ui/Icon.astro';
 ---
 
 <div class="devs" data-motion="up">
@@ -21,7 +22,7 @@ const { devs } = Astro.props;
       <code>built: {d.built}</code>
       {d.link && (
         <a href={d.link} rel="noopener">
-          {d.link.replace(/^https?:\/\//, '')} →
+          {d.link.replace(/^https?:\/\//, '')} <Icon name="out" />
         </a>
       )}
     </div>

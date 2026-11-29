@@ -1,0 +1,43 @@
+---
+/**
+ * Icon — the site's arrows (and the play triangle), drawn as SVG.
+ * Never use arrow characters (→ ↗ ▶ …) in the UI: some phones turn them into
+ * emoji. Sized 1em, coloured with currentColor; decorative (aria-hidden).
+ *
+ *   Read <Icon name="right" />
+ *
+ * React islands use islands/Icon.tsx, which draws the same paths.
+ */
+import { ICONS, type IconName } from '../../lib/icons';
+
+interface Props {
+  name: IconName;
+  class?: string;
+}
+const { name, class: cls } = Astro.props;
+const icon = ICONS[name];
+---
+
+<svg
+  class:list={['icon', cls]}
+  viewBox="0 0 16 16"
+  width="1em"
+  height="1em"
+  aria-hidden="true"
+  focusable="false"
+  fill={icon.fill ? 'currentColor' : 'none'}
+  stroke={icon.fill ? 'none' : 'currentColor'}
+  stroke-width="1.7"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d={icon.d} />
+</svg>
+
+<style>
+  .icon {
+    display: inline-block;
+    flex: none;
+    vertical-align: -0.12em;
+  }
+</style>

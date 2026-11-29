@@ -1,6 +1,7 @@
 /* Game thumbnails (Creative Corner, blocks/Projects.astro), as on
    https://ensite.org/enarcade: titles moved from h2 to h3 and the Google
-   Fonts imports moved to Projects.astro. */
+   Fonts imports moved to Projects.astro. The E1 Kart card has its own
+   styles in kart.css (the version with the game's pixel art). */
 /* Extracted from https://ensite.org/enarcade on 2026-11-29. */
 .ensite-arcade {font-size:16px;line-height:1.5;font-weight:400;font-style:normal;letter-spacing:normal;text-align:left;}
 
@@ -10,26 +11,6 @@
 
 .ensite-arcade svg {display:block;vertical-align:middle;}
 
-.ensite-arcade .e1ka{position:relative;display:block;min-width:0;min-height:340px;aspect-ratio:1;overflow:hidden;border-radius:28px;border:3px solid #1d2a55;background:#0b0f24;color:#fff;text-decoration:none;font-family:VT323,ui-monospace,monospace;box-shadow:0 18px 40px -18px #00000073;container-type:inline-size}
-.ensite-arcade .e1ka .e1ka-tracks{position:absolute;inset:0 0 50%;display:flex;justify-content:space-between;padding:4cqw;background:linear-gradient(0deg,#0b0f24,transparent 70%),repeating-linear-gradient(125deg,transparent 0 28px,#9fd0ff33 29px 31px,transparent 32px 58px),radial-gradient(ellipse at 75% 10%,#684a99,transparent 65%),#14264c}
-.ensite-arcade .e1ka .e1ka-tracks span{align-self:flex-start;font-family:"Press Start 2P",monospace;font-size:2.3cqw;padding:1.4cqw;border:2px solid #fff;background:#0b0f24cc}
-.ensite-arcade .e1ka .e1ka-body{position:absolute;inset:40% 6cqw 6cqw;display:flex;flex-direction:column;gap:2.4cqw}
-.ensite-arcade .e1ka .e1ka-top{display:flex;align-items:center;gap:3cqw;color:#9fd0ff;font-family:"Press Start 2P",monospace;font-size:2.5cqw;letter-spacing:.5cqw}
-.ensite-arcade .e1ka .e1ka-badge{color:#fff;background:#e10600;padding:1.8cqw;font-size:3.2cqw;box-shadow:1cqw 1cqw #fff}
-.ensite-arcade .e1ka h3{margin:0;color:#fff;font-family:"Press Start 2P",monospace;font-size:7.4cqw;line-height:1.15;text-shadow:1cqw 1cqw 0 #e10600}
-.ensite-arcade .e1ka h3 span{display:block;font-size:4.2cqw;margin-top:2cqw;color:#9fd0ff;text-shadow:.7cqw .7cqw 0 #0b0f24}
-.ensite-arcade .e1ka .e1ka-drivers{display:flex;gap:1.4cqw;margin:.6cqw 0}
-.ensite-arcade .e1ka .e1ka-drivers span{display:flex;align-items:center;justify-content:center;width:10.5cqw;height:10.5cqw;font-size:2.3cqw;background:#16224a;border-bottom:1.2cqw solid #ffd100}
-.ensite-arcade .e1ka .e1ka-drivers span:nth-child(2){border-color:#1a48a8}
-.ensite-arcade .e1ka .e1ka-drivers span:nth-child(3){border-color:#c8110e}
-.ensite-arcade .e1ka .e1ka-drivers span:nth-child(4){border-color:#f06eb0}
-.ensite-arcade .e1ka .e1ka-drivers span:nth-child(5){border-color:#12a09c}
-.ensite-arcade .e1ka .e1ka-drivers span:nth-child(6){border-color:#0e8040}
-.ensite-arcade .e1ka .e1ka-row{display:flex;align-items:center;justify-content:space-between;gap:3cqw;margin-top:auto}
-.ensite-arcade .e1ka .e1ka-row p{margin:0;max-width:48%;font-size:5cqw;line-height:1;color:#d6e6ff}
-.ensite-arcade .e1ka .e1ka-button{display:inline-flex;white-space:nowrap;font-family:"Press Start 2P",monospace;font-size:3.2cqw;padding:3.6cqw 4.4cqw;border:.8cqw solid #fff;background:#e10600;box-shadow:0 1.2cqw #000}
-.ensite-arcade .e1ka:hover .e1ka-button{filter:brightness(1.1)}
-.ensite-arcade .e1ka:focus-visible{outline:3px solid #9fd0ff;outline-offset:4px}
 .ensite-arcade{--ink: #1b1b1f;--esc-bg: #e3efe4;--esc-ink: #2c4a43;--esc-red: #c8604c;--esc-gold: #d6a44a;--claw-bg: #121218;--claw-ink: #f3efe6;--claw-red: #d23a48;--claw-yellow: #f0c75e;--claw-muted: #8b8792;--drv-top: #f7c27e;--drv-mid: #eea18f;--drv-low: #b98bc9;--drv-ink: #1f1d2b;--drv-red: #d23a48;--drv-road: #33304a;--vip-bg: #0d0d0d;--vip-ink: #f2f2f2;--vip-red: #e10600;--vip-yellow: #ffd100;--f-esc: "Archivo", "Arial Black", system-ui, sans-serif;--f-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;--f-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;--f-drv: "Rubik", "Arial Rounded MT Bold", system-ui, sans-serif;--f-vip: "Titillium Web", "Arial Narrow", system-ui, sans-serif;--f-vip2: "Oxanium", "Arial Narrow", system-ui, sans-serif;width:100%;max-width:1040px;margin:32px auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;font-family:var(--f-body);color-scheme:light}
 .ensite-arcade,.ensite-arcade *{box-sizing:border-box}
 .ensite-arcade .arcade-card{position:relative;overflow:hidden;isolation:isolate;display:grid;align-content:space-between;gap:28px;min-width:0;min-height:340px;padding:28px;border-radius:18px;text-decoration:none;transition:transform .22s ease,box-shadow .22s ease;box-shadow:0 1px 2px #14141e14,0 8px 24px -12px #14141e40}
@@ -109,18 +90,4 @@
 .ensite-arcade .quiz h3{font-size:44px}
 }
 .ensite-arcade{grid-auto-rows:1fr;align-items:stretch}
-.ensite-arcade>.arcade-card,.ensite-arcade>.e1ka{width:100%;height:100%;min-width:0;min-height:340px;aspect-ratio:auto;align-self:stretch;border-radius:18px}
-.ensite-arcade>.e1ka{display:flex;flex-direction:column;transition:transform .22s ease,box-shadow .22s ease;box-shadow:0 1px 2px #14141e14,0 8px 24px -12px #14141e40}
-.ensite-arcade>.e1ka .e1ka-body{position:relative;inset:auto;flex:1;min-width:0;width:100%;padding:clamp(18px,5cqw,28px);padding-top:clamp(82px,22cqw,115px);gap:12px}
-.ensite-arcade>.e1ka .e1ka-tracks{inset:0 0 auto;height:clamp(70px,20cqw,105px)}
-.ensite-arcade>.e1ka h3{font-size:clamp(22px,6.5cqw,32px)}
-.ensite-arcade>.e1ka h3 span{font-size:clamp(13px,3.7cqw,19px)}
-.ensite-arcade>.e1ka .e1ka-drivers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-.ensite-arcade>.e1ka .e1ka-drivers span{width:auto;height:auto;min-width:0;min-height:40px;font-size:clamp(6px,1.65cqw,9px)}
-.ensite-arcade>.e1ka .e1ka-row{flex-wrap:wrap;gap:12px}
-.ensite-arcade>.e1ka .e1ka-row p{flex:1 1 120px;max-width:none;font-size:clamp(18px,4.6cqw,24px);line-height:1.15}
-.ensite-arcade>.e1ka .e1ka-button{flex:0 0 auto;font-size:clamp(8px,2.3cqw,12px);padding:12px 14px;border-width:3px}
-.ensite-arcade>.e1ka:hover{transform:translateY(-4px);box-shadow:0 2px 4px #14141e14,0 22px 40px -18px #14141e73}
-@media(prefers-reduced-motion:reduce){.ensite-arcade>.e1ka{transition:none}
-.ensite-arcade>.e1ka:hover{transform:none}
-}
+.ensite-arcade>.arcade-card{width:100%;height:100%;min-width:0;min-height:340px;aspect-ratio:auto;align-self:stretch;border-radius:18px}

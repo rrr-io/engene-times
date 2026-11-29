@@ -13,6 +13,7 @@ interface Props {
 const { number, title, subtitle, edition } = Astro.props;
 // "ILY,\nENHYPEN." -> one animated line per segment.
 const lines = title.split('\n');
+import Icon from '../ui/Icon.astro';
 ---
 
 <section class="cover" data-motion="cover" aria-label={`${title.replace('\n', ' ')} ${subtitle}`}>
@@ -44,7 +45,7 @@ const lines = title.split('\n');
     </p>
   </div>
   <p class="hint" data-cover-hint>
-    Scroll to open ↓
+    Scroll to open <Icon name="down" />
   </p>
 </section>
 

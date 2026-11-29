@@ -22,6 +22,7 @@
  * `accent` overrides the red for this interview only (e.g. blue for Jungwon,
  * because the interview is about blue).
  */
+import Icon from '../ui/Icon.astro';
 import { memberSlug } from '../../data/members';
 
 interface Props {
@@ -86,10 +87,10 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
           Read the full interview <span class="mins">· {minutes} min</span>
         </button>
         <button type="button" class="btn close" data-iv-close aria-controls={`iv-${slug}-body`}>
-          ↑ Close interview
+          <Icon name="up" /> Close interview
         </button>
         <button type="button" class="btn red next" data-iv-next hidden>
-          Next interview: <span class="serif" data-iv-next-name></span> →
+          Next interview: <span class="serif" data-iv-next-name></span> <Icon name="right" />
         </button>
       </div>
     </div>

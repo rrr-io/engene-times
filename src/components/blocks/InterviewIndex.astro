@@ -7,6 +7,7 @@
  *
  *   <InterviewIndex items={[{ member: 'Jay', handle: '@02byjay' }]} />
  */
+import Icon from '../ui/Icon.astro';
 import { memberSlug } from '../../data/members';
 
 interface Item {
@@ -38,7 +39,7 @@ const { items } = Astro.props;
             <span class="lbl">From</span> {it.handle}
           </span>
           <span class="cta">
-            Open the letter <span aria-hidden="true">→</span>
+            Open the letter <Icon name="right" />
           </span>
         </a>
       </li>

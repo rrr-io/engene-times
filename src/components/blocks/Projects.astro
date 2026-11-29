@@ -21,8 +21,11 @@
  * found" on 29 Nov 2026, so the card is not shown. Fix the link, then set
  * SHOW_ENCHIN to true.
  */
+import Icon from '../ui/Icon.astro';
+import { iconSvg } from '../../lib/icons';
 import '../../styles/projects/et-sites.css';
 import '../../styles/projects/enarcade.css';
+import '../../styles/projects/kart.css';
 
 const SHOW_ENCHIN = false;
 const FONTS =
@@ -38,10 +41,10 @@ const FONTS =
     </p>
     <div class="arrows">
       <button type="button" data-pj-prev aria-label="Previous projects">
-        ←
+        <Icon name="left" />
       </button>
       <button type="button" data-pj-next aria-label="Next projects">
-        →
+        <Icon name="right" />
       </button>
     </div>
   </div>
@@ -59,7 +62,7 @@ const FONTS =
             set:html={`<a class="et-card et-enchin" href="https://enchin2026mamavote.netlify.app/" target="_blank" rel="noopener noreferrer">
     <div class="et-top"><span class="et-eyebrow">ENCHIN · MAMA 2026</span><h3>Little stars.<span>Big support.</span></h3><div class="et-mini-tags" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
     <div class="et-art" aria-hidden="true"><svg viewBox="0 0 160 160"><rect x="26" y="27" width="111" height="111" rx="23" fill="#c7b0dd"/><rect x="17" y="17" width="111" height="111" rx="23" fill="#fff8e9" stroke="#9a7db9" stroke-width="3"/><path d="M73 34 84 57 110 61 91 79 95 105 73 93 50 105 54 79 35 61 61 57Z" fill="#d5b4ed" stroke="#80609b" stroke-width="2"/><path d="m60 72 9 9 18-20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M137 4v18m-9-9h18M9 128v12m-6-6h12" stroke="#987ab5" stroke-width="3"/></svg></div>
-    <div class="et-bottom"><p>A little ENCHIN spirit.<br>A whole lot of love for ENHYPEN.</p><span class="et-cta">Explore ENCHIN <span class="et-arrow" aria-hidden="true">↗</span></span></div>
+    <div class="et-bottom"><p>A little ENCHIN spirit.<br>A whole lot of love for ENHYPEN.</p><span class="et-cta">Explore ENCHIN <span class="et-arrow">${iconSvg('out')}</span></span></div>
   </a>`}
           />
         )}
@@ -94,8 +97,8 @@ const FONTS =
             </p>
             <span class="et-cta">
               Open the calendar{' '}
-              <span class="et-arrow" aria-hidden="true">
-                ↗
+              <span class="et-arrow">
+                <Icon name="out" />
               </span>
             </span>
           </div>
@@ -151,8 +154,8 @@ const FONTS =
             </p>
             <span class="et-cta">
               Explore the map{' '}
-              <span class="et-arrow" aria-hidden="true">
-                ↗
+              <span class="et-arrow">
+                <Icon name="out" />
               </span>
             </span>
           </div>
@@ -165,6 +168,14 @@ const FONTS =
           rel="noopener noreferrer"
         >
           <div class="et-top">
+            <img
+              class="et-logo"
+              src="/features/01-ily-enhypen/projects/e1-logo-red.webp"
+              alt="E1"
+              width="540"
+              height="264"
+              loading="lazy"
+            />
             <span class="et-eyebrow">ENHYPEN MAMA Grand Prix · 2026</span>
             <h3>
               Six teams.
@@ -183,6 +194,14 @@ const FONTS =
               <i></i>
             </div>
           </div>
+          <img
+            class="et-watermark"
+            src="/features/01-ily-enhypen/projects/e1-logo-cream.webp"
+            alt=""
+            width="540"
+            height="264"
+            loading="lazy"
+          />
           <div class="et-bottom">
             <p>
               Different colours. One ENHYPEN.
@@ -191,8 +210,8 @@ const FONTS =
             </p>
             <span class="et-cta">
               <span>Explore the grid</span>
-              <span class="et-arrow" aria-hidden="true">
-                ↗
+              <span class="et-arrow">
+                <Icon name="out" />
               </span>
             </span>
           </div>
@@ -207,7 +226,7 @@ const FONTS =
           <div class="et-top">
             <span class="et-eyebrow">E1 · Certificates · Season 2026</span>
             <h3>
-              Every lap.<span>A keepsake.</span>
+              EMGP26<span>Certificates</span>
             </h3>
             <div class="et-caption">YOUR CREW / YOUR COLOURS</div>
           </div>
@@ -278,14 +297,14 @@ const FONTS =
           </div>
           <div class="et-bottom">
             <p>
-              You were part of the race.
+              Different colors.
               <br />
-              Make your crew certificate shine.
+              One finish line.
             </p>
             <span class="et-cta">
               Get your certificate{' '}
-              <span class="et-arrow" aria-hidden="true">
-                ↗
+              <span class="et-arrow">
+                <Icon name="out" />
               </span>
             </span>
           </div>
@@ -326,8 +345,8 @@ const FONTS =
             </p>
             <span class="et-cta">
               Start decorating{' '}
-              <span class="et-arrow" aria-hidden="true">
-                ↗
+              <span class="et-arrow">
+                <Icon name="out" />
               </span>
             </span>
           </div>
@@ -358,7 +377,7 @@ const FONTS =
             </h3>
             <div class="et-flight-route">
               <span>GLOBAL</span>
-              <span aria-hidden="true">⟶</span>
+              <Icon name="right" />
               <span>OSA</span>
             </div>
           </div>
@@ -415,8 +434,8 @@ const FONTS =
             </p>
             <span class="et-cta">
               Start check-in{' '}
-              <span class="et-arrow" aria-hidden="true">
-                ↗
+              <span class="et-arrow">
+                <Icon name="out" />
               </span>
             </span>
           </div>
@@ -585,38 +604,97 @@ const FONTS =
             <span class="cta">START</span>
           </div>
         </a>
+
         <a
           class="e1ka"
           href="https://e1-kart.ensite.org/?utm_source=ensite"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="E1 Kart Grand Prix: play now"
+          aria-label="E1 Kart GP: play now"
         >
-          <div class="e1ka-tracks" aria-hidden="true">
-            <span>NIGHT CIRCUIT</span>
-            <span>INTERSTELLAR</span>
-          </div>
-          <div class="e1ka-body">
-            <div class="e1ka-top">
-              <span class="e1ka-badge">E1</span>
-              <span>MAMA · 2026</span>
-            </div>
-            <h3>
+          <span class="tracks">
+            <img
+              src="/features/01-ily-enhypen/projects/kart-night.png"
+              alt=""
+              width="320"
+              height="192"
+              loading="lazy"
+            />
+            <img
+              src="/features/01-ily-enhypen/projects/kart-interstellar.png"
+              alt=""
+              width="320"
+              height="192"
+              loading="lazy"
+            />
+          </span>
+          <span class="tag left">NIGHT CIRCUIT</span>
+          <span class="tag right">INTERSTELLAR</span>
+          <span class="body">
+            <span class="k-top">
+              <span class="k-badge">E1</span>
+              <span class="k-kick">MAMA · 2026</span>
+            </span>
+            <h3 class="k-title">
               E1 KART<span>GRAND PRIX</span>
             </h3>
-            <div class="e1ka-drivers" aria-label="Drivers">
-              <span>JAY</span>
-              <span>JAKE</span>
-              <span>SUNGHOON</span>
-              <span>SUNOO</span>
-              <span>JUNGWON</span>
-              <span>NI-KI</span>
-            </div>
-            <div class="e1ka-row">
-              <p>Use your votes to race for your team.</p>
-              <span class="e1ka-button">PLAY NOW ▶</span>
-            </div>
-          </div>
+            <span class="heads">
+              <img
+                src="/features/01-ily-enhypen/projects/kart-jay.png"
+                alt="JAY"
+                width="108"
+                height="108"
+                loading="lazy"
+                style="border-color:#F5D21E"
+              />
+              <img
+                src="/features/01-ily-enhypen/projects/kart-jake.png"
+                alt="JAKE"
+                width="108"
+                height="108"
+                loading="lazy"
+                style="border-color:#EE8A1A"
+              />
+              <img
+                src="/features/01-ily-enhypen/projects/kart-sunghoon.png"
+                alt="SUNGHOON"
+                width="108"
+                height="108"
+                loading="lazy"
+                style="border-color:#C8110E"
+              />
+              <img
+                src="/features/01-ily-enhypen/projects/kart-sunoo.png"
+                alt="SUNOO"
+                width="108"
+                height="108"
+                loading="lazy"
+                style="border-color:#F06EB0"
+              />
+              <img
+                src="/features/01-ily-enhypen/projects/kart-jungwon.png"
+                alt="JUNGWON"
+                width="108"
+                height="108"
+                loading="lazy"
+                style="border-color:#12A09C"
+              />
+              <img
+                src="/features/01-ily-enhypen/projects/kart-niki.png"
+                alt="NI-KI"
+                width="108"
+                height="108"
+                loading="lazy"
+                style="border-color:#0E8040"
+              />
+            </span>
+            <span class="row">
+              <span class="k-text">Use your votes to race for your team.</span>
+              <span class="k-btn">
+                PLAY NOW <Icon name="play" />
+              </span>
+            </span>
+          </span>
         </a>
       </section>
     </div>
@@ -758,6 +836,35 @@ const FONTS =
     .kinds {
       display: none;
     }
+  }
+  /* The link arrows inside the cards: SVG (ui/Icon), a little lighter than text. */
+  .projects :global(.et-arrow .icon) {
+    width: 0.8em;
+    height: 0.8em;
+  }
+  /* E1: the real logo on top, and big and faint behind the card. */
+  .projects :global(.et-grid .et-logo) {
+    display: block;
+    width: 34%;
+    height: auto;
+    margin-bottom: 18px;
+  }
+  .projects :global(.et-grid .et-eyebrow) {
+    border-left: 0;
+    padding-left: 0;
+    line-height: 1.5;
+    margin-top: 0;
+    margin-bottom: 22px;
+  }
+  .projects :global(.et-grid .et-watermark) {
+    position: absolute;
+    right: -18%;
+    bottom: -6%;
+    width: 95%;
+    height: auto;
+    opacity: 0.05;
+    pointer-events: none;
+    z-index: 0;
   }
   .arrows {
     display: flex;

@@ -18,6 +18,7 @@
  *   label     accessible description of the film
  *   credit    small caption under the film
  */
+import Icon from '../ui/Icon.astro';
 import Heart from '../ui/Heart.astro';
 
 interface Props {
@@ -53,7 +54,8 @@ const hearts = Array.from({ length: 18 }, (_, i) => ({
     <span class="veil" aria-hidden="true"></span>
     <p class="end">{endLine}</p>
     <button class="again" type="button" aria-label="Play the film">
-      <span aria-hidden="true">▶</span>
+      <Icon name="play" class="i-play" />
+      <Icon name="turn" class="i-again" />
     </button>
   </div>
   {credit && <figcaption>{credit}</figcaption>}
@@ -91,7 +93,6 @@ const hearts = Array.from({ length: 18 }, (_, i) => ({
       fig.style.setProperty('--fall', `${rain.offsetHeight}px`);
       fig.classList.add('done');
       again.setAttribute('aria-label', 'Watch the film again');
-      again.querySelector('span')!.textContent = '↻';
     });
     again.addEventListener('click', play);
 
@@ -223,6 +224,14 @@ const hearts = Array.from({ length: 18 }, (_, i) => ({
       transform: translate(calc(var(--s) * -10px), calc(var(--fall, 100vh) + 40px))
         rotate(calc(var(--s) * -10deg));
     }
+  }
+  /* Play first, "again" once the film has ended (both are SVG icons). */
+  .again :global(.i-again),
+  .done .again :global(.i-play) {
+    display: none;
+  }
+  .done .again :global(.i-again) {
+    display: inline-block;
   }
   .again {
     all: unset;
