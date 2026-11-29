@@ -39,6 +39,8 @@ const issues = defineCollection({
         tall: z.string(),
         alt: z.string(),
         credit: z.string().optional(),
+        /** Who made the cover; listed first in the issue credits. */
+        by: z.string().optional(),
         lines: z
           .array(
             z.object({

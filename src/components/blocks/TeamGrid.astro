@@ -35,7 +35,8 @@ const { people } = Astro.props;
 <style>
   .team {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    /* Columns up to 300px: a team of three stays a tidy row of cards. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 300px));
     gap: 28px 20px;
   }
   .person {

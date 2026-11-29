@@ -1,29 +1,43 @@
 ---
 /**
  * Credits for a whole issue, collected from the `credits` frontmatter of each
- * feature. Nobody has to maintain a separate credits list.
+ * feature (and the cover's `by` from the issue yaml). Nobody has to maintain
+ * a separate credits list.
  */
 interface Feature {
   number: string;
   title: string;
+  titleEm?: string;
   credits: { role: string; name: string }[];
 }
 interface Props {
   features: Feature[];
+  /** Who made the cover (issue yaml `cover.by`): the first line. */
+  coverBy?: string;
 }
-const { features } = Astro.props;
+const { features, coverBy } = Astro.props;
 const withCredits = features.filter((f) => f.credits.length);
+/** The feature's full name: "Voice of" + "ENGENEs"; a title ending in ":" is a kicker, so only titleEm. */
+const name = (f: Feature) =>
+  !f.titleEm ? f.title : f.title.trim().endsWith(':') ? f.titleEm : `${f.title} ${f.titleEm}`;
 ---
 
-{withCredits.length > 0 && (
+{(withCredits.length > 0 || coverBy) && (
   <section class="band credits">
     <div class="wrap">
       <h2 class="display">Credits</h2>
       <ul>
+        {coverBy && (
+          <li>
+            <span class="n serif">00</span>
+            <span class="t serif">Cover</span>
+            <span class="c">Cover {coverBy}</span>
+          </li>
+        )}
         {withCredits.map((f) => (
           <li>
             <span class="n serif">{f.number}</span>
-            <span class="t serif">{f.title}</span>
+            <span class="t serif">{name(f)}</span>
             <span class="c">{f.credits.map((c) => `${c.role} ${c.name}`).join(' · ')}</span>
           </li>
         ))}

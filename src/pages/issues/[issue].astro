@@ -38,7 +38,7 @@ const d = issue.data;
   {features.map((entry) => (
     <FeatureSection entry={entry} />
   ))}
-  <IssueCredits features={features.map((f) => f.data)} />
+  <IssueCredits features={features.map((f) => f.data)} coverBy={d.cover?.by} />
   <IssueEnd inclusion={d.finale} />
   <IssueNav features={features.map((f) => f.data)} />
 </IssueLayout>

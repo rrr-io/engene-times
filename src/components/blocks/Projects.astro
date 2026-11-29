@@ -699,6 +699,12 @@ const FONTS =
       </section>
     </div>
   </div>
+  <p class="featured">
+    Did you develop a game or a website and want it featured?{' '}
+    <a href="https://x.com/engenetimescom" target="_blank" rel="noopener noreferrer">
+      Contact us on X <span class="handle">@engenetimescom</span>
+    </a>
+  </p>
 </div>
 
 <script>
@@ -865,6 +871,22 @@ const FONTS =
     opacity: 0.05;
     pointer-events: none;
     z-index: 0;
+  }
+  /* Under the row: an invitation to send more projects. */
+  .featured {
+    margin: 0;
+    padding-inline: var(--edge);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .featured a {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration-color: var(--red);
+    text-underline-offset: 3px;
+  }
+  .featured .handle {
+    color: var(--red);
   }
   .arrows {
     display: flex;
