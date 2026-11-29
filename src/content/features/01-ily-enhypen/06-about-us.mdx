@@ -1,0 +1,51 @@
+---
+# Feature 06 — About Us
+# Closes the issue, like a credits page. Includes the Developer's Note
+# (it was feature 06 on its own until the issue went to six features).
+issue: 01-ily-enhypen
+order: 6
+number: '06'
+title: About
+titleEm: Us
+summary: The editorial team, contributors and everyone who helped bring this collaborative project to life, with a note from the developer.
+anchor: about-us
+inclusion: sticker-dev
+credits:
+  - role: Website
+    name: rrr.i.ooo
+---
+
+<Note aside="The people behind the pages.">
+  <Lead>
+    We are ENGENEs from different countries and time zones, held together by one group and a shared
+    calendar of comebacks.
+  </Lead>
+</Note>
+
+<TeamGrid
+  people={[
+    { role: 'Editor-in-chief', name: 'Name to be announced' },
+    { role: 'Managing editor', name: 'Name to be announced' },
+    { role: 'Copy editor', name: 'Name to be announced' },
+    { role: 'Art director', name: 'Name to be announced' },
+    { role: 'Motion designer', name: 'Name to be announced' },
+    { role: 'Social & community', name: 'Name to be announced' },
+  ]}
+/>
+
+<span id="developers-note"></span>
+
+<Part title="Developer’s Note" />
+
+<Lead>A few lines from the person behind the code.</Lead>
+
+<Terminal
+  lines={[
+    '$ whoami',
+    'the person who coded this',
+    '$ cat stack.txt',
+    'Astro · React · MDX · GSAP ScrollTrigger',
+    '$ echo $REASON',
+    'because ENGENEs deserve a place to celebrate enhypen and themselves',
+  ]}
+/>

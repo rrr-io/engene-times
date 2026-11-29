@@ -42,7 +42,7 @@ const lines = title.split('\n');
     <span>No. {number}</span>
     <span>{month}</span>
     <span>{edition}</span>
-    <span>By ENGENEs, for ENGENEs</span>
+    <span>By ENGENEs, for ENHYPEN</span>
   </span>
   <span class="mast serif">Engene Times</span>
   <span class="title serif">
@@ -148,21 +148,25 @@ const lines = title.split('\n');
     -webkit-text-stroke: 0.014em currentColor;
     text-shadow: 0 2px 18px rgb(0 0 0 / 0.35);
   }
-  /* One line, photo y 1522-1690, over the second filmstrip row. */
+  /* One line, outlined, two thirds of the width, on the right (photo y
+     1515-1635, over the second filmstrip row). */
   .title {
-    top: 26%;
-    font-size: 15.4cqw;
+    top: 25.5%;
+    font-size: 10.7cqw;
     line-height: 0.84;
     white-space: nowrap;
-    text-shadow: 0 2px 18px rgb(0 0 0 / 0.4);
+    text-align: right;
+    color: transparent;
+    -webkit-text-stroke: 1.2px var(--cream);
   }
   .title > span + span {
     margin-left: 0.22em;
   }
-  /* Right under the title, on the left (photo y 1690-1795). */
+  /* Right under the title, on the right (photo y 1645-1750): above Ni-ki
+     (y 1820). */
   .sub {
-    top: 35.8%;
-    text-align: left;
+    top: 33%;
+    text-align: right;
     font-size: 8cqw;
     font-style: italic;
     line-height: 1;
@@ -173,7 +177,7 @@ const lines = title.split('\n');
   .lines {
     top: 86.3%;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr);
     gap: 2.2cqw;
   }
   .cl {

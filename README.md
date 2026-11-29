@@ -1,6 +1,6 @@
 # ENGENE TIMES
 
-A digital multimedia fanzine for the ENHYPEN fandom, made by ENGENEs for ENGENEs.
+A digital multimedia magazine for the ENHYPEN fandom, made by ENGENEs for ENGENEs.
 Each issue is one long, scroll-driven "motion editorial". Readers collect digital
 photocards and stickers ("inclusions") as they read.
 

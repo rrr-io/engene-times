@@ -82,7 +82,7 @@ export const INCLUSIONS: Inclusion[] = [
     kind: 'Sticker',
     label: 'Built by ENGENEs',
     face: '</>',
-    from: 'Developer’s Note',
+    from: 'About Us · Developer’s Note',
     anchor: 'developers-note',
     light: true,
     art: `inclusions/${ISSUE_01}/sticker-dev.webp`,

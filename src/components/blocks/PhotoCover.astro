@@ -66,7 +66,7 @@ const mast = [...'Engene Times'];
       <span>No. {number}</span>
       <span>{month}</span>
       <span>{edition}</span>
-      <span>By ENGENEs, for ENGENEs</span>
+      <span>By ENGENEs, for ENHYPEN</span>
     </p>
     <p class="mast serif" aria-hidden="true">
       {mast.map((ch, i) => (ch === ' ' ? ' ' : <span style={`--i:${i}`}>{ch}</span>))}
@@ -308,7 +308,7 @@ const mast = [...'Engene Times'];
   @media (orientation: landscape) and (max-aspect-ratio: 29 / 20) {
     .lines {
       width: 50vw;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr);
       gap: 14px;
       text-align: left;
     }
@@ -364,11 +364,15 @@ const mast = [...'Engene Times'];
       font-weight: 700;
       letter-spacing: 0.1em;
     }
-    /* "ILY, ENHYPEN." on one line, across the width. */
+    /* "ILY, ENHYPEN." on one line, outlined, two thirds of the width and
+       set to the right: it answers the masthead instead of competing. */
     h1 {
-      font-size: min(16vw, 7.4svh);
+      font-size: min(10.4vw, 4.9svh);
       line-height: 0.84;
       white-space: nowrap;
+      text-align: right;
+      color: transparent;
+      -webkit-text-stroke: 1.4px var(--ink);
     }
     .ln {
       display: inline-block;
@@ -378,20 +382,20 @@ const mast = [...'Engene Times'];
     }
     .title {
       display: block;
-      margin-top: 0.6em;
+      margin-top: 22px;
     }
-    /* Right under the title, on the left. */
+    /* Right under the title, on the right. */
     .sub {
       font-size: min(8.5vw, 4svh);
       margin-top: 0.12em;
-      text-align: left;
+      text-align: right;
       color: var(--red);
     }
     .lines {
       width: auto;
       max-width: none;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 10px;
       text-align: left;
       color: var(--cream);
     }
@@ -404,8 +408,8 @@ const mast = [...'Engene Times'];
       font-size: 16px;
     }
     .lines span {
-      font-size: 10px;
-      line-height: 1.25;
+      font-size: min(10px, 2.6vw);
+      line-height: 1.22;
     }
     /* On phones the cover lines sit at the very bottom: no scroll hint. */
     .hint {
