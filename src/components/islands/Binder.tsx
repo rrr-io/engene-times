@@ -218,9 +218,22 @@ export default function Binder({ items, issueTitle }: Props) {
               {g.items.filter((i) => unlocked.has(i.id)).length} / {g.items.length}
             </small>
           </h2>
-          <div className={`bd-grid${learned ? '' : ' teach'}`}>
+          <div className={`bd-grid${g.key === 'stickers' ? ' stickers' : learned ? '' : ' teach'}`}>
             {g.items.map((it) =>
-              unlocked.has(it.id) ? (
+              unlocked.has(it.id) && !it.image ? (
+                // Stickers have no back: shown as they are, caption below.
+                <figure key={it.id} className="bd-sticker">
+                  {it.art ? (
+                    <img src={it.art} alt={it.label} loading="lazy" />
+                  ) : (
+                    <span className="bd-face">{it.face}</span>
+                  )}
+                  <figcaption>
+                    <strong>{it.label}</strong>
+                    <small>{it.kind} · Engene Times</small>
+                  </figcaption>
+                </figure>
+              ) : unlocked.has(it.id) ? (
                 <div key={it.id} className="bd-slot">
                   <button
                     type="button"
