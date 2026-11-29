@@ -1,0 +1,315 @@
+---
+/**
+ * PhotoCover — the issue cover as a magazine cover: a full-screen photo with
+ * the masthead across the top, the issue line, the title and a few cover
+ * lines pointing to the features inside.
+ *
+ * Landscape screens get the `wide` photo, portrait screens the `tall` one
+ * (each in two widths: `${path}-<w>.webp`). On portrait the masthead and the
+ * title sit on the plain wall at the top of the photo in ink; on landscape
+ * everything is cream over soft dark gradients.
+ *
+ * Used by pages/issues/[issue].astro when the issue yaml has `cover:`;
+ * otherwise the envelope cover (IssueCover.astro) is shown.
+ */
+interface Props {
+  number: string;
+  title: string;
+  subtitle: string;
+  edition: string;
+  month: string;
+  cover: {
+    wide: string;
+    tall: string;
+    alt: string;
+    credit?: string;
+    lines: { kick: string; text: string }[];
+  };
+}
+const { number, title, subtitle, edition, month, cover } = Astro.props;
+const lines = title.split('\n');
+---
+
+<section
+  class="pcover"
+  aria-label={`Engene Times No. ${number}: ${title.replace('\n', ' ')} ${subtitle}`}
+>
+  <picture>
+    <source
+      media="(orientation: portrait)"
+      srcset={`${cover.tall}-860.webp 860w, ${cover.tall}-1290.webp 1290w`}
+      sizes="100vw"
+    />
+    <img
+      src={`${cover.wide}-1600.webp`}
+      srcset={`${cover.wide}-1600.webp 1600w, ${cover.wide}-2560.webp 2560w`}
+      sizes="100vw"
+      alt={cover.alt}
+      fetchpriority="high"
+      decoding="async"
+    />
+  </picture>
+  <div class="shade" aria-hidden="true"></div>
+
+  <header class="top">
+    <p class="mast serif" aria-hidden="true">
+      Engene Times
+    </p>
+    <p class="dateline">
+      <span>No. {number}</span>
+      <span>{month}</span>
+      <span>{edition}</span>
+      <span class="free">By ENGENEs, for ENGENEs</span>
+    </p>
+  </header>
+
+  <div class="title">
+    <h1 class="serif">
+      {lines.map((l) => (
+        <span>{l}</span>
+      ))}
+    </h1>
+    <p class="sub serif">{subtitle}</p>
+  </div>
+
+  {cover.lines.length > 0 && (
+    <ul class="lines">
+      {cover.lines.map((l) => (
+        <li>
+          <strong>{l.kick}</strong>
+          <span>{l.text}</span>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {cover.credit && <p class="credit">{cover.credit}</p>}
+  <p class="hint" aria-hidden="true">
+    Scroll ↓
+  </p>
+</section>
+
+<style>
+  .pcover {
+    --pad: clamp(16px, 3vw, 44px);
+    --fg: var(--cream);
+    position: relative;
+    height: calc(100svh - var(--header-h));
+    min-height: 560px;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--fg);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'top top'
+      '. .'
+      'title lines';
+    gap: 16px var(--pad);
+    padding: calc(var(--pad) * 0.6) var(--pad) var(--pad);
+  }
+  picture,
+  img,
+  .shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  img {
+    object-fit: cover;
+    object-position: 50% 40%;
+    animation: settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  /* Landscape: dark at the top for the masthead, darker at the bottom for the
+     title and cover lines; the faces in the middle stay untouched. */
+  .shade {
+    background:
+      linear-gradient(to bottom, rgb(10 10 12 / 0.62), rgb(10 10 12 / 0) 30%),
+      linear-gradient(to top, rgb(10 10 12 / 0.78), rgb(10 10 12 / 0.35) 24%, rgb(10 10 12 / 0) 46%);
+  }
+  .top,
+  .title,
+  .lines,
+  .credit,
+  .hint {
+    position: relative;
+  }
+  .top {
+    grid-area: top;
+  }
+  .mast {
+    margin: 0;
+    /* Big and set to the left, so it stays clear of the faces on the right. */
+    font-size: clamp(56px, 11.8vw, 200px);
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-shadow: 0 2px 24px rgb(0 0 0 / 0.25);
+  }
+  .dateline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--fg) 60%, transparent);
+    font: 600 11px/1.2 var(--font-body);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .title {
+    grid-area: title;
+    align-self: end;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(56px, 7vw, 116px);
+    line-height: 0.84;
+    letter-spacing: -0.01em;
+  }
+  h1 span {
+    display: block;
+  }
+  .sub {
+    margin: 10px 0 0;
+    font-size: clamp(28px, 3.4vw, 56px);
+    font-style: italic;
+    line-height: 1;
+    color: var(--rose, #f3b6c0);
+  }
+  .lines {
+    grid-area: lines;
+    align-self: end;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+    max-width: 300px;
+    text-align: right;
+  }
+  .lines li {
+    display: grid;
+    gap: 3px;
+  }
+  .lines strong {
+    font: 400 clamp(22px, 2vw, 30px) / 1 var(--font-display);
+  }
+  .lines span {
+    font-size: 13px;
+    line-height: 1.35;
+    opacity: 0.9;
+  }
+  .credit {
+    position: absolute;
+    left: var(--pad);
+    bottom: 6px;
+    margin: 0;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    opacity: 0.65;
+  }
+  .hint {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    translate: -50% 0;
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  /* Portrait: the photo has a plain light wall at the top — masthead and title
+     go there in ink; cover lines at the bottom over a dark fade. */
+  @media (orientation: portrait) {
+    .pcover {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-areas: 'top' 'title' '.' 'lines';
+      gap: 10px;
+      /* The whole tall photo, uncropped, like a printed cover: a little
+         taller than the screen, the reader scrolls through it. */
+      height: auto;
+      min-height: 0;
+      aspect-ratio: 1290 / 2795;
+      padding-top: 14px;
+      color: var(--ink);
+      --fg: var(--ink);
+    }
+    img {
+      object-position: 50% 0%;
+      animation: none;
+    }
+    .shade {
+      background: linear-gradient(
+        to top,
+        rgb(10 10 12 / 0.8),
+        rgb(10 10 12 / 0.3) 22%,
+        rgb(10 10 12 / 0) 38%
+      );
+    }
+    .mast {
+      font-size: 13.6vw;
+      text-align: center;
+      text-shadow: none;
+    }
+    .dateline {
+      justify-content: center;
+      gap: 4px 14px;
+      font-size: 9.5px;
+    }
+    .free {
+      display: none;
+    }
+    .title {
+      align-self: start;
+      text-align: center;
+    }
+    h1 {
+      font-size: 14.5vw;
+    }
+    .sub {
+      margin-top: 4px;
+      font-size: 7vw;
+      color: var(--red);
+    }
+    /* On phones only the kicks, in one row along the bottom. */
+    .lines {
+      max-width: none;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 16px;
+      color: var(--cream);
+      padding-bottom: 18px;
+    }
+    .lines strong {
+      font-size: 19px;
+    }
+    .lines span {
+      display: none;
+    }
+    .credit {
+      color: var(--cream);
+    }
+    .hint {
+      display: none;
+    }
+  }
+
+  @keyframes settle {
+    from {
+      transform: scale(1.06);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      animation: none;
+    }
+  }
+</style>

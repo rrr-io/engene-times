@@ -8,5 +8,16 @@ month: November 2026
 standfirst: >-
   A digital fanzine made by ENGENEs, for ENGENEs. Scroll through seven features, open the
   letters, and collect the photocards hidden inside.
+cover:
+  wide: /features/01-ily-enhypen/cover/cover-wide
+  tall: /features/01-ily-enhypen/cover/cover-tall
+  alt: ENHYPEN on a white sofa around a Scrabble board, red cups and pizza, under a filmstrip of solo portraits.
+  lines:
+    - kick: The New Era
+      text: From the future of K-pop to “This is K-pop”
+    - kick: Voice of ENGENEs
+      text: Four fan accounts on six years of loving ENHYPEN
+    - kick: Sealed & sent
+      text: Letters from the fandom, and photocards to collect
 finale: pc-anniversary
 status: current

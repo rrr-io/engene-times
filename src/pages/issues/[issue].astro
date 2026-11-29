@@ -5,6 +5,7 @@
  */
 import IssueLayout from '../../layouts/IssueLayout.astro';
 import IssueCover from '../../components/blocks/IssueCover.astro';
+import PhotoCover from '../../components/blocks/PhotoCover.astro';
 import FeatureSection from '../../components/FeatureSection.astro';
 import IssueCredits from '../../components/blocks/IssueCredits.astro';
 import IssueEnd from '../../components/blocks/IssueEnd.astro';
@@ -21,7 +22,18 @@ const d = issue.data;
 ---
 
 <IssueLayout title={`Issue ${d.number}: ${d.title.replace('\n', ' ')}`} description={d.standfirst}>
-  <IssueCover number={d.number} title={d.title} subtitle={d.subtitle} edition={d.edition} />
+  {d.cover ? (
+    <PhotoCover
+      number={d.number}
+      title={d.title}
+      subtitle={d.subtitle}
+      edition={d.edition}
+      month={d.month}
+      cover={d.cover}
+    />
+  ) : (
+    <IssueCover number={d.number} title={d.title} subtitle={d.subtitle} edition={d.edition} />
+  )}
   {features.map((entry) => (
     <FeatureSection entry={entry} />
   ))}

@@ -187,3 +187,9 @@ it waits for a tap.
 `base` is the path prefix of `-1080.mp4`, `-720.mp4` (phones) and
 `-poster.webp`. Encode without audio, with `-movflags +faststart`.
 
+### `<PhotoCover />`
+
+Not used in MDX: the issue page shows it instead of the envelope cover when the
+issue yaml has `cover:` (`wide`, `tall`, `alt`, optional `credit`, and `lines`
+with `kick` + `text`). Images go in as `<path>-1600.webp`, `-2560.webp` (wide)
+and `-860.webp`, `-1290.webp` (tall).

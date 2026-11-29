@@ -32,6 +32,19 @@ const issueHref = current ? url(`issues/${current.id}`) : url();
   </div>
 </header>
 
+<script>
+  // On narrow screens the navigation wraps under the logo and the header gets
+  // taller than the 60px default: keep --header-h true, so full-screen covers
+  // and scroll offsets do not end up under it.
+  const header = document.querySelector<HTMLElement>('header.top');
+  if (header) {
+    const set = () =>
+      document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
+    new ResizeObserver(set).observe(header);
+    set();
+  }
+</script>
+
 <style>
   .top {
     position: sticky;

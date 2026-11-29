@@ -28,6 +28,20 @@ const issues = defineCollection({
     month: z.string(),
     /** One or two sentences used on the home page and in link previews. */
     standfirst: z.string(),
+    /**
+     * Photo cover. When set, the issue opens on this photo with magazine cover
+     * lines instead of the envelope cover. `wide` is used on landscape screens,
+     * `tall` on portrait ones: paths without the "-<width>.webp" ending.
+     */
+    cover: z
+      .object({
+        wide: z.string(),
+        tall: z.string(),
+        alt: z.string(),
+        credit: z.string().optional(),
+        lines: z.array(z.object({ kick: z.string(), text: z.string() })).default([]),
+      })
+      .optional(),
     /** Inclusion unlocked when the reader reaches the very end of the issue. */
     finale: z.string().optional(),
     /** Only one issue should be "current"; it is featured on the home page. */
