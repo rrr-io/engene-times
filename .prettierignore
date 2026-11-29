@@ -3,3 +3,5 @@ dist
 node_modules
 package-lock.json
 server/node_modules
+# Thumbnail styles kept as delivered (minified), see blocks/Projects.astro
+src/styles/projects

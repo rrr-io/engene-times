@@ -166,11 +166,13 @@ const first = members[0]?.slug ?? '';
 </script>
 
 <style>
+  /* Night, like the end of The New Era around it: no light band in the
+     middle of a dark feature. color-scheme dark flips the light-dark()
+     tokens (--ink, --muted, --line) to their night values. */
   .ty {
-    background: var(--sand);
+    color-scheme: dark;
+    background: var(--night);
     color: var(--ink);
-    /* Only a top rule: the next block (a Part heading) draws its own. */
-    border-top: 1px solid var(--line);
     padding-block: clamp(56px, 9vw, 112px);
     overflow: hidden;
   }

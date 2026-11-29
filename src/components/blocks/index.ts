@@ -32,3 +32,4 @@ export { default as Q } from './Q.astro';
 export { default as Letter } from './Letter.astro';
 export { default as ThroughTheYears } from './ThroughTheYears.astro';
 export { default as HugFilm } from './HugFilm.astro';
+export { default as Projects } from './Projects.astro';

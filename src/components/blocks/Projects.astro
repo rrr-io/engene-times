@@ -1,0 +1,829 @@
+---
+/**
+ * Projects — the sites and games ENGENEs built for the votes, as one
+ * horizontal carousel of thumbnail cards: first the sites (tools, maps,
+ * certificates), then the games (the ENARCADE set from ensite.org/enarcade).
+ * Every card opens the project in a new tab.
+ *
+ *   <Projects />
+ *
+ * - Edge to edge (bleed), one row: swipe, drag with the mouse, scroll
+ *   sideways, or use the arrows. Snaps to a card.
+ * - When it comes on screen it starts drifting on its own, so you see at
+ *   once how many there are; it stops for good as soon as you touch it,
+ *   pauses while the pointer is over it, and goes back to the start when
+ *   it reaches the end. Reduced motion: no drift.
+ * - The cards keep their own look (fonts, colours) on purpose: each one
+ *   wears its project's identity. Styles: styles/projects/*.css, scoped to
+ *   .et-sites and .ensite-arcade; the carousel turns their grids into rows.
+ *
+ * ENCHIN: its link (enchin2026mamavote.netlify.app) answered "Site not
+ * found" on 29 Nov 2026, so the card is not shown. Fix the link, then set
+ * SHOW_ENCHIN to true.
+ */
+import '../../styles/projects/et-sites.css';
+import '../../styles/projects/enarcade.css';
+
+const SHOW_ENCHIN = false;
+const FONTS =
+  'https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Titillium+Web:wght@600;700;900&family=Press+Start+2P&family=VT323&family=Rubik:wght@700;800;900&family=Oxanium:wght@600;800&family=Fredoka:wght@500;600;700&display=swap';
+---
+
+<link rel="stylesheet" href={FONTS} />
+
+<div class="projects bleed" data-projects>
+  <div class="bar">
+    <p class="count">
+      <b data-pj-count></b> projects<span class="kinds"> · sites and games</span>
+    </p>
+    <div class="arrows">
+      <button type="button" data-pj-prev aria-label="Previous projects">
+        ←
+      </button>
+      <button type="button" data-pj-next aria-label="Next projects">
+        →
+      </button>
+    </div>
+  </div>
+  <div
+    class="scroller"
+    data-pj-scroller
+    tabindex="0"
+    aria-label="Projects made by ENGENEs"
+    role="region"
+  >
+    <div class="track">
+      <section class="et-sites" aria-label="Sites made by ENGENEs">
+        {SHOW_ENCHIN && (
+          <Fragment
+            set:html={`<a class="et-card et-enchin" href="https://enchin2026mamavote.netlify.app/" target="_blank" rel="noopener noreferrer">
+    <div class="et-top"><span class="et-eyebrow">ENCHIN · MAMA 2026</span><h3>Little stars.<span>Big support.</span></h3><div class="et-mini-tags" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="et-art" aria-hidden="true"><svg viewBox="0 0 160 160"><rect x="26" y="27" width="111" height="111" rx="23" fill="#c7b0dd"/><rect x="17" y="17" width="111" height="111" rx="23" fill="#fff8e9" stroke="#9a7db9" stroke-width="3"/><path d="M73 34 84 57 110 61 91 79 95 105 73 93 50 105 54 79 35 61 61 57Z" fill="#d5b4ed" stroke="#80609b" stroke-width="2"/><path d="m60 72 9 9 18-20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M137 4v18m-9-9h18M9 128v12m-6-6h12" stroke="#987ab5" stroke-width="3"/></svg></div>
+    <div class="et-bottom"><p>A little ENCHIN spirit.<br>A whole lot of love for ENHYPEN.</p><span class="et-cta">Explore ENCHIN <span class="et-arrow" aria-hidden="true">↗</span></span></div>
+  </a>`}
+          />
+        )}
+        <a
+          class="et-card et-calendar"
+          href="https://vote.engene.one/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="et-top">
+            <span class="et-eyebrow">ENGENE · Voting calendar</span>
+            <h3>
+              Every vote.<span>One list.</span>
+            </h3>
+            <div class="et-lines" aria-hidden="true">
+              <div class="et-line">
+                <span class="et-check">✓</span>FIND YOUR NEXT VOTE
+              </div>
+              <div class="et-line">
+                <span class="et-check">✓</span>CHECK YOUR LOCAL TIME
+              </div>
+              <div class="et-line">
+                <span class="et-check">✓</span>SHOW UP FOR ENHYPEN
+              </div>
+            </div>
+          </div>
+          <div class="et-bottom">
+            <p>
+              All the deadlines. Your timezone.
+              <br />
+              Your next vote starts here.
+            </p>
+            <span class="et-cta">
+              Open the calendar{' '}
+              <span class="et-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </span>
+          </div>
+        </a>
+
+        <a
+          class="et-card et-world"
+          href="https://vote.engene.one/mama2026/#world"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="et-top">
+            <span class="et-eyebrow">MAMA 2026 · ENGENEs everywhere</span>
+            <h3>
+              One world.
+              <span>
+                One
+                <br />
+                ENHYPEN.
+              </span>
+            </h3>
+            <span class="et-coordinate">MANY CITIES / ONE CONNECTION</span>
+          </div>
+          <div class="et-art" aria-hidden="true">
+            <svg viewBox="0 0 300 300" fill="none" stroke="currentColor">
+              <circle cx="150" cy="150" r="132" stroke-width="1.5" />
+              <ellipse cx="150" cy="150" rx="88" ry="132" />
+              <ellipse cx="150" cy="150" rx="35" ry="132" />
+              <ellipse cx="150" cy="150" rx="132" ry="48" />
+              <ellipse cx="150" cy="150" rx="132" ry="99" />
+              <path d="M18 150h264M150 18v264" />
+              <path
+                d="M52 107Q128 8 222 89M72 212Q152 105 257 184"
+                stroke-width="2"
+                stroke-dasharray="3 5"
+              />
+              <g fill="currentColor" stroke="#f0ece7" stroke-width="3">
+                <circle cx="52" cy="107" r="6" />
+                <circle cx="222" cy="89" r="6" />
+                <circle cx="72" cy="212" r="6" />
+                <circle cx="257" cy="184" r="6" />
+                <circle cx="120" cy="56" r="6" />
+                <circle cx="159" cy="175" r="6" />
+                <circle cx="112" cy="143" r="6" />
+              </g>
+            </svg>
+          </div>
+          <div class="et-bottom">
+            <p>
+              A world of ENGENEs, connected.
+              <br />
+              Explore the MAMA 2026 pledge map.
+            </p>
+            <span class="et-cta">
+              Explore the map{' '}
+              <span class="et-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </span>
+          </div>
+        </a>
+
+        <a
+          class="et-card et-grid"
+          href="https://e1.ensite.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="et-top">
+            <span class="et-eyebrow">ENHYPEN MAMA Grand Prix · 2026</span>
+            <h3>
+              Six teams.
+              <span>
+                One
+                <br />
+                finish line.
+              </span>
+            </h3>
+            <div class="et-team-stripes" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+          </div>
+          <div class="et-bottom">
+            <p>
+              Different colours. One ENHYPEN.
+              <br />
+              Meet the crews behind the E1 grid.
+            </p>
+            <span class="et-cta">
+              <span>Explore the grid</span>
+              <span class="et-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </span>
+          </div>
+        </a>
+
+        <a
+          class="et-card et-certificate"
+          href="https://emgp26-certificates.enhypenvoting.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="et-top">
+            <span class="et-eyebrow">E1 · Certificates · Season 2026</span>
+            <h3>
+              Every lap.<span>A keepsake.</span>
+            </h3>
+            <div class="et-caption">YOUR CREW / YOUR COLOURS</div>
+          </div>
+          <div class="et-art" aria-hidden="true">
+            <svg viewBox="0 0 150 200">
+              <defs>
+                <linearGradient id="et-holo" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#e8f2fc" />
+                  <stop offset=".25" stop-color="#bdc3df" />
+                  <stop offset=".48" stop-color="#ebd0e6" />
+                  <stop offset=".65" stop-color="#c1e2dd" />
+                  <stop offset="1" stop-color="#8c9ebb" />
+                </linearGradient>
+              </defs>
+              <rect
+                x="4"
+                y="4"
+                width="142"
+                height="192"
+                rx="16"
+                fill="url(#et-holo)"
+                stroke="#f3f5ff"
+                stroke-width="2"
+              />
+              <rect x="58" y="13" width="34" height="7" rx="3.5" fill="#222633" />
+              <path d="M17 35h116M17 157h116" stroke="#7d889e" />
+              <text
+                x="17"
+                y="60"
+                fill="#222633"
+                font-family="Arial,sans-serif"
+                font-size="24"
+                font-weight="900"
+                font-style="italic"
+              >
+                E1
+              </text>
+              <text
+                x="17"
+                y="86"
+                fill="#303e54"
+                font-family="monospace"
+                font-size="8"
+                letter-spacing="1"
+              >
+                SEASON 2026
+              </text>
+              <text
+                x="17"
+                y="113"
+                fill="#25344b"
+                font-family="Arial,sans-serif"
+                font-size="12"
+                font-weight="900"
+              >
+                CERTIFICATE
+              </text>
+              <text x="17" y="130" fill="#25344b" font-family="Arial,sans-serif" font-size="8">
+                OF PARTICIPATION
+              </text>
+              <path
+                d="M17 170h3m3 0h1m3 0h4m3 0h2m3 0h1m3 0h5m3 0h1m3 0h3m3 0h2m3 0h4"
+                stroke="#526079"
+                stroke-width="15"
+              />
+              <path d="M119 43v18m-9-9h18" stroke="white" stroke-width="2" />
+            </svg>
+          </div>
+          <div class="et-bottom">
+            <p>
+              You were part of the race.
+              <br />
+              Make your crew certificate shine.
+            </p>
+            <span class="et-cta">
+              Get your certificate{' '}
+              <span class="et-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </span>
+          </div>
+        </a>
+
+        <a
+          class="et-card et-pixel"
+          href="https://e1-pixel-pit.rrriooo.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="et-window" aria-hidden="true">
+            <span>CERTIFICATE.PNG</span>
+            <span class="et-lights">
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+            </span>
+          </div>
+          <div class="et-top">
+            <h3>
+              E1 PIXEL<span>PIT</span>
+            </h3>
+            <div class="et-tools" aria-hidden="true">
+              <span>PHOTO</span>
+              <span>DATE</span>
+              <span>ID</span>
+              <span>STICKERS</span>
+            </div>
+          </div>
+          <div class="et-bottom">
+            <p>
+              Your certificate, your style.
+              <br />
+              Add the little details. Make it yours.
+            </p>
+            <span class="et-cta">
+              Start decorating{' '}
+              <span class="et-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </span>
+          </div>
+          <div class="et-art" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <path
+                d="M16 2h16v10h10v12H32v10H16V24H6V12h10Z"
+                fill="#f2cf5c"
+                stroke="#151515"
+                stroke-width="3"
+              />
+              <path d="M18 14h4v5h-4m10-5h4v5h-4m-9 5h12v4H19" fill="#151515" />
+              <path d="M30 34h12v10H30z" fill="#e10600" stroke="#151515" stroke-width="2" />
+            </svg>
+          </div>
+        </a>
+
+        <a
+          class="et-card et-airways"
+          href="https://global-en-airways.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="et-top">
+            <span class="et-eyebrow">Global EN Airways · The ENGENE flight club</span>
+            <h3>
+              Next stop,<span>Osaka.</span>
+            </h3>
+            <div class="et-flight-route">
+              <span>GLOBAL</span>
+              <span aria-hidden="true">⟶</span>
+              <span>OSA</span>
+            </div>
+          </div>
+          <div class="et-art" aria-hidden="true">
+            <svg viewBox="0 0 200 240" fill="none">
+              <circle cx="148" cy="34" r="22" fill="#c5dcf8" />
+              <circle cx="154" cy="28" r="5" fill="#b7cfe9" />
+              <circle cx="138" cy="40" r="4" fill="#b7cfe9" />
+              <path
+                d="M24 207C-15 135 15 47 89 16"
+                stroke="#bdd7f8"
+                stroke-opacity=".3"
+                stroke-dasharray="3 6"
+              />
+              <g fill="#eff5ff">
+                <circle cx="45" cy="53" r="1.5" />
+                <circle cx="99" cy="71" r="1.5" />
+                <circle cx="181" cy="96" r="1.5" />
+                <circle cx="31" cy="123" r="1" />
+              </g>
+              <g transform="translate(110 133) rotate(35)">
+                <path
+                  d="M0-67C8-67 9-46 9-29L62 10V23L9 3 7 42 25 55V65L0 56-25 65V55L-7 42-9 3-62 23V10L-9-29C-9-46-8-67 0-67Z"
+                  fill="#dceafa"
+                  stroke="#a1bedb"
+                  stroke-width="2"
+                />
+                <path d="M-5-48h10M0-39V43" stroke="#8baac8" stroke-width="2" />
+                <path
+                  d="M-29 0v20M29 0v20"
+                  stroke="#7c9bb9"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M-29 0v13M29 0v13"
+                  stroke="#e7f1fc"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                />
+              </g>
+              <g fill="#d9e9fc" opacity=".65">
+                <ellipse cx="122" cy="220" rx="73" ry="14" />
+                <ellipse cx="98" cy="210" rx="28" ry="23" />
+                <ellipse cx="144" cy="210" rx="26" ry="19" />
+              </g>
+            </svg>
+          </div>
+          <div class="et-bottom">
+            <p>
+              Your vote. Your boarding pass.
+              <br />
+              One shared dream for ENHYPEN.
+            </p>
+            <span class="et-cta">
+              Start check-in{' '}
+              <span class="et-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </span>
+          </div>
+        </a>
+      </section>
+      <section class="ensite-arcade" aria-label="Games made by ENGENEs">
+        <a
+          class="arcade-card escape"
+          href="https://enchin-escape.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="island" aria-hidden="true"></div>
+          <div class="top">
+            <div class="label">Six friends. One very small problem.</div>
+            <h3>
+              ENCHIN
+              <br />
+              <span class="b">ESCAPE</span>
+              <svg class="spark" viewBox="0 0 20 20" aria-hidden="true">
+                <path
+                  d="M10 0c1 5.5 4.5 9 10 10-5.5 1-9 4.5-10 10-1-5.5-4.5-9-10-10C5.5 9 9 5.5 10 0z"
+                  fill="none"
+                  stroke="var(--esc-gold)"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </h3>
+          </div>
+          <div class="bottom">
+            <div class="chip">
+              <span>Mission 01</span>Find the keys
+            </div>
+            <p>
+              Stranded together. Hidden treasures.
+              <br />A little island with a lot of secrets.
+            </p>
+            <span class="cta">
+              Let's explore
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M4 12L12 4M6 4h6v6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                ></path>
+              </svg>
+            </span>
+          </div>
+        </a>
+        <a
+          class="arcade-card claw"
+          href="https://e1-claw.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="top">
+            <div class="head">
+              <div class="brand">
+                <span class="badge">E1</span>CLAW
+              </div>
+              <div class="year">MAMA / 2026</div>
+            </div>
+          </div>
+          <div class="bottom">
+            <div class="label">ENHYPEN Grand Prix</div>
+            <h3>
+              ENCHIN
+              <br />
+              CLAW
+            </h3>
+            <div class="bars" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+            <p>
+              One pull decides your driver.
+              <br />
+              One driver decides your team.
+            </p>
+            <span class="cta">
+              Tap card to start
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M4 12L12 4M6 4h6v6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                ></path>
+              </svg>
+            </span>
+          </div>
+        </a>
+        <a
+          class="arcade-card drive"
+          href="https://eat-sleep-endrive.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="sun" aria-hidden="true"></div>
+          <div class="road" aria-hidden="true"></div>
+          <div class="top">
+            <div class="label">Mission 2 · After the six keys…</div>
+            <h3>
+              <span class="s">Eat, Sleep…</span>
+              <span class="en">EN-Drive</span>
+            </h3>
+            <p>Six ENCHIN. One van. Nobody agreed on who's driving.</p>
+          </div>
+          <div class="bottom">
+            <span class="cta">
+              Start the journey
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M2 8h11M9 4l4 4-4 4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+            </span>
+          </div>
+        </a>
+        <a
+          class="arcade-card vip"
+          href="https://e1-vip-challenge.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="top">
+            <div class="label">Engene · MAMA vote challenge</div>
+            <h3>
+              <span class="e1">E1</span> VIP
+              <br />
+              Challenge
+            </h3>
+          </div>
+          <div class="bottom">
+            <p>Pass both qualifying rounds and cross the finish line. Ready to race?</p>
+            <div class="hint">2 qualifying rounds · no limit on attempts today</div>
+            <span class="cta">
+              <span>Enter the track</span>
+            </span>
+          </div>
+        </a>
+        <a
+          class="arcade-card quiz"
+          href="https://e1-quiz.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="top">
+            <div class="pill">E1 · Knowledge check</div>
+            <h3>E1 QUIZ</h3>
+            <p>
+              15 questions about the E1 website.
+              <strong>One mistake and you go back to the start!</strong>
+            </p>
+          </div>
+          <div class="bottom">
+            <span class="cta">START</span>
+          </div>
+        </a>
+        <a
+          class="e1ka"
+          href="https://e1-kart.ensite.org/?utm_source=ensite"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="E1 Kart Grand Prix: play now"
+        >
+          <div class="e1ka-tracks" aria-hidden="true">
+            <span>NIGHT CIRCUIT</span>
+            <span>INTERSTELLAR</span>
+          </div>
+          <div class="e1ka-body">
+            <div class="e1ka-top">
+              <span class="e1ka-badge">E1</span>
+              <span>MAMA · 2026</span>
+            </div>
+            <h3>
+              E1 KART<span>GRAND PRIX</span>
+            </h3>
+            <div class="e1ka-drivers" aria-label="Drivers">
+              <span>JAY</span>
+              <span>JAKE</span>
+              <span>SUNGHOON</span>
+              <span>SUNOO</span>
+              <span>JUNGWON</span>
+              <span>NI-KI</span>
+            </div>
+            <div class="e1ka-row">
+              <p>Use your votes to race for your team.</p>
+              <span class="e1ka-button">PLAY NOW ▶</span>
+            </div>
+          </div>
+        </a>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-projects]').forEach((root) => {
+    const sc = root.querySelector<HTMLElement>('[data-pj-scroller]')!;
+    const cards = Array.from(sc.querySelectorAll<HTMLElement>('.track > section > a'));
+    const count = root.querySelector('[data-pj-count]');
+    if (count) count.textContent = String(cards.length);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = () => (cards[0]?.getBoundingClientRect().width ?? 300) + 20;
+    const max = () => sc.scrollWidth - sc.clientWidth;
+
+    // Drift on its own until the reader takes over.
+    let auto = !reduce;
+    let hover = false;
+    let visible = false;
+    let pos = 0;
+    let wait = 0;
+    let last = 0;
+    const stopAuto = () => {
+      auto = false;
+      sc.classList.remove('drift');
+    };
+    const tick = (t: number) => {
+      const dt = last ? Math.min(64, t - last) : 16;
+      last = t;
+      if (!auto) return;
+      if (visible && !hover && t > wait) {
+        if (sc.classList.contains('drift') === false) {
+          sc.classList.add('drift');
+          pos = sc.scrollLeft;
+        }
+        pos += dt * 0.07;
+        if (pos >= max() - 1) {
+          // At the end: a pause, then back to the first card.
+          pos = 0;
+          wait = t + 1600;
+          sc.classList.remove('drift');
+          sc.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          sc.scrollLeft = pos;
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    if (auto) {
+      new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.4 }).observe(
+        sc,
+      );
+      sc.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') hover = true;
+      });
+      sc.addEventListener('pointerleave', () => (hover = false));
+      requestAnimationFrame(tick);
+    }
+    for (const ev of ['pointerdown', 'wheel', 'touchstart', 'keydown', 'focusin']) {
+      sc.addEventListener(ev, stopAuto, { passive: true });
+    }
+
+    // Arrows.
+    const go = (dir: number) => {
+      stopAuto();
+      sc.scrollBy({ left: dir * step(), behavior: reduce ? 'auto' : 'smooth' });
+    };
+    root.querySelector('[data-pj-prev]')?.addEventListener('click', () => go(-1));
+    root.querySelector('[data-pj-next]')?.addEventListener('click', () => go(1));
+
+    // Drag with the mouse (touch scrolls natively). A drag is not a click.
+    let down = false;
+    let moved = false;
+    let x0 = 0;
+    let left0 = 0;
+    sc.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true;
+      moved = false;
+      x0 = e.clientX;
+      left0 = sc.scrollLeft;
+    });
+    addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) > 6) {
+        moved = true;
+        sc.classList.add('dragging');
+      }
+      if (moved) sc.scrollLeft = left0 - dx;
+    });
+    addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      sc.classList.remove('dragging');
+    });
+    sc.addEventListener(
+      'click',
+      (e) => {
+        if (moved) {
+          e.preventDefault();
+          moved = false;
+        }
+      },
+      true,
+    );
+    sc.addEventListener('dragstart', (e) => e.preventDefault());
+  });
+</script>
+
+<style>
+  .projects {
+    --card-w: min(400px, 82vw);
+    --edge: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
+    margin-top: clamp(20px, 3vw, 32px);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-inline: var(--edge);
+  }
+  .count {
+    margin: 0;
+    font: 600 12px/1.3 var(--font-body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .count b {
+    font: 400 32px/1 var(--font-display);
+    letter-spacing: 0;
+    color: var(--red);
+    margin-right: 4px;
+  }
+  @media (max-width: 560px) {
+    .kinds {
+      display: none;
+    }
+  }
+  .arrows {
+    display: flex;
+    gap: 8px;
+  }
+  .arrows button {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    font: 18px/1 var(--font-body);
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  .arrows button:hover,
+  .arrows button:focus-visible {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  /* The row: from the text column's left edge to the screen's right edge. */
+  .scroller {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    padding: 16px var(--edge) 32px;
+    scrollbar-width: thin;
+    cursor: grab;
+  }
+  .scroller:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: -2px;
+  }
+  /* While drifting or dragged, snapping would fight the movement. */
+  .scroller:global(.drift),
+  .scroller:global(.dragging) {
+    scroll-snap-type: none;
+  }
+  .scroller:global(.dragging) {
+    cursor: grabbing;
+    user-select: none;
+  }
+  .track {
+    display: flex;
+    gap: 20px;
+    width: max-content;
+  }
+  /* The two card families, turned from grids into one row of equal cards. */
+  .projects :global(.et-sites),
+  .projects :global(.ensite-arcade) {
+    display: flex;
+    gap: 20px;
+    width: max-content;
+    max-width: none;
+    margin: 0;
+  }
+  .projects :global(.et-sites > a),
+  .projects :global(.ensite-arcade > a) {
+    flex: 0 0 var(--card-w);
+    width: var(--card-w);
+    min-height: 420px;
+    height: auto;
+    scroll-snap-align: start;
+  }
+</style>

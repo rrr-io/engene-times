@@ -1,0 +1,107 @@
+/* Site thumbnails (Creative Corner, blocks/Projects.astro). From the
+   ENGENE TIMES thumbnail set, 29 Nov 2026: titles moved from h2 to h3 and
+   the Google Fonts import moved to Projects.astro. */
+
+/* ENGENE TIMES · site thumbnails. All rules scoped to .et-sites. */
+.et-sites{--et-sans:'DM Sans',sans-serif;--et-display:'Archivo',sans-serif;--et-mono:'DM Mono',monospace;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:1040px;width:100%;margin:32px auto;font:400 16px/1.5 var(--et-sans);text-align:left;color:#19191d}
+.et-sites *,.et-sites *::before,.et-sites *::after{box-sizing:border-box}
+.et-sites .et-card{container-type:inline-size;position:relative;isolation:isolate;display:flex;flex-direction:column;gap:24px;min-width:0;min-height:390px;padding:28px;border:0;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 1px 2px #14141e14,0 8px 24px -12px #14141e40;transition:transform .22s,box-shadow .22s}
+.et-sites .et-card:hover{transform:translateY(-4px);box-shadow:0 22px 40px -18px #14141e73}
+.et-sites .et-card:focus-visible{outline:3px solid #d32441;outline-offset:5px}
+.et-sites .et-top,.et-sites .et-bottom{position:relative;z-index:2;min-width:0}
+.et-sites .et-bottom{margin-top:auto;display:grid;gap:15px;justify-items:start}
+.et-sites .et-eyebrow{display:block;margin:0 0 19px;font:500 10px/1.5 var(--et-mono);letter-spacing:.16em;text-transform:uppercase}
+.et-sites h3{margin:0;font:900 clamp(36px,12cqw,60px)/.92 var(--et-display);letter-spacing:-.055em;text-transform:uppercase;color:inherit}
+.et-sites h3 span{display:block}
+.et-sites p{margin:0;font:400 15px/1.5 var(--et-sans);letter-spacing:normal;max-width:35ch}
+.et-sites .et-cta{display:inline-flex;align-items:center;gap:22px;padding:12px 17px;border-radius:6px;font:700 12px/1.4 var(--et-sans);letter-spacing:.06em;text-transform:uppercase;white-space:normal}
+.et-sites .et-arrow{font-size:19px;line-height:1;transition:transform .2s}
+.et-sites .et-card:hover .et-arrow{transform:translate(2px,-2px)}
+.et-sites .et-art{position:absolute;pointer-events:none;z-index:0}
+.et-sites .et-art svg{width:100%;height:100%;display:block}
+
+/* 01 · provisional ENCHIN concept; destination returned 404 on 2026-11-29. */
+.et-sites .et-enchin{background:radial-gradient(circle at 96% 25%,#d7c8f1 0,transparent 44%),#f3eee3;color:#323047}
+.et-sites .et-enchin h3 span{color:#9270bc}
+.et-sites .et-enchin .et-eyebrow{max-width:70%;color:#67577e}
+.et-sites .et-enchin .et-art{width:160px;height:160px;right:-12px;top:125px;transform:rotate(12deg);opacity:.75}
+.et-sites .et-enchin .et-bottom p{max-width:25ch;color:#696275}
+.et-sites .et-enchin .et-cta{background:#7b5c9e;color:white;border-radius:12px;box-shadow:0 4px #493458}
+.et-sites .et-mini-tags{display:flex;gap:6px;margin-top:20px}
+.et-sites .et-mini-tags i{width:12px;height:12px;border-radius:50%;background:#d5bade;border:2px solid #fff9}
+.et-sites .et-mini-tags i:nth-child(2){background:#f0cd70}.et-sites .et-mini-tags i:nth-child(3){background:#a8d9dc}.et-sites .et-mini-tags i:nth-child(4){background:#f3b3c1}.et-sites .et-mini-tags i:nth-child(5){background:#a7cdb2}.et-sites .et-mini-tags i:nth-child(6){background:#d3bba2}
+
+/* 02 · the voting calendar */
+.et-sites .et-calendar{background:#f7f7f3;color:#17171e;border:1px solid #deded8}
+.et-sites .et-calendar::before{content:'';position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#ce233d 0 16.66%,#ec9747 0 33.33%,#edd05e 0 50%,#60b988 0 66.66%,#6fafe0 0 83.33%,#c591d4 0)}
+.et-sites .et-calendar h3{font-size:clamp(33px,10.6cqw,53px)}
+.et-sites .et-calendar h3 span{color:#c91c3b}
+.et-sites .et-calendar .et-cta{background:#c91c3b;color:white}
+.et-sites .et-calendar p{color:#686870}
+.et-sites .et-calendar .et-lines{display:grid;gap:8px;margin-top:22px;max-width:265px}
+.et-sites .et-calendar .et-line{display:flex;align-items:center;gap:9px;font:500 10px/1.4 var(--et-mono);letter-spacing:.04em;color:#65656c}
+.et-sites .et-calendar .et-check{display:grid;place-items:center;width:18px;height:18px;border-radius:4px;background:#e0eee6;color:#28754c;font:700 12px/1 sans-serif}
+.et-sites .et-calendar .et-line::after{content:'';height:1px;flex:1;background:#dcdcd8}
+
+/* 03 · a globe motif, not a rendering of live pledge data */
+.et-sites .et-world{background:#f0ece7;color:#19191f}
+.et-sites .et-world h3{font-size:clamp(36px,11.5cqw,57px);position:relative;z-index:1}
+.et-sites .et-world h3 span{color:#cb2141}
+.et-sites .et-world .et-art{height:280px;width:280px;right:-110px;top:70px;color:#cc2948;opacity:.7;transition:transform .7s}
+.et-sites .et-world:hover .et-art{transform:rotate(8deg)}
+.et-sites .et-world .et-bottom p{max-width:27ch;color:#656169}
+.et-sites .et-world .et-cta{color:#c51e3c;border:1.5px solid #c51e3c;background:#fff8}
+.et-sites .et-world .et-coordinate{display:block;margin-top:24px;font:500 10px/1.5 var(--et-mono);letter-spacing:.12em;color:#a33149}
+
+/* 04 · E1 grid */
+.et-sites .et-grid{background:#111218;color:#f7f5f0}
+.et-sites .et-grid::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 62px,#ffffff03 63px 100px)}
+.et-sites .et-grid::after{content:'';position:absolute;right:0;top:0;bottom:0;width:7px;background:#e10600}
+.et-sites .et-grid h3{font:900 clamp(45px,14cqw,70px)/.83 'Titillium Web',sans-serif;letter-spacing:-.025em;font-style:italic}
+.et-sites .et-grid h3 span{color:#ed2117}
+.et-sites .et-grid .et-eyebrow{color:#f0f0f0;border-left:24px solid #e10600;padding-left:10px;line-height:8px;margin-top:5px;margin-bottom:27px}
+.et-sites .et-grid .et-cta{background:#e10600;color:#fff;transform:skew(-8deg);border-radius:2px}
+.et-sites .et-grid .et-cta>*{transform:skew(8deg)}
+.et-sites .et-grid p{color:#bdbcc4}
+.et-sites .et-team-stripes{display:flex;gap:5px;margin-top:24px;width:80%;height:7px;transform:skew(-25deg)}
+.et-sites .et-team-stripes i{flex:1;background:#ffd100}.et-sites .et-team-stripes i:nth-child(2){background:#e10600}.et-sites .et-team-stripes i:nth-child(3){background:#f29326}.et-sites .et-team-stripes i:nth-child(4){background:#ec79b7}.et-sites .et-team-stripes i:nth-child(5){background:#28b8aa}.et-sites .et-team-stripes i:nth-child(6){background:#167c50}
+
+/* 05 · holographic certificate */
+.et-sites .et-certificate{background:radial-gradient(ellipse at 95% 35%,#30364a,transparent 60%),#0c0e13;color:#f4f5f7}
+.et-sites .et-certificate h3{font:900 clamp(37px,11cqw,55px)/.93 'Titillium Web',sans-serif;letter-spacing:-.025em}
+.et-sites .et-certificate h3 span{color:#b8c4db}
+.et-sites .et-certificate .et-eyebrow{color:#b8becb}
+.et-sites .et-certificate .et-art{right:-29px;top:105px;width:148px;height:198px;transform:rotate(15deg);transition:transform .6s;filter:drop-shadow(-10px 12px 15px #0006)}
+.et-sites .et-certificate:hover .et-art{transform:rotate(7deg) translateY(-5px)}
+.et-sites .et-certificate .et-bottom p{max-width:25ch;color:#b9bec9}
+.et-sites .et-certificate .et-cta{background:#e9edf4;color:#191c25}
+.et-sites .et-certificate .et-caption{margin-top:23px;font:500 10px/1.5 var(--et-mono);color:#adb9d0;letter-spacing:.12em}
+
+/* 06 · pixel editor */
+.et-sites .et-pixel{background:linear-gradient(#ebcfd64d 1px,transparent 1px),linear-gradient(90deg,#ebcfd64d 1px,transparent 1px),#fffaf7;background-size:16px 16px;color:#151515;border:2px solid #171717}
+.et-sites .et-pixel .et-window{display:flex;justify-content:space-between;align-items:center;background:#e10600;color:#fff;margin:-28px -28px 0;padding:12px 19px;border-bottom:2px solid #171717;font:400 8px/1.5 'Press Start 2P',monospace;letter-spacing:.03em}
+.et-sites .et-pixel .et-lights{display:flex;gap:4px}.et-sites .et-pixel .et-lights i{display:block;width:8px;height:8px;background:#77110c;border:1px solid #151515;border-radius:50%}
+.et-sites .et-pixel h3{font:400 clamp(23px,7.6cqw,38px)/1.4 'Press Start 2P',monospace;letter-spacing:-.06em}
+.et-sites .et-pixel h3 span{color:#df0b04}
+.et-sites .et-pixel .et-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:17px}
+.et-sites .et-pixel .et-tools span{padding:6px 8px;background:#fff;border:1.5px solid #181818;border-radius:4px;font:400 7px/1.5 'Press Start 2P',monospace}
+.et-sites .et-pixel .et-cta{background:#e10600;color:white;border:2px solid #151515;border-radius:6px;box-shadow:3px 3px #151515;font:400 9px/1.5 'Press Start 2P',monospace}
+.et-sites .et-pixel p{max-width:29ch;font-weight:500}
+.et-sites .et-pixel .et-art{width:48px;height:48px;right:24px;bottom:30px;transform:rotate(-10deg)}
+
+@media(max-width:680px){.et-sites{grid-template-columns:1fr}}
+@media(max-width:380px){.et-sites .et-card{padding:22px;min-height:380px}.et-sites .et-pixel .et-window{margin:-22px -22px 0;padding:12px}.et-sites .et-eyebrow{font-size:9px}.et-sites .et-certificate .et-art{right:-63px;opacity:.65}.et-sites .et-enchin .et-art{right:-58px}.et-sites .et-cta{padding:12px 14px}}
+@media(prefers-reduced-motion:reduce){.et-sites .et-card,.et-sites .et-art,.et-sites .et-arrow{transition:none!important}.et-sites .et-card:hover{transform:none}.et-sites .et-card:hover .et-art,.et-sites .et-card:hover .et-arrow{transform:none}}
+
+/* 07 · Global EN Airways — original card inspired by the observed night-flight identity. */
+.et-sites .et-airways{background:radial-gradient(ellipse at 100% 45%,#2b456b,transparent 65%),#0e172a;color:#eaf1fc;border:1px solid #31415a}
+.et-sites .et-airways .et-eyebrow{font-size:9px;letter-spacing:.15em;color:#bdcbe0;max-width:95%;margin-bottom:23px}
+.et-sites .et-airways h3{position:relative;z-index:1;font:400 clamp(43px,13cqw,65px)/.95 Georgia,'Times New Roman',serif;text-transform:none;letter-spacing:-.065em}
+.et-sites .et-airways h3 span{color:#b7d6fd;font-style:italic;margin-top:5px}
+.et-sites .et-airways .et-flight-route{display:flex;align-items:center;gap:19px;width:max-content;max-width:72%;margin-top:23px;padding-top:11px;border-top:1px solid #a7badb44;color:#cad9ee;font:500 11px/1.5 var(--et-mono);letter-spacing:.08em}
+.et-sites .et-airways .et-art{width:190px;height:230px;right:5px;top:93px;opacity:.95;transition:transform .6s}
+.et-sites .et-airways:hover .et-art{transform:translate(5px,-7px)}
+.et-sites .et-airways .et-bottom p{color:#b7c4d9;max-width:29ch}
+.et-sites .et-airways .et-cta{color:#14243c;background:#c5defe;border:1px solid #e4efff;border-radius:5px}
+@container(max-width:360px){.et-sites .et-airways .et-art{width:140px;height:170px;right:-14px;top:130px;opacity:.7}.et-sites .et-pixel .et-art{display:none}}
+@media(prefers-reduced-motion:reduce){.et-sites .et-airways .et-art{transition:none}.et-sites .et-airways:hover .et-art{transform:none}}
