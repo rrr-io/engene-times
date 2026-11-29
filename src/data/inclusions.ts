@@ -11,6 +11,7 @@
  * now; it can become an image path once designers deliver the artwork
  * (PNG 1100×1700, see docs/ASSET_GUIDELINES.md).
  */
+import type { Effect } from '../scripts/card3d';
 import { MEMBERS, memberSlug } from './members';
 
 export type InclusionKind = 'Photocard' | 'Sticker' | 'Sticker set' | 'Wallpaper' | 'Ticket';
@@ -35,6 +36,14 @@ export interface Inclusion {
   back?: 'mama-2026';
   /** Shown locked with "coming soon" and no link until it can be unlocked. */
   comingSoon?: boolean;
+  /**
+   * Photocards: the finish in the 3D viewer (front and back): none, holo,
+   * prism, gold, galaxy, stardust, aurora, sparkle or cosmos (see
+   * scripts/card3d.ts). All photocards are glossy.
+   */
+  effect?: Effect;
+  /** Photocards: raised (embossed) print on the back in the 3D viewer. */
+  embossBack?: boolean;
 }
 
 const ISSUE_01 = '01-ily-enhypen';
@@ -80,6 +89,9 @@ export const INCLUSIONS: Inclusion[] = [
     image: `inclusions/${ISSUE_01}/pc-${memberSlug(m)}.webp`,
     number: `${String(i + 1).padStart(2, '0')} / ${String(MEMBERS.length).padStart(2, '0')}`,
     back: 'mama-2026',
+    // Glossy, with sparkle on both sides and the back's lettering raised.
+    effect: 'sparkle' as const,
+    embossBack: true,
     comingSoon: !INTERVIEWED.includes(m),
   })),
   {

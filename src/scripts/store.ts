@@ -10,6 +10,8 @@ import { INCLUSIONS } from '../data/inclusions';
 
 const KEY_UNLOCKED = 'engene-times:unlocked';
 export const KEY_LETTERS = 'engene-times:letters';
+/** Set once the reader has flipped a photocard (hides the "Flip" hints). */
+export const KEY_FLIPPED = 'engene-times:flipped';
 
 /** Fired on `window` whenever the unlocked set changes. */
 export const UNLOCK_EVENT = 'engene-times:unlock';

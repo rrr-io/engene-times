@@ -5,9 +5,14 @@
  * link to the feature that hides them. Progress comes from localStorage via
  * scripts/store.ts and updates live if an unlock happens in another tab.
  */
-import { useEffect, useState } from 'react';
-import { getUnlocked, resetUnlocked, UNLOCK_EVENT } from '../../scripts/store';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { skyStars, sparkPath } from '../../lib/photocard-art';
+import type { Effect } from '../../scripts/card3d';
+import { getUnlocked, KEY_FLIPPED, resetUnlocked, UNLOCK_EVENT } from '../../scripts/store';
 import './binder.css';
+
+// The 3D viewer (and three.js) load only when someone opens it.
+const PhotocardViewer = lazy(() => import('./PhotocardViewer'));
 
 export interface BinderItem {
   id: string;
@@ -25,25 +30,55 @@ export interface BinderItem {
   back?: 'mama-2026';
   /** Locked with "coming soon": not a link yet. */
   comingSoon?: boolean;
+  /** Photocards: finish in the 3D viewer. */
+  effect?: Effect;
+  embossBack?: boolean;
 }
 
 /** Back of the MAMA 2026 photocards: crimson, gold, text only (no third-party logos). */
+/** A quiet starry sky (same stars as the 3D viewer, from lib/photocard-art). */
+function Stars({ seed }: { seed: string }) {
+  const { dots, spark } = skyStars(seed);
+  return (
+    <svg
+      className="mm-sky"
+      viewBox="0 0 100 155"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      {dots.map((d, i) => (
+        <circle key={i} cx={d.x} cy={d.y} r={d.r} fill="#f2eee6" opacity={d.o} />
+      ))}
+      <path className="mm-spark" d={sparkPath(spark.x, spark.y)} fill="#f2eee6" />
+    </svg>
+  );
+}
+
 function MamaBack({ item }: { item: BinderItem }) {
   return (
     <span className="bd-b mama">
-      {/* Award running up the left edge, read bottom to top. */}
-      <span className="mm-side">
-        <strong className="mm-daesang">Daesang</strong>
-        <small>
-          Fans’ Choice of the Year with Visa
-          <br />
-          2026 MAMA Awards
-        </small>
-      </span>
+      <Stars seed={item.id} />
+      {/* Everything centred: number at the top, the award in the middle,
+          member and issue at the bottom. */}
       <small className="mm-num">{item.number}</small>
+      <span className="mm-award">
+        <small className="mm-faint">Daesang</small>
+        <strong className="mm-title">
+          Fans’ Choice
+          <br />
+          of the Year
+        </strong>
+        <span className="mm-rule" aria-hidden="true" />
+        <small>with Visa</small>
+        <small className="mm-faint">2026 MAMA Awards</small>
+      </span>
       <span className="mm-bot">
         <strong>{item.label}</strong>
-        <small>Engene Times</small>
+        <small className="mm-faint">
+          Engene Times · Issue 01
+          <br />
+          6th Anniversary Issue
+        </small>
       </span>
     </span>
   );
@@ -59,6 +94,17 @@ export default function Binder({ items, issueTitle }: Props) {
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const [armed, setArmed] = useState(false);
   const [copyLabel, setCopyLabel] = useState('Copy my collection');
+  const [viewing, setViewing] = useState<number | null>(null);
+  // Until the reader flips a card once, cards show a "Flip" badge and the
+  // first one gives a small turn, so it is clear they have a back.
+  const [learned, setLearned] = useState(true);
+  useEffect(() => {
+    try {
+      setLearned(localStorage.getItem(KEY_FLIPPED) === '1');
+    } catch {
+      setLearned(false);
+    }
+  }, []);
 
   useEffect(() => {
     const sync = () => setUnlocked(getUnlocked());
@@ -72,8 +118,34 @@ export default function Binder({ items, issueTitle }: Props) {
   }, []);
 
   const count = items.filter((i) => unlocked.has(i.id)).length;
+  // Unlocked photocards, in binder order: what the viewer shows.
+  const viewable = items
+    .filter((i) => unlocked.has(i.id) && i.image)
+    .map((i) => ({
+      id: i.id,
+      label: i.label,
+      number: i.number ?? '',
+      image: i.image!,
+      effect: i.effect ?? ('none' as const),
+      embossBack: i.embossBack,
+    }));
+  const openViewer = (id?: string) => {
+    const i = id ? viewable.findIndex((v) => v.id === id) : 0;
+    setViewing(Math.max(0, i));
+  };
 
-  const flip = (id: string) =>
+  const flip = (id: string) => {
+    if (!learned) {
+      setLearned(true);
+      try {
+        localStorage.setItem(KEY_FLIPPED, '1');
+      } catch {
+        /* private mode: the hint just shows again next time */
+      }
+    }
+    setFlippedId(id);
+  };
+  const setFlippedId = (id: string) =>
     setFlipped((prev) => {
       const next = new Set(prev);
       next.has(id) ? next.delete(id) : next.add(id);
@@ -112,6 +184,11 @@ export default function Binder({ items, issueTitle }: Props) {
           {count} of {items.length} unlocked
         </p>
         <div className="acts">
+          {viewable.length > 0 && (
+            <button className="btn red" type="button" onClick={() => openViewer()}>
+              View photocards in 3D
+            </button>
+          )}
           <button className="btn solid" type="button" onClick={copy}>
             {copyLabel}
           </button>
@@ -121,54 +198,72 @@ export default function Binder({ items, issueTitle }: Props) {
         </div>
       </div>
 
-      <div className="bd-grid">
+      <p className="bd-hint" aria-hidden={learned}>
+        <span aria-hidden="true">↻</span> Tap a card to see its back
+      </p>
+
+      <div className={`bd-grid${learned ? '' : ' teach'}`}>
         {items.map((it) =>
           unlocked.has(it.id) ? (
-            <button
-              key={it.id}
-              type="button"
-              className={`bd-card${it.light ? ' light' : ''}${flipped.has(it.id) ? ' flip' : ''}`}
-              aria-label={`${it.label} ${it.kind}, tap to flip`}
-              onClick={() => flip(it.id)}
-            >
-              <span className="bd-in">
-                {it.image ? (
-                  <span className="bd-f photo">
-                    <img
-                      src={it.image}
-                      alt={`${it.label} holding the 2026 MAMA trophies`}
-                      loading="lazy"
-                    />
-                    <span className="ph-label">
-                      <strong>{it.label}</strong>
-                      <small>MAMA 2026 · {it.number}</small>
+            <div key={it.id} className="bd-slot">
+              <button
+                type="button"
+                className={`bd-card${it.light ? ' light' : ''}${flipped.has(it.id) ? ' flip' : ''}`}
+                aria-label={`${it.label} ${it.kind}, tap to flip`}
+                onClick={() => flip(it.id)}
+              >
+                <span className="bd-flipbadge" aria-hidden="true">
+                  ↻ Flip
+                </span>
+                <span className="bd-in">
+                  {it.image ? (
+                    <span className="bd-f photo">
+                      <img
+                        src={it.image}
+                        alt={`${it.label} holding the 2026 MAMA trophies`}
+                        loading="lazy"
+                      />
+                      <span className="ph-label">
+                        <strong>{it.label}</strong>
+                        <small>MAMA 2026 · {it.number}</small>
+                      </span>
                     </span>
-                  </span>
-                ) : (
-                  <span className="bd-f">
-                    <small>{it.kind}</small>
-                    <span className="bd-face">{it.face}</span>
-                    <span>
-                      <strong>{it.label}</strong>
-                      <br />
-                      <small>Engene Times</small>
+                  ) : (
+                    <span className="bd-f">
+                      <small>{it.kind}</small>
+                      <span className="bd-face">{it.face}</span>
+                      <span>
+                        <strong>{it.label}</strong>
+                        <br />
+                        <small>Engene Times</small>
+                      </span>
                     </span>
-                  </span>
-                )}
-                {it.back === 'mama-2026' ? (
-                  <MamaBack item={it} />
-                ) : (
-                  <span className="bd-b">
-                    <span className="bd-mast">ET</span>
-                    <small>
-                      ILY, ENHYPEN.
-                      <br />
-                      Our home.
-                    </small>
-                  </span>
-                )}
-              </span>
-            </button>
+                  )}
+                  {it.back === 'mama-2026' ? (
+                    <MamaBack item={it} />
+                  ) : (
+                    <span className="bd-b">
+                      <span className="bd-mast">ET</span>
+                      <small>
+                        ILY, ENHYPEN.
+                        <br />
+                        Our home.
+                      </small>
+                    </span>
+                  )}
+                </span>
+              </button>
+              {it.image && (
+                <button
+                  type="button"
+                  className="bd-view"
+                  onClick={() => openViewer(it.id)}
+                  aria-label={`View ${it.label} photocard in 3D`}
+                >
+                  3D
+                </button>
+              )}
+            </div>
           ) : it.comingSoon ? (
             <span
               key={it.id}
@@ -197,6 +292,12 @@ export default function Binder({ items, issueTitle }: Props) {
           ),
         )}
       </div>
+
+      {viewing !== null && viewable.length > 0 && (
+        <Suspense fallback={<div className="pv-wait">Opening the viewer…</div>}>
+          <PhotocardViewer cards={viewable} start={viewing} onClose={() => setViewing(null)} />
+        </Suspense>
+      )}
     </>
   );
 }

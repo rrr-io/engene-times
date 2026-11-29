@@ -38,6 +38,12 @@ npm run dev        # http://localhost:4321
   every page is static and fully readable.
 - **Progress** (unlocked inclusions) is stored in the reader's browser.
   No reader accounts, no tracking.
+- **Photocard viewer** (`PhotocardViewer.tsx`, `scripts/card3d.ts`): the
+  unlocked photocards in 3D with [three.js](https://threejs.org) (MIT), loaded
+  only when the viewer opens. Drag to turn, flip, browse; each card has its own
+  finish (`effect` in `src/data/inclusions.ts`) and can have raised print on
+  the back (`embossBack`). Lighting, relief maps and the foil shader are ported
+  from the EMGP26 certificates in rrr-io/e1-social-race.
 - **A small API** (`server/`, Hono + SQLite in Docker) receives letters and
   pitches; editors approve them in the admin panel at `/admin`. See
   [`docs/API.md`](docs/API.md).

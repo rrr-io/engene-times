@@ -19,6 +19,8 @@ const items: BinderItem[] = inclusionsFor(issue.id).map((i) => ({
   image: i.image ? url(i.image) : undefined,
   number: i.number,
   back: i.back,
+  effect: i.effect,
+  embossBack: i.embossBack,
   comingSoon: i.comingSoon,
 }));
 const title = `${issue.data.title.replace('\n', ' ')} ${issue.data.subtitle}`;
@@ -31,8 +33,8 @@ const title = `${issue.data.title.replace('\n', ' ')} ${issue.data.subtitle}`;
       <h1 class="serif">The Collection</h1>
       <Binder client:load items={items} issueTitle={title} />
       <p class="sample" style="margin-top:16px">
-        Tap an unlocked card to flip it. Tap a locked one to jump to the feature that hides it.
-        Progress is saved in this browser only.
+        Tap an unlocked card to flip it, or open the viewer to turn your photocards in 3D. Tap a
+        locked one to jump to the feature that hides it. Progress is saved in this browser only.
       </p>
       <p class="sample">Photocard photos: ENHYPEN via Weverse.</p>
     </div>
