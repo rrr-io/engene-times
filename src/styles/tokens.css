@@ -2,11 +2,13 @@
  * Design tokens — the single source of truth for colour and type.
  * Change the palette here, never with hard-coded hex values in components.
  *
- * Palette: paper, ink and one deep red. `light-dark()` gives every token a
- * night version automatically when the reader's system is in dark mode.
+ * Palette: paper, ink and one deep red. The site is always light (paper),
+ * also when the reader's system is in dark mode. Every token keeps a night
+ * version through `light-dark()`: it is used only if a page sets
+ * <html data-theme="dark"> (kept for a possible future dark mode).
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Surfaces and text (switch with the theme) */
   --paper: light-dark(#f2eee6, #161413);

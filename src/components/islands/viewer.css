@@ -1,12 +1,12 @@
-/* Styles for PhotocardViewer.tsx: a dark full-screen stage. */
+/* Styles for PhotocardViewer.tsx: a light full-screen stage in the site's paper colour. */
 .pv {
   position: fixed;
   inset: 0;
   z-index: 100;
   display: grid;
   grid-template-rows: auto 1fr auto auto auto;
-  background: radial-gradient(120% 80% at 50% 40%, #1b1820, #08080b);
-  color: var(--cream);
+  background: radial-gradient(120% 80% at 50% 40%, #fbf9f5, var(--paper));
+  color: var(--ink);
   padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
   animation: pv-in 0.25s ease-out;
 }
@@ -27,13 +27,13 @@
 .pv-top p {
   margin: 0;
   font-size: 15px;
-  color: #bdb6ab;
+  color: var(--muted);
 }
 .pv-top strong {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 26px;
-  color: var(--cream);
+  color: var(--ink);
 }
 .pv button {
   font: inherit;
@@ -42,14 +42,14 @@
   all: unset;
   cursor: pointer;
   padding: 8px 12px;
-  border: 1px solid #4a4540;
+  border: 1.5px solid var(--ink);
   font-size: 14px;
   font-weight: 600;
 }
 .pv-close:focus-visible,
 .pv-arrow:focus-visible,
 .pv-thumbs button:focus-visible {
-  outline: 2px solid var(--rose);
+  outline: 2px solid var(--red);
   outline-offset: 2px;
 }
 
@@ -74,7 +74,7 @@
   font-size: 13px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #8f877c;
+  color: var(--muted);
 }
 
 .pv-controls {
@@ -91,19 +91,24 @@
   height: 48px;
   display: grid;
   place-items: center;
-  border: 1px solid #4a4540;
+  border: 1.5px solid var(--ink);
   border-radius: 50%;
   font-size: 20px;
 }
 .pv-arrow:hover {
-  border-color: var(--cream);
+  background: var(--ink);
+  color: var(--paper);
 }
 .pv .pv-flip {
   min-height: 48px;
   padding: 0 22px;
-  border-color: var(--cream);
-  color: var(--cream);
+  border-color: var(--ink);
+  color: var(--ink);
   background: transparent;
+}
+.pv .pv-flip:hover {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .pv-thumbs {
@@ -124,13 +129,13 @@
   aspect-ratio: 55 / 85;
   border-radius: 5px;
   overflow: hidden;
-  opacity: 0.45;
+  opacity: 0.5;
   border: 2px solid transparent;
   transition: opacity 0.2s;
 }
 .pv-thumbs button[aria-current='true'] {
   opacity: 1;
-  border-color: var(--cream);
+  border-color: var(--red);
 }
 .pv-thumbs img {
   width: 100%;
@@ -144,7 +149,7 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #8f877c;
+  color: var(--muted);
 }
 
 /* Fallback without WebGL: flat card that flips with CSS. */

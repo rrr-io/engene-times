@@ -337,7 +337,7 @@
   z-index: 100;
   display: grid;
   place-items: center;
-  background: #08080b;
-  color: #bdb6ab;
+  background: var(--paper);
+  color: var(--muted);
   font-size: 14px;
 }

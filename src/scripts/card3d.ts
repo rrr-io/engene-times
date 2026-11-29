@@ -257,8 +257,8 @@ export function createCardStage(stage: HTMLElement) {
   sh.width = sh.height = 256;
   const shx = sh.getContext('2d')!;
   const sg = shx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  sg.addColorStop(0, 'rgba(0,0,0,.55)');
-  sg.addColorStop(0.6, 'rgba(0,0,0,.18)');
+  sg.addColorStop(0, 'rgba(20,20,20,.28)');
+  sg.addColorStop(0.6, 'rgba(20,20,20,.08)');
   sg.addColorStop(1, 'rgba(0,0,0,0)');
   shx.fillStyle = sg;
   shx.fillRect(0, 0, 256, 256);
