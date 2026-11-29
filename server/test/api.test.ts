@@ -44,6 +44,21 @@ test('a reader sends a letter; it is not public until approved', async () => {
   assert.equal(wall.letters.length, 0);
 });
 
+test('a letter keeps the paper the reader chose; an unknown paper is refused', async () => {
+  const bad = await req('POST', '/api/submissions/letter', {
+    from: 'x',
+    text: 'y',
+    paper: 'scroll',
+  });
+  assert.equal(bad.status, 400);
+  const ok = await req('POST', '/api/submissions/letter', {
+    from: 'x',
+    text: 'y',
+    paper: 'telegram',
+  });
+  assert.equal(ok.status, 201);
+});
+
 test('letters longer than 280 characters are refused', async () => {
   const res = await req('POST', '/api/submissions/letter', { from: 'x', text: 'a'.repeat(281) });
   assert.equal(res.status, 400);
@@ -131,7 +146,7 @@ test('an editor approves a letter and it appears on the wall', async () => {
   assert.equal(updated.reviewed_by, 'rio');
   const wall = await (await req('GET', '/api/letters?issue=01-ily-enhypen')).json();
   assert.deepEqual(wall.letters, [
-    { id: first.id, from: 'an ENGENE in Milan', text: 'Happy 6th anniversary!' },
+    { id: first.id, from: 'an ENGENE in Milan', text: 'Happy 6th anniversary!', paper: 'postcard' },
   ]);
 });
 

@@ -41,6 +41,14 @@ export const KINDS: Record<string, Kind> = {
     fields: [
       { name: 'from', label: 'From', type: 'text', max: 40, required: true },
       { name: 'text', label: 'Message', type: 'text', max: 280, required: true, multiline: true },
+      // The paper the reader chose for the washing line (LettersWall). Optional:
+      // older letters have none and hang as postcards.
+      {
+        name: 'paper',
+        label: 'Paper',
+        type: 'choice',
+        options: ['postcard', 'note', 'airmail', 'folded', 'telegram'],
+      },
     ],
   },
   pitch: {

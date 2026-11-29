@@ -13,6 +13,8 @@ import LettersWall from '../islands/LettersWall';
 interface Letter {
   from: string;
   text: string;
+  /** postcard | note | airmail | folded | telegram (postcard if left out) */
+  paper?: 'postcard' | 'note' | 'airmail' | 'folded' | 'telegram';
 }
 interface Props {
   letters: Letter[];

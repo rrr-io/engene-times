@@ -151,8 +151,8 @@ export function createApp(db: Db, config: typeof Config) {
       )
       .all(issue, issue) as { id: number; payload: string }[];
     const letters = rows.map((r) => {
-      const p = JSON.parse(r.payload) as { from: string; text: string };
-      return { id: r.id, from: p.from, text: p.text };
+      const p = JSON.parse(r.payload) as { from: string; text: string; paper?: string };
+      return { id: r.id, from: p.from, text: p.text, paper: p.paper ?? 'postcard' };
     });
     c.header('Cache-Control', 'public, max-age=60');
     return c.json({ letters });

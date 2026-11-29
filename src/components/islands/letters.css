@@ -1,11 +1,11 @@
 /* Styles for LettersWall.tsx (imported by the island). */
-/* ---- The band: 3 rows of small envelopes that scrolls sideways ---- */
+
+/* ---- Bar above the line: count and arrows ---- */
 .lw-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
 }
 .lw-total {
   margin: 0;
@@ -23,14 +23,14 @@
   height: 42px;
   display: grid;
   place-items: center;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid currentColor;
   border-radius: 50%;
   font-size: 18px;
 }
 .lw-arrows button:hover:not(:disabled),
 .lw-reader-nav button:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--cream);
+  color: var(--night);
 }
 .lw-arrows button:disabled {
   opacity: 0.3;
@@ -38,21 +38,18 @@
 }
 .lw-arrows button:focus-visible,
 .lw-reader-nav button:focus-visible {
-  outline: 2px solid var(--red);
+  outline: 2px solid var(--rose);
   outline-offset: 2px;
 }
-.lw-strip {
+
+/* ---- The washing line: two cords running on sideways ---- */
+.lw-line {
   position: relative;
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(3, auto);
-  grid-auto-columns: 196px;
-  gap: 14px;
+  margin: 8px calc(-1 * var(--gutter, 16px)) 0;
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-  padding: 6px 2px 14px;
+  scrollbar-width: none;
+  cursor: grab;
   /* The edges fade where more letters are hidden. */
   --fs: 0px;
   --fe: 0px;
@@ -64,162 +61,460 @@
     transparent
   );
 }
-.lw-strip.fade-start {
+.lw-line::-webkit-scrollbar {
+  display: none;
+}
+.lw-line.drag {
+  cursor: grabbing;
+}
+.lw-line.fade-start {
   --fs: 48px;
 }
-.lw-strip.fade-end {
+.lw-line.fade-end {
   --fe: 48px;
 }
-.lw-strip > .lw-env {
-  scroll-snap-align: start;
-}
-/* Waiting to be dealt (only when motion runs, see LettersWall). */
-:root.motion .lw-strip.wait > .lw-env {
-  opacity: 0;
-}
-.lw-help {
-  margin: 6px 0 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-/* ---- Closed: an envelope ---- */
-.lw-env {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.25s;
-}
-.lw-env:focus-visible {
-  outline: 3px solid var(--red);
-  outline-offset: 4px;
-}
-.lw-env:hover {
-  transform: translateY(-3px);
-}
-.lw-front {
+.lw-track {
   position: relative;
-  /* A real envelope's proportions (about C6), not a tall card. */
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: var(--crimson);
-  color: var(--cream);
+  min-width: 100%;
+  height: 530px;
 }
-/* The flap: one thin line in a V, brighter on hover. */
-.lw-v {
+.lw-cord {
   position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-  height: 72%;
-  fill: none;
-  stroke: color-mix(in srgb, var(--cream) 38%, transparent);
-  stroke-width: 1.25;
-  vector-effect: non-scaling-stroke;
-  transition: stroke 0.25s;
-}
-.lw-env:hover .lw-v {
-  stroke: var(--cream);
-}
-/* A small heart where the flap closes. */
-.lw-heart {
-  position: absolute;
-  left: 50%;
-  top: 38.4%;
-  width: 14px;
-  translate: -50% -50%;
-  fill: var(--cream);
-  transition: scale 0.25s;
-}
-.lw-env:hover .lw-heart {
-  scale: 1.3;
-}
-.lw-from,
-.lw-tag {
-  position: absolute;
-  inset-inline: 8px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: center;
-}
-.lw-from {
-  bottom: 9px;
-  font: 500 17px/1.1 var(--font-display);
-  letter-spacing: 0.01em;
-}
-/* "waiting for approval" on the reader's own letters */
-.lw-tag {
-  top: 6px;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: var(--rose);
   opacity: 0.85;
 }
-
-/* ---- Reader: the letter on lined paper, in a dialog ---- */
-.lw-sheet {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: clamp(22px, 4vw, 36px);
-  background:
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0 30px,
-      color-mix(in srgb, var(--red) 18%, transparent) 30px 31px
-    ),
-    var(--cream);
-  color: var(--night);
-  border: 1.5px solid var(--night);
-  animation: lw-out 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+.lw-item {
+  all: unset;
+  position: absolute;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  cursor: pointer;
 }
-@keyframes lw-out {
-  from {
-    transform: translateY(40px);
-    opacity: 0;
-  }
+.lw-item:focus-visible {
+  outline: 3px solid var(--rose);
+  outline-offset: 4px;
 }
-.lw-msg {
-  font-family: var(--font-hand);
-  font-size: 25px;
-  line-height: 31px;
+.lw-peg {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  width: 9px;
+  height: 24px;
+  margin-left: -4.5px;
+  background: #c9a77a;
+  border-radius: 2px;
+  box-shadow: inset -2px 0 0 rgb(0 0 0 / 0.18);
+  z-index: 3;
 }
-.lw-sheet small {
-  align-self: flex-end;
-  font-family: var(--font-hand);
-  font-size: 21px;
-  color: var(--crimson);
-}
-.lw-write {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-  gap: 40px;
-  align-items: start;
-  margin-top: 80px;
-}
-.lw-hand {
-  font-family: var(--font-hand) !important;
-  font-size: 24px !important;
-}
-
-/* Phones: 2 rows of slightly smaller envelopes; swipe for more. */
-@media (max-width: 560px) {
-  .lw-strip {
-    grid-template-rows: repeat(2, auto);
-    grid-auto-columns: 156px;
-    gap: 10px;
-  }
-  .lw-arrows {
-    display: none;
-  }
+.lw-help {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 @media (hover: hover) {
   .lw-help {
     display: none;
   }
+}
+@media (max-width: 600px) {
+  .lw-track {
+    height: 500px;
+  }
+  .lw-arrows {
+    display: none;
+  }
+}
+
+/* ---- Papers on the line (small) ---- */
+.lp {
+  position: relative;
+  display: block;
+  color: #141414;
+  text-align: left;
+  box-shadow: 0 10px 18px rgb(0 0 0 / 0.45);
+}
+.lp-q {
+  display: block;
+  font: 400 17px/1.1 var(--font-display);
+}
+.lp-who {
+  display: block;
+  font: 600 11px/1.25 var(--font-body);
+  color: var(--crimson);
+}
+/* The reader's own letters: "waiting for approval". */
+.lp-tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 16px);
+  font: 700 9px/1.2 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--cream);
+  white-space: nowrap;
+}
+.lp-postcard {
+  width: 172px;
+  height: 124px;
+  padding: 12px 52px 10px 12px;
+  background: var(--cream);
+}
+.lp-postcard::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 30px;
+  height: 36px;
+  background: var(--crimson);
+  outline: 2px dashed var(--cream);
+  outline-offset: -4px;
+}
+.lp-postcard .lp-q {
+  font-size: 16px;
+}
+.lp-postcard .lp-who {
+  position: absolute;
+  left: 12px;
+  bottom: 9px;
+}
+.lp-note {
+  width: 128px;
+  min-height: 156px;
+  padding: 18px 10px 10px 22px;
+  background:
+    linear-gradient(90deg, transparent 15px, rgb(163 18 42 / 0.45) 15px 16px, transparent 16px),
+    repeating-linear-gradient(transparent 0 21px, rgb(163 18 42 / 0.16) 21px 22px) 0 14px,
+    var(--cream);
+  /* Torn top edge. */
+  clip-path: polygon(
+    0 4px,
+    8% 0,
+    16% 4px,
+    24% 0,
+    32% 4px,
+    40% 0,
+    48% 4px,
+    56% 0,
+    64% 4px,
+    72% 0,
+    80% 4px,
+    88% 0,
+    96% 4px,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+.lp-note .lp-q {
+  line-height: 22px;
+}
+.lp-note .lp-who {
+  margin-top: 6px;
+}
+.lp-airmail {
+  width: 166px;
+  height: 104px;
+  padding: 5px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--crimson) 0 9px,
+    var(--cream) 9px 16px,
+    #1f3a6e 16px 25px,
+    var(--cream) 25px 32px
+  );
+}
+.lp-airmail .lp-in {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 9px 10px;
+  background: var(--cream);
+}
+.lp-airmail b,
+.lf-airmail b {
+  font: 700 9px/1.2 var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1f3a6e;
+}
+.lp-folded {
+  width: 140px;
+  height: 110px;
+  background: linear-gradient(#ece5d8, #f2eee6 49%, #e0d8c9 50%, #f2eee6);
+}
+.lp-folded i,
+.lf-folded i,
+.lf-stamp {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--crimson);
+  box-shadow: inset 0 0 0 3px #7e0e21;
+  color: var(--cream);
+  font: normal 13px/1 serif;
+}
+.lp-folded i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -14px;
+}
+.lp-folded .lp-who {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  text-align: center;
+}
+.lp-telegram {
+  width: 158px;
+  padding: 10px 10px 11px;
+  background: #e9dcc3;
+  border-top: 5px solid var(--crimson);
+}
+.lp-telegram b {
+  display: block;
+  margin-bottom: 6px;
+  font: 700 9px/1 var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--crimson);
+}
+.lp-t {
+  display: block;
+  font: 500 10.5px/1.45 var(--font-mono);
+}
+.lp-telegram .lp-who {
+  margin-top: 6px;
+}
+
+/* ---- Papers full size (reader and writing preview) ---- */
+.lf {
+  position: relative;
+  color: #141414;
+  box-shadow: 0 24px 40px -18px rgb(0 0 0 / 0.6);
+}
+.lf-msg {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 clamp(22px, 5.2vw, 27px) / 1.25 var(--font-display);
+}
+.lf-from {
+  display: block;
+  margin-top: 16px;
+  text-align: right;
+  font: 600 13px var(--font-body);
+  color: var(--crimson);
+}
+.lf-postcard {
+  padding: 28px 84px 24px 26px;
+  min-height: 260px;
+  background: var(--cream);
+  transform: rotate(-0.6deg);
+}
+.lf-postcard::before {
+  /* the line between message and address side */
+  content: '';
+  position: absolute;
+  right: 66px;
+  top: 24px;
+  bottom: 24px;
+  border-left: 1px solid rgb(20 20 20 / 0.15);
+}
+.lf-stamp {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 40px;
+  height: 48px;
+  border-radius: 0;
+  box-shadow: none;
+  outline: 2px dashed var(--cream);
+  outline-offset: -5px;
+  font-size: 16px;
+}
+.lf-note {
+  padding: 34px 26px 26px 50px;
+  background:
+    linear-gradient(90deg, transparent 34px, rgb(163 18 42 / 0.45) 34px 35px, transparent 35px),
+    repeating-linear-gradient(transparent 0 33px, rgb(163 18 42 / 0.16) 33px 34px) 0 30px,
+    var(--cream);
+  clip-path: polygon(
+    0 6px,
+    5% 0,
+    10% 6px,
+    15% 0,
+    20% 6px,
+    25% 0,
+    30% 6px,
+    35% 0,
+    40% 6px,
+    45% 0,
+    50% 6px,
+    55% 0,
+    60% 6px,
+    65% 0,
+    70% 6px,
+    75% 0,
+    80% 6px,
+    85% 0,
+    90% 6px,
+    95% 0,
+    100% 6px,
+    100% 100%,
+    0 100%
+  );
+}
+.lf-note .lf-msg {
+  line-height: 34px;
+}
+.lf-airmail {
+  padding: 9px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--crimson) 0 14px,
+    var(--cream) 14px 24px,
+    #1f3a6e 24px 38px,
+    var(--cream) 38px 48px
+  );
+}
+.lf-airmail .lf-in {
+  display: grid;
+  gap: 14px;
+  padding: 22px 24px 20px;
+  background: var(--cream);
+}
+.lf-folded {
+  padding: 52px 28px 26px;
+  background: linear-gradient(#ece5d8, #f2eee6 49.6%, #ddd4c4 50%, #f2eee6 50.4%, #ece5d8);
+}
+.lf-folded i {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  margin-left: -14px;
+}
+.lf-telegram {
+  padding: 18px 22px 22px;
+  background: #e9dcc3;
+  border-top: 8px solid var(--crimson);
+}
+.lf-telegram b {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  font: 700 11px/1 var(--font-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--crimson);
+}
+.lf-telegram .lf-msg {
+  font: 500 15px/1.6 var(--font-mono);
+}
+.lf-telegram .lf-from {
+  text-align: left;
+  font: 500 13px var(--font-mono);
+  color: #141414;
+}
+
+/* ---- Reader ---- */
+.lw-reader {
+  width: min(92vw, 540px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.lw-reader::backdrop {
+  background: rgb(10 10 10 / 0.75);
+}
+.lw-reader-in {
+  display: grid;
+  gap: 16px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 4px;
+}
+.lw-reader-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--cream);
+  font-weight: 600;
+}
+.lw-reader-nav .lw-close {
+  width: auto;
+  padding: 0 16px;
+  border-radius: 21px;
+  font-size: 14px;
+  margin-left: 8px;
+}
+
+/* ---- Write your own ---- */
+.lw-write {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 40px;
+  align-items: start;
+  margin-top: 72px;
+}
+.lw-preview {
+  margin-top: 28px;
+}
+.lw-papers {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.lw-papers legend {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lw-papers > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.lw-papers label {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  font: 600 11px var(--font-body);
+  text-align: center;
+  cursor: pointer;
+}
+.lw-papers label.on {
+  border-color: var(--rose);
+  background: rgb(255 255 255 / 0.04);
+}
+.lw-papers label:has(input:focus-visible) {
+  outline: 3px solid var(--rose);
+  outline-offset: 2px;
+}
+.lw-papers input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.lw-papers svg {
+  width: 34px;
+  height: 26px;
 }
 
 /* Character counter under the message box. */
@@ -241,44 +536,4 @@
   width: 1px !important;
   height: 1px !important;
   opacity: 0;
-}
-
-.lw-reader {
-  width: min(92vw, 520px);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  overflow: visible;
-}
-.lw-reader::backdrop {
-  background: rgb(20 20 20 / 0.72);
-}
-.lw-reader-in {
-  display: grid;
-  gap: 16px;
-}
-.lw-reader .lw-sheet {
-  max-height: 70vh;
-  overflow-y: auto;
-  transform: rotate(-0.6deg);
-  box-shadow: 0 24px 40px -20px rgb(0 0 0 / 0.5);
-}
-.lw-reader-nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--cream);
-  font-weight: 600;
-}
-.lw-reader-nav button {
-  border-color: var(--cream);
-  color: var(--cream);
-}
-.lw-reader-nav .lw-close {
-  width: auto;
-  padding: 0 16px;
-  border-radius: 0;
-  font-size: 14px;
-  margin-left: 8px;
 }
