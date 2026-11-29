@@ -4,8 +4,8 @@
  * small square, one row per year, oldest first; awards of the same night
  * sit together. (Music show wins have their own strip, MusicShowWins,
  * right before it.) The daesang (grand prizes)
- * are gold points of light with a slow glow (a star marks them even
- * without motion). The early rows are short, the recent ones dense.
+ * are gold points of light with a slow glow (with reduced motion the glow
+ * stays, still). The early rows are short, the recent ones dense.
  *
  *   <WinsConstellation />
  *
@@ -83,9 +83,7 @@ let n = 0;
             <i class="sw bon"></i> Bonsang
           </li>
           <li>
-            <i class="sw gold">
-              <Icon name="star" />
-            </i>{' '}
+            <i class="sw gold"></i>
             Daesang
           </li>
         </ul>
@@ -120,9 +118,7 @@ let n = 0;
                         data-daesang={t.daesang ? '1' : undefined}
                         data-bonsang={isBon(t) ? '1' : undefined}
                         aria-label={`${long(t.date)}, ${t.event}: ${t.award}${t.work ? `, ${t.work}` : ''}${t.daesang ? ', daesang' : ''}`}
-                      >
-                        {t.daesang && <Icon name="star" />}
-                      </button>
+                      />
                     );
                   })}
                 </span>
