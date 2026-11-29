@@ -187,6 +187,19 @@ const first = members[0]?.slug ?? '';
     gap: 22px;
     max-width: 420px;
   }
+  /* Desktop: all six names on one line. */
+  @media (min-width: 900px) {
+    .ty-side {
+      max-width: none;
+    }
+    .ty-names {
+      flex-wrap: nowrap;
+      gap: 4px clamp(12px, 1.4vw, 18px);
+    }
+    .ty-names button {
+      font-size: clamp(19px, 1.7vw, 26px);
+    }
+  }
   h3 {
     margin: 0;
     font-size: clamp(40px, 5.4vw, 76px);
