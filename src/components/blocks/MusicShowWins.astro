@@ -1,0 +1,483 @@
+---
+/**
+ * MusicShowWins — every music show trophy, as a mosaic of video thumbnails
+ * grouped by song: one row per era, oldest first, so the journey reads from
+ * the first win to the latest.
+ *
+ *   <MusicShowWins />
+ *
+ * - Thumbnails come from YouTube (i.ytimg.com), nothing to download.
+ * - Mouse: rest on a tile and, after a moment, its clip plays there, muted
+ *   (youtube-nocookie embed, removed when the pointer leaves).
+ * - Click or tap: the clip opens big in a player over the page, with sound,
+ *   and previous / next to go through the wins in order.
+ * - Phones: each era is a row you swipe sideways.
+ * - Reduced motion: no preview on hover; the player still works.
+ * - Without JavaScript every tile is a plain link to the video.
+ *
+ * Data: src/data/wins.ts.
+ */
+import { ERAS, WINS } from '../../data/wins';
+import Icon from '../ui/Icon.astro';
+
+const fmt = (d: string) => d.split('-').reverse().join('.');
+const first = WINS[0];
+const last = WINS[WINS.length - 1];
+const latest = ERAS[ERAS.length - 1];
+/** "Future Perfect (Pass the MIC)" → title + subtitle. */
+const split = (song: string) => {
+  const m = song.match(/^(.*?)\s*\((.*)\)$/);
+  return m ? { title: m[1], sub: m[2] } : { title: song, sub: '' };
+};
+let n = 0;
+---
+
+<section class="wins bleed" data-wins aria-labelledby="wins-title">
+  <div class="head wrap">
+    <p class="kicker">Music show wins</p>
+    <h3 class="serif" id="wins-title">
+      <span class="big">{WINS.length}</span> trophies
+    </h3>
+    <p class="span">
+      {fmt(first.date)} <Icon name="right" />
+      {fmt(last.date)}
+    </p>
+    <p class="note">
+      From a first trophy on {first.show} to {latest.wins.length} wins for {latest.song}.
+      <span class="how-mouse">Rest on a clip to preview it, click to watch.</span>
+      <span class="how-touch">Tap a clip to watch it.</span>
+    </p>
+  </div>
+
+  <ol class="eras wrap">
+    {ERAS.map((era) => {
+      const t = split(era.song);
+      const shows = new Set(era.wins.map((w) => w.show)).size;
+      return (
+        <li class="era">
+          <div class="label">
+            <span class="yr">{era.wins[0].date.slice(0, 4)}</span>
+            <span class="serif song">{t.title}</span>
+            {t.sub && <span class="sub">{t.sub}</span>}
+            <span class="cnt">
+              {era.wins.length} {era.wins.length === 1 ? 'win' : 'wins'}
+              {shows > 1 && era.wins.length > 3 && ` · ${shows} shows`}
+            </span>
+          </div>
+          <ul class="tiles">
+            {era.wins.map((w) => {
+              const i = n++;
+              return (
+                <li>
+                  <a
+                    class="tile"
+                    href={`https://www.youtube.com/watch?v=${w.video}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-win={i}
+                    data-video={w.video}
+                    data-caption={`${t.title} · ${w.show} · ${fmt(w.date)}`}
+                    aria-label={`${era.song}, ${w.show}, ${fmt(w.date)}: watch the clip`}
+                  >
+                    <span class="frame">
+                      <img
+                        src={`https://i.ytimg.com/vi/${w.video}/hqdefault.jpg`}
+                        alt=""
+                        width="480"
+                        height="360"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span class="play" aria-hidden="true">
+                        <Icon name="play" />
+                      </span>
+                      {i === 0 && <span class="first">First win</span>}
+                    </span>
+                    <span class="cap">
+                      <span class="show">{w.show}</span>
+                      <span class="date">{fmt(w.date)}</span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </li>
+      );
+    })}
+  </ol>
+
+  <dialog class="player" data-wins-player aria-label="Music show win">
+    <div class="player-in">
+      <div class="screen" data-wins-screen></div>
+      <div class="bar">
+        <button type="button" data-wins-prev aria-label="Previous win">
+          <Icon name="left" />
+        </button>
+        <p class="pcap" data-wins-caption></p>
+        <button type="button" data-wins-next aria-label="Next win">
+          <Icon name="right" />
+        </button>
+        <button type="button" class="close" data-wins-close>
+          Close
+        </button>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-wins]').forEach((root) => {
+    const tiles = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-win]'));
+    const player = root.querySelector<HTMLDialogElement>('[data-wins-player]')!;
+    const screen = root.querySelector<HTMLElement>('[data-wins-screen]')!;
+    const caption = root.querySelector<HTMLElement>('[data-wins-caption]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const embed = (id: string, preview: boolean) => {
+      const f = document.createElement('iframe');
+      const q = preview
+        ? `autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${id}&rel=0&disablekb=1`
+        : 'autoplay=1&playsinline=1&rel=0';
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?${q}`;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.title = preview ? '' : 'Clip';
+      if (preview) {
+        f.tabIndex = -1;
+        f.setAttribute('aria-hidden', 'true');
+      }
+      return f;
+    };
+
+    // Preview on hover (mouse only): after a short rest, the muted clip.
+    if (!reduce) {
+      tiles.forEach((tile) => {
+        let timer = 0;
+        const frame = tile.querySelector<HTMLElement>('.frame')!;
+        tile.addEventListener('pointerenter', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          timer = window.setTimeout(() => {
+            frame.append(embed(tile.dataset.video!, true));
+            tile.classList.add('previewing');
+          }, 450);
+        });
+        tile.addEventListener('pointerleave', () => {
+          clearTimeout(timer);
+          frame.querySelector('iframe')?.remove();
+          tile.classList.remove('previewing');
+        });
+      });
+    }
+
+    // The player.
+    let current = 0;
+    const show = (i: number) => {
+      current = (i + tiles.length) % tiles.length;
+      const t = tiles[current];
+      screen.replaceChildren(embed(t.dataset.video!, false));
+      caption.textContent = `${current + 1} / ${tiles.length} · ${t.dataset.caption}`;
+    };
+    tiles.forEach((tile, i) =>
+      tile.addEventListener('click', (e) => {
+        e.preventDefault();
+        tile.querySelector('.frame iframe')?.remove();
+        tile.classList.remove('previewing');
+        show(i);
+        player.showModal();
+      }),
+    );
+    root.querySelector('[data-wins-prev]')?.addEventListener('click', () => show(current - 1));
+    root.querySelector('[data-wins-next]')?.addEventListener('click', () => show(current + 1));
+    root.querySelector('[data-wins-close]')?.addEventListener('click', () => player.close());
+    player.addEventListener('click', (e) => e.target === player && player.close());
+    player.addEventListener('close', () => {
+      screen.replaceChildren();
+      tiles[current]?.focus();
+    });
+  });
+</script>
+
+<style>
+  /* On the night of The New Era: color-scheme dark flips the tokens. */
+  .wins {
+    color-scheme: dark;
+    background: var(--night);
+    color: var(--ink);
+    padding-block: clamp(48px, 7vw, 96px);
+  }
+  .head {
+    display: grid;
+    gap: 10px;
+    margin-bottom: clamp(28px, 4vw, 48px);
+  }
+  .kicker {
+    margin: 0;
+    font: 600 12px/1 var(--font-body);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(40px, 5.4vw, 76px);
+    font-weight: 400;
+    line-height: 0.95;
+  }
+  .big {
+    color: var(--rose);
+  }
+  .span {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 13px/1 var(--font-mono);
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .how-touch {
+    display: none;
+  }
+  @media (hover: none) {
+    .how-mouse {
+      display: none;
+    }
+    .how-touch {
+      display: inline;
+    }
+  }
+  .note {
+    margin: 0;
+    max-width: 52ch;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .eras {
+    list-style: none;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-block: 0;
+    display: grid;
+  }
+  .era {
+    display: grid;
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 22px;
+    border-top: 1px solid var(--line);
+  }
+  .label {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+  }
+  .yr {
+    font: 500 12px/1 var(--font-mono);
+    color: var(--muted);
+  }
+  .song {
+    font-size: clamp(24px, 2.4vw, 32px);
+    line-height: 1.05;
+  }
+  .sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .cnt {
+    margin-top: 6px;
+    font: 600 11px/1 var(--font-body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+  .tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    gap: 14px;
+  }
+  .tile {
+    display: grid;
+    gap: 8px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #222;
+  }
+  /* hqdefault is 4:3 with bars: cover in 16:9 crops them away. */
+  .frame img,
+  .frame :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .frame img {
+    object-fit: cover;
+    transition:
+      transform 0.4s,
+      filter 0.3s;
+    filter: saturate(0.85);
+  }
+  .frame :global(iframe) {
+    pointer-events: none;
+  }
+  .tile:hover img,
+  .tile:focus-visible img {
+    transform: scale(1.05);
+    filter: none;
+  }
+  .play {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgb(10 10 12 / 0.7);
+    color: #fff;
+    font-size: 12px;
+    transition: opacity 0.2s;
+  }
+  .previewing .play {
+    opacity: 0;
+  }
+  .first {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    background: var(--red);
+    color: #fff;
+    font: 700 10px/1 var(--font-body);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .tile:focus-visible {
+    outline: 2px solid var(--rose);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+  .cap {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .show {
+    font-weight: 600;
+  }
+  .date {
+    font: 500 12px/1.5 var(--font-mono);
+    color: var(--muted);
+  }
+
+  /* Phones: label on top, the era's clips in a row you swipe. */
+  @media (max-width: 720px) {
+    .era {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    .label {
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+      column-gap: 10px;
+    }
+    .yr {
+      grid-row: span 2;
+    }
+    .sub,
+    .cnt {
+      grid-column: 2;
+    }
+    .tiles {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+    .tiles li {
+      flex: 0 0 min(64vw, 240px);
+      scroll-snap-align: start;
+    }
+  }
+
+  .player {
+    width: min(960px, 94vw);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cream);
+  }
+  .player::backdrop {
+    background: rgb(8 8 10 / 0.86);
+  }
+  .player-in {
+    display: grid;
+    gap: 12px;
+  }
+  .screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .screen :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pcap {
+    flex: 1;
+    margin: 0;
+    font-size: 14px;
+    text-align: center;
+  }
+  .bar button {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid rgb(242 238 230 / 0.35);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: 600 14px/1 var(--font-body);
+    cursor: pointer;
+  }
+  .bar button:hover,
+  .bar button:focus-visible {
+    background: var(--cream);
+    color: var(--night);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .frame img {
+      transition: none;
+    }
+    .tile:hover img {
+      transform: none;
+    }
+  }
+</style>
