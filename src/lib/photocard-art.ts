@@ -166,35 +166,17 @@ export function drawMamaBackRelief(ctx: CanvasRenderingContext2D, card: CardText
   drawBackText(ctx, card, '#fff');
 }
 
-/** The front: the photo, with the member name and number on a dark fade at the bottom. */
-export function drawPhotoFront(
-  ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement,
-  card: CardText,
-) {
+/** The front: the photo only, cover-fitted, with rounded corners. */
+export function drawPhotoFront(ctx: CanvasRenderingContext2D, img: HTMLImageElement) {
   const W = CARD_W;
   const H = CARD_H;
   ctx.save();
   roundRect(ctx, W, H, CARD_RADIUS);
   ctx.clip();
-  // Cover-fit the photo.
   const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
   const iw = img.naturalWidth * s;
   const ih = img.naturalHeight * s;
   ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
-  const fade = ctx.createLinearGradient(0, H * 0.78, 0, H);
-  fade.addColorStop(0, 'rgb(0 0 0 / 0)');
-  fade.addColorStop(1, 'rgb(0 0 0 / 0.65)');
-  ctx.fillStyle = fade;
-  ctx.fillRect(0, H * 0.78, W, H * 0.22);
-  ctx.fillStyle = '#fff';
-  ctx.textAlign = 'left';
-  ctx.font = `400 ${W * 0.09}px ${SERIF}`;
-  ctx.fillText(card.label, W * 0.055, H * 0.93);
-  ctx.font = `500 ${W * 0.035}px ${SANS}`;
-  ctx.letterSpacing = `${W * 0.002}px`;
-  ctx.globalAlpha = 0.9;
-  ctx.fillText(`MAMA 2026 · ${card.number}`, W * 0.055, H * 0.965);
   ctx.restore();
 }
 

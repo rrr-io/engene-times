@@ -187,3 +187,15 @@
     animation: none;
   }
 }
+
+.pv .pv-save {
+  min-width: 132px;
+}
+@media (max-width: 420px) {
+  .pv-controls {
+    gap: 8px;
+  }
+  .pv .pv-flip {
+    padding: 0 14px;
+  }
+}

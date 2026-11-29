@@ -7,6 +7,9 @@
  * - Every card has its own effect (data/inclusions.ts → `effect`): the MAMA
  *   2026 cards are glossy with sparkle on both sides and raised lettering on
  *   the back.
+ * - "Download": the front and the back as PNG (880 × 1360). On phones it opens
+ *   the share sheet, which saves both to Photos at once; on computers it
+ *   downloads two files.
  * - Keyboard: ← → to move, F or Space to flip, Esc to close.
  * - Without WebGL: the same cards drawn flat, flipping with CSS.
  */
@@ -68,7 +71,7 @@ function facesFor(card: ViewerCard): Promise<CardFaces> {
       const img = await loadImage(card.image);
       const text = { label: card.label, number: card.number };
       const front = canvas();
-      drawPhotoFront(front.getContext('2d')!, img, text);
+      drawPhotoFront(front.getContext('2d')!, img);
       const back = canvas();
       drawMamaBack(back.getContext('2d')!, card.id, text);
       let backRelief: HTMLCanvasElement | undefined;
@@ -85,12 +88,48 @@ function facesFor(card: ViewerCard): Promise<CardFaces> {
   return p;
 }
 
+const toBlob = (c: HTMLCanvasElement) =>
+  new Promise<Blob>((resolve, reject) =>
+    c.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG failed'))), 'image/png'),
+  );
+
+/** Save front and back: share sheet where files can be shared (phones), else two downloads. */
+async function download(card: ViewerCard) {
+  const faces = await facesFor(card);
+  const base = `engene-times-${card.id}`;
+  const files = [
+    new File([await toBlob(faces.front)], `${base}-front.png`, { type: 'image/png' }),
+    new File([await toBlob(faces.back)], `${base}-back.png`, { type: 'image/png' }),
+  ];
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  if (coarse && navigator.canShare?.({ files })) {
+    try {
+      await navigator.share({ files, title: `${card.label} photocard · ENGENE TIMES` });
+      return 'Saved';
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') return '';
+    }
+  }
+  for (const f of files) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(f);
+    a.download = f.name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    await new Promise((r) => setTimeout(r, 300)); // some browsers drop a second click right after the first
+  }
+  return 'Downloaded';
+}
+
 export default function PhotocardViewer({ cards, start, onClose }: Props) {
   const [index, setIndex] = useState(start);
   const [flat, setFlat] = useState(false);
   const [flatFlipped, setFlatFlipped] = useState(false);
   const [flatFaces, setFlatFaces] = useState<{ front: string; back: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [saveLabel, setSaveLabel] = useState('');
   const stageRef = useRef<HTMLDivElement>(null);
   const stage3d = useRef<CardStage | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -217,6 +256,21 @@ export default function PhotocardViewer({ cards, start, onClose }: Props) {
         </button>
         <button type="button" className="btn pv-flip" onClick={flip}>
           ↻ Flip
+        </button>
+        <button
+          type="button"
+          className="btn pv-flip pv-save"
+          onClick={async () => {
+            setSaveLabel('Preparing…');
+            try {
+              setSaveLabel(await download(card));
+            } catch {
+              setSaveLabel('Download not allowed here');
+            }
+            setTimeout(() => setSaveLabel(''), 2400);
+          }}
+        >
+          {saveLabel || '↓ Download'}
         </button>
         <button type="button" className="pv-arrow" onClick={() => go(1)} aria-label="Next card">
           →
