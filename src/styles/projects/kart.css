@@ -1,30 +1,30 @@
 /* E1 Kart GP card (Creative Corner, blocks/Projects.astro): the version with
    the game's own pixel art (two tracks, the six drivers), from
-   e1-kart-card.html. Scoped to .ensite-arcade .e1ka; sized in cqw so it
+   e1-kart-card.html. Scoped to .e1ka; sized in cqw so it
    scales with the card. Images: public/features/01-ily-enhypen/projects/. */
-.ensite-arcade .e1ka{position:relative;display:block;box-sizing:border-box;overflow:hidden;border-radius:18px;background:#0b0f24;color:#fff;text-decoration:none;font-family:'VT323',ui-monospace,monospace;border:3px solid #1d2a55;box-shadow:0 1px 2px #14141e14,0 8px 24px -12px #14141e40;container-type:inline-size;transition:transform .22s ease,box-shadow .22s ease}
-.ensite-arcade .e1ka:hover{transform:translateY(-4px);box-shadow:0 2px 4px #14141e14,0 22px 40px -18px #14141e73}
-.ensite-arcade .e1ka *{box-sizing:border-box}
-.ensite-arcade .e1ka img{image-rendering:pixelated;display:block}
-.ensite-arcade .e1ka .k-badge{font-family:'Press Start 2P',monospace;font-size:3.2cqw;background:#E10600;padding:1.8cqw 1.8cqw 1.5cqw;box-shadow:1cqw 1cqw 0 #fff}
-.ensite-arcade .e1ka .k-kick{font-family:'Press Start 2P',monospace;font-size:2.5cqw;letter-spacing:.5cqw;color:#9fd0ff}
-.ensite-arcade .e1ka .k-top{display:flex;align-items:center;gap:3cqw}
-.ensite-arcade .e1ka .k-title{margin:0;font-family:'Press Start 2P',monospace;font-size:7.4cqw;font-weight:400;line-height:1.15;text-shadow:1cqw 1cqw 0 #E10600}
-.ensite-arcade .e1ka .k-title span{display:block;font-size:4.2cqw;color:#9fd0ff;text-shadow:.7cqw .7cqw 0 #0b0f24;margin-top:2cqw}
-.ensite-arcade .e1ka .k-text{display:block;max-width:48%;font-size:5cqw;line-height:1;color:#d6e6ff}
-.ensite-arcade .e1ka .k-btn{display:inline-flex;align-items:center;gap:2.5cqw;font-family:'Press Start 2P',monospace;font-size:3.2cqw;white-space:nowrap;background:#E10600;padding:3.6cqw 4.4cqw;border:.8cqw solid #fff;box-shadow:0 1.2cqw 0 #000}
-.ensite-arcade .e1ka .k-btn .icon{width:1.2em;height:1.2em}
-.ensite-arcade .e1ka:hover .k-btn{filter:brightness(1.1)}
-.ensite-arcade .e1ka:focus-visible{outline:3px solid #9fd0ff;outline-offset:4px}
-.ensite-arcade .e1ka .tracks{position:absolute;inset:0 0 50% 0}
-.ensite-arcade .e1ka .tracks img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ensite-arcade .e1ka .tracks img+img{clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%)}
-.ensite-arcade .e1ka .tracks::after{content:'';position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(transparent,#0b0f24)}
-.ensite-arcade .e1ka .tag{position:absolute;top:4cqw;font-family:'Press Start 2P',monospace;font-size:2.3cqw;padding:1.4cqw 1.8cqw;background:#0b0f24cc;border:.5cqw solid #fff}
-.ensite-arcade .e1ka .tag.left{left:4cqw}
-.ensite-arcade .e1ka .tag.right{right:4cqw;border-color:#ff4fd8}
-.ensite-arcade .e1ka .body{position:absolute;inset:40% 6cqw 6cqw;display:flex;flex-direction:column;gap:2.4cqw}
-.ensite-arcade .e1ka .heads{display:flex;gap:1.4cqw;margin:.6cqw 0}
-.ensite-arcade .e1ka .heads img{width:10.5cqw;height:10.5cqw;object-fit:cover;object-position:top;background:#16224a;border-bottom:1.2cqw solid}
-.ensite-arcade .e1ka .row{display:flex;align-items:center;justify-content:space-between;gap:3cqw;margin-top:auto}
-@media(prefers-reduced-motion:reduce){.ensite-arcade .e1ka{transition:none}.ensite-arcade .e1ka:hover{transform:none}}
+.e1ka{position:relative;display:block;box-sizing:border-box;overflow:hidden;border-radius:18px;background:#0b0f24;color:#fff;text-decoration:none;font-family:'VT323',ui-monospace,monospace;border:3px solid #1d2a55;box-shadow:0 1px 2px #14141e14,0 8px 24px -12px #14141e40;container-type:inline-size;transition:transform .22s ease,box-shadow .22s ease}
+.e1ka:hover{transform:translateY(-4px);box-shadow:0 2px 4px #14141e14,0 22px 40px -18px #14141e73}
+.e1ka *{box-sizing:border-box;margin:0}
+.e1ka img{image-rendering:pixelated;display:block}
+.e1ka .k-badge{font-family:'Press Start 2P',monospace;font-size:3.2cqw;background:#E10600;padding:1.8cqw 1.8cqw 1.5cqw;box-shadow:1cqw 1cqw 0 #fff}
+.e1ka .k-kick{font-family:'Press Start 2P',monospace;font-size:2.5cqw;letter-spacing:.5cqw;color:#9fd0ff}
+.e1ka .k-top{display:flex;align-items:center;gap:3cqw}
+.e1ka .k-title{margin:0;font-family:'Press Start 2P',monospace;font-size:7.4cqw;font-weight:400;line-height:1.15;text-shadow:1cqw 1cqw 0 #E10600}
+.e1ka .k-title span{display:block;font-size:4.2cqw;color:#9fd0ff;text-shadow:.7cqw .7cqw 0 #0b0f24;margin-top:2cqw}
+.e1ka .k-text{display:block;max-width:48%;font-size:5cqw;line-height:1;color:#d6e6ff}
+.e1ka .k-btn{display:inline-flex;align-items:center;gap:2.5cqw;font-family:'Press Start 2P',monospace;font-size:3.2cqw;white-space:nowrap;background:#E10600;padding:3.6cqw 4.4cqw;border:.8cqw solid #fff;box-shadow:0 1.2cqw 0 #000}
+.e1ka .k-btn .icon{width:1.2em;height:1.2em}
+.e1ka:hover .k-btn{filter:brightness(1.1)}
+.e1ka:focus-visible{outline:3px solid #9fd0ff;outline-offset:4px}
+.e1ka .tracks{position:absolute;inset:0 0 50% 0}
+.e1ka .tracks img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.e1ka .tracks img+img{clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%)}
+.e1ka .tracks::after{content:'';position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(transparent,#0b0f24)}
+.e1ka .tag{position:absolute;top:4cqw;font-family:'Press Start 2P',monospace;font-size:2.3cqw;padding:1.4cqw 1.8cqw;background:#0b0f24cc;border:.5cqw solid #fff}
+.e1ka .tag.left{left:4cqw}
+.e1ka .tag.right{right:4cqw;border-color:#ff4fd8}
+.e1ka .body{position:absolute;inset:40% 6cqw 6cqw;display:flex;flex-direction:column;gap:2.4cqw}
+.e1ka .heads{display:flex;gap:1.4cqw;margin:.6cqw 0}
+.e1ka .heads img{width:10.5cqw;height:10.5cqw;object-fit:cover;object-position:top;background:#16224a;border-bottom:1.2cqw solid}
+.e1ka .row{display:flex;align-items:center;justify-content:space-between;gap:3cqw;margin-top:auto}
+@media(prefers-reduced-motion:reduce){.e1ka{transition:none}.e1ka:hover{transform:none}}
