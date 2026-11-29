@@ -1,13 +1,18 @@
 ---
 /**
  * PhotoCover — the issue cover as a magazine cover: a full-screen photo with
- * the masthead across the top, the issue line, the title and a few cover
- * lines pointing to the features inside.
+ * the masthead across the top, the dateline, the title and the cover lines
+ * pointing to the features inside. Same words on every screen.
  *
- * Landscape screens get the `wide` photo, portrait screens the `tall` one
- * (each in two widths: `${path}-<w>.webp`). On portrait the masthead and the
- * title sit on the plain wall at the top of the photo in ink; on landscape
- * everything is cream over soft dark gradients.
+ * - It fills the whole screen: while it is visible the site header slides
+ *   away (class `cover-on` on <html>, styled in ui/Header.astro) and comes
+ *   back once the cover scrolls off.
+ * - On load: the photo settles, the masthead letters rise one by one, the
+ *   rule under it draws itself, then title and cover lines come in.
+ *   On scroll (scripts/motion.ts, "pcover"): the photo drifts slower than the
+ *   page and the words lift away. Reduced motion: everything still.
+ * - Landscape screens get the `wide` photo, portrait screens the `tall` one
+ *   (each in two widths: `${path}-<w>.webp`).
  *
  * Used by pages/issues/[issue].astro when the issue yaml has `cover:`;
  * otherwise the envelope cover (IssueCover.astro) is shown.
@@ -28,54 +33,61 @@ interface Props {
 }
 const { number, title, subtitle, edition, month, cover } = Astro.props;
 const lines = title.split('\n');
+const mast = [...'Engene Times'];
 ---
 
 <section
   class="pcover"
+  data-pcover
+  data-motion="pcover"
   aria-label={`Engene Times No. ${number}: ${title.replace('\n', ' ')} ${subtitle}`}
 >
-  <picture>
-    <source
-      media="(orientation: portrait)"
-      srcset={`${cover.tall}-860.webp 860w, ${cover.tall}-1290.webp 1290w`}
-      sizes="100vw"
-    />
-    <img
-      src={`${cover.wide}-1600.webp`}
-      srcset={`${cover.wide}-1600.webp 1600w, ${cover.wide}-2560.webp 2560w`}
-      sizes="100vw"
-      alt={cover.alt}
-      fetchpriority="high"
-      decoding="async"
-    />
-  </picture>
+  <div class="photo" data-pc-photo>
+    <picture>
+      <source
+        media="(orientation: portrait)"
+        srcset={`${cover.tall}-860.webp 860w, ${cover.tall}-1290.webp 1290w`}
+        sizes="100vw"
+      />
+      <img
+        src={`${cover.wide}-1600.webp`}
+        srcset={`${cover.wide}-1600.webp 1600w, ${cover.wide}-2560.webp 2560w`}
+        sizes="100vw"
+        alt={cover.alt}
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+  </div>
   <div class="shade" aria-hidden="true"></div>
 
-  <header class="top">
+  <header class="top" data-pc-text>
     <p class="mast serif" aria-hidden="true">
-      Engene Times
+      {mast.map((ch, i) => (ch === ' ' ? ' ' : <span style={`--i:${i}`}>{ch}</span>))}
     </p>
     <p class="dateline">
       <span>No. {number}</span>
       <span>{month}</span>
       <span>{edition}</span>
-      <span class="free">By ENGENEs, for ENGENEs</span>
+      <span>By ENGENEs, for ENGENEs</span>
     </p>
   </header>
 
-  <div class="title">
+  <div class="title" data-pc-text>
     <h1 class="serif">
-      {lines.map((l) => (
-        <span>{l}</span>
+      {lines.map((l, i) => (
+        <span class="ln">
+          <span style={`--i:${i}`}>{l}</span>
+        </span>
       ))}
     </h1>
     <p class="sub serif">{subtitle}</p>
   </div>
 
   {cover.lines.length > 0 && (
-    <ul class="lines">
-      {cover.lines.map((l) => (
-        <li>
+    <ul class="lines" data-pc-text>
+      {cover.lines.map((l, i) => (
+        <li style={`--i:${i}`}>
           <strong>{l.kick}</strong>
           <span>{l.text}</span>
         </li>
@@ -85,16 +97,30 @@ const lines = title.split('\n');
 
   {cover.credit && <p class="credit">{cover.credit}</p>}
   <p class="hint" aria-hidden="true">
-    Scroll ↓
+    Scroll
   </p>
 </section>
+
+<script>
+  // Hide the site header while the cover is on screen (see ui/Header.astro).
+  const cover = document.querySelector('[data-pcover]');
+  if (cover) {
+    const root = document.documentElement;
+    new IntersectionObserver(
+      ([e]) => root.classList.toggle('cover-on', e.intersectionRatio > 0.35),
+      { threshold: [0, 0.35, 0.6, 1] },
+    ).observe(cover);
+  }
+</script>
 
 <style>
   .pcover {
     --pad: clamp(16px, 3vw, 44px);
     --fg: var(--cream);
     position: relative;
-    height: calc(100svh - var(--header-h));
+    /* Full screen: it slides up under the (hidden) sticky header. */
+    margin-top: calc(-1 * var(--header-h));
+    height: 100svh;
     min-height: 560px;
     overflow: hidden;
     background: var(--night);
@@ -107,8 +133,9 @@ const lines = title.split('\n');
       '. .'
       'title lines';
     gap: 16px var(--pad);
-    padding: calc(var(--pad) * 0.6) var(--pad) var(--pad);
+    padding: calc(var(--pad) * 0.6) var(--pad) calc(var(--pad) + 18px);
   }
+  .photo,
   picture,
   img,
   .shade {
@@ -117,49 +144,71 @@ const lines = title.split('\n');
     width: 100%;
     height: 100%;
   }
+  .photo {
+    /* A little taller than the cover, room for the scroll drift. */
+    height: 112%;
+    top: -6%;
+  }
   img {
     object-fit: cover;
     object-position: 50% 40%;
-    animation: settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: pc-settle 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
-  /* Landscape: dark at the top for the masthead, darker at the bottom for the
-     title and cover lines; the faces in the middle stay untouched. */
   .shade {
     background:
       linear-gradient(to bottom, rgb(10 10 12 / 0.62), rgb(10 10 12 / 0) 30%),
-      linear-gradient(to top, rgb(10 10 12 / 0.78), rgb(10 10 12 / 0.35) 24%, rgb(10 10 12 / 0) 46%);
+      linear-gradient(to top, rgb(10 10 12 / 0.8), rgb(10 10 12 / 0.35) 24%, rgb(10 10 12 / 0) 46%);
+    animation: pc-fade 1.6s ease both;
   }
   .top,
   .title,
-  .lines,
-  .credit,
-  .hint {
+  .lines {
     position: relative;
   }
   .top {
     grid-area: top;
   }
+
+  /* ---- masthead: letters rise one by one ---- */
   .mast {
     margin: 0;
-    /* Big and set to the left, so it stays clear of the faces on the right. */
     font-size: clamp(56px, 11.8vw, 200px);
     line-height: 0.8;
     letter-spacing: -0.02em;
     text-transform: uppercase;
     white-space: nowrap;
     text-shadow: 0 2px 24px rgb(0 0 0 / 0.25);
+    clip-path: inset(-10% -5% 0 -5%);
+  }
+  .mast span {
+    display: inline-block;
+    animation: pc-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(0.25s + var(--i) * 0.05s);
   }
   .dateline {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: 6px 22px;
     margin: 12px 0 0;
     padding-top: 10px;
-    border-top: 1px solid color-mix(in srgb, var(--fg) 60%, transparent);
     font: 600 11px/1.2 var(--font-body);
     letter-spacing: 0.16em;
     text-transform: uppercase;
+    animation: pc-fade 0.8s ease 1.1s both;
   }
+  /* The rule draws itself from left to right. */
+  .dateline::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: color-mix(in srgb, var(--fg) 60%, transparent);
+    transform-origin: left;
+    animation: pc-draw 1s cubic-bezier(0.6, 0, 0.2, 1) 0.8s both;
+  }
+
+  /* ---- title: each line slides up from behind a mask ---- */
   .title {
     grid-area: title;
     align-self: end;
@@ -170,16 +219,26 @@ const lines = title.split('\n');
     line-height: 0.84;
     letter-spacing: -0.01em;
   }
-  h1 span {
+  .ln {
     display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+  }
+  .ln > span {
+    display: block;
+    animation: pc-up 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(1.2s + var(--i) * 0.14s);
   }
   .sub {
     margin: 10px 0 0;
     font-size: clamp(28px, 3.4vw, 56px);
     font-style: italic;
     line-height: 1;
-    color: var(--rose, #f3b6c0);
+    color: var(--rose);
+    animation: pc-fade 1s ease 1.65s both;
   }
+
+  /* ---- cover lines ---- */
   .lines {
     grid-area: lines;
     align-self: end;
@@ -194,6 +253,8 @@ const lines = title.split('\n');
   .lines li {
     display: grid;
     gap: 3px;
+    animation: pc-slide 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(1.6s + var(--i) * 0.15s);
   }
   .lines strong {
     font: 400 clamp(22px, 2vw, 30px) / 1 var(--font-display);
@@ -212,104 +273,158 @@ const lines = title.split('\n');
     letter-spacing: 0.06em;
     opacity: 0.65;
   }
+  /* "Scroll" with a line that keeps dropping. */
   .hint {
     position: absolute;
     left: 50%;
-    bottom: 10px;
+    bottom: 0;
     translate: -50% 0;
     margin: 0;
-    font-size: 12px;
-    letter-spacing: 0.12em;
+    padding-bottom: 34px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
-    opacity: 0.75;
+    color: var(--cream);
+    animation: pc-fade 1s ease 2.4s both;
+  }
+  .hint::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    width: 1px;
+    height: 22px;
+    background: currentColor;
+    transform-origin: top;
+    animation: pc-drop 1.8s ease-in-out 2.6s infinite;
   }
 
-  /* Portrait: the photo has a plain light wall at the top — masthead and title
-     go there in ink; cover lines at the bottom over a dark fade. */
+  /* ---- portrait: the tall photo fills the phone; same words, stacked ---- */
   @media (orientation: portrait) {
     .pcover {
       grid-template-columns: 1fr;
       grid-template-rows: auto auto 1fr auto;
       grid-template-areas: 'top' 'title' '.' 'lines';
-      gap: 10px;
-      /* The whole tall photo, uncropped, like a printed cover: a little
-         taller than the screen, the reader scrolls through it. */
-      height: auto;
-      min-height: 0;
-      aspect-ratio: 1290 / 2795;
-      padding-top: 14px;
+      gap: 12px;
+      padding: 18px 16px 16px;
       color: var(--ink);
       --fg: var(--ink);
     }
     img {
-      object-position: 50% 0%;
-      animation: none;
+      object-position: 50% 30%;
     }
+    /* The wall at the top is light: words in ink there, cream at the bottom. */
     .shade {
       background: linear-gradient(
         to top,
-        rgb(10 10 12 / 0.8),
-        rgb(10 10 12 / 0.3) 22%,
-        rgb(10 10 12 / 0) 38%
+        rgb(10 10 12 / 0.88),
+        rgb(10 10 12 / 0.55) 20%,
+        rgb(10 10 12 / 0) 40%
       );
     }
     .mast {
-      font-size: 13.6vw;
-      text-align: center;
+      font-size: 18vw;
       text-shadow: none;
     }
+    /* Two rows of two, edges aligned. */
     .dateline {
-      justify-content: center;
-      gap: 4px 14px;
-      font-size: 9.5px;
-    }
-    .free {
-      display: none;
-    }
-    .title {
-      align-self: start;
-      text-align: center;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 8px;
+      font-size: 2.2vw;
+      letter-spacing: 0.1em;
     }
     h1 {
-      font-size: 14.5vw;
+      font-size: 15vw;
+      line-height: 0.82;
     }
+    /* Right-aligned: the filmstrip starts lower on the right of the photo. */
     .sub {
-      margin-top: 4px;
-      font-size: 7vw;
+      font-size: 8.5vw;
+      margin-top: 2px;
+      text-align: right;
       color: var(--red);
     }
-    /* On phones only the kicks, in one row along the bottom. */
     .lines {
       max-width: none;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 4px 16px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      text-align: left;
       color: var(--cream);
-      padding-bottom: 18px;
+    }
+    .lines li {
+      align-content: start;
+      padding-top: 8px;
+      border-top: 1px solid color-mix(in srgb, var(--cream) 50%, transparent);
     }
     .lines strong {
-      font-size: 19px;
+      font-size: 17px;
     }
     .lines span {
-      display: none;
+      font-size: 10px;
+      line-height: 1.3;
     }
-    .credit {
-      color: var(--cream);
-    }
+    /* On phones the cover lines sit at the very bottom: no scroll hint. */
     .hint {
       display: none;
     }
   }
 
-  @keyframes settle {
+  @keyframes pc-settle {
     from {
-      transform: scale(1.06);
+      transform: scale(1.12);
+      filter: brightness(0.6);
+    }
+  }
+  @keyframes pc-rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  @keyframes pc-up {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  @keyframes pc-draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes pc-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pc-slide {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  @keyframes pc-drop {
+    0% {
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+    50% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    51% {
+      transform-origin: bottom;
+    }
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    img {
-      animation: none;
+    .pcover *,
+    .pcover *::before,
+    .pcover *::after {
+      animation: none !important;
     }
   }
 </style>

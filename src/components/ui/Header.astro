@@ -50,6 +50,7 @@ const issueHref = current ? url(`issues/${current.id}`) : url();
     position: sticky;
     top: 0;
     z-index: 50;
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
     background: color-mix(in srgb, var(--paper) 92%, transparent);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--line);
@@ -83,5 +84,10 @@ const issueHref = current ? url(`issues/${current.id}`) : url();
   nav a.on {
     border-color: var(--red);
     color: var(--red);
+  }
+  /* While a full-screen photo cover is on screen (PhotoCover sets the class),
+     the header slides away; it comes back as soon as the cover scrolls off. */
+  :global(html.cover-on) .top {
+    transform: translateY(-100%);
   }
 </style>

@@ -20,6 +20,8 @@
  *             Optional [data-count] shows "n / total"; [data-unlock] panels still unlock.
  *   marquee   [data-row] children drift sideways with scroll; data-dir="-1" reverses.
  *   draw      [data-path] SVG path draws itself; [data-step] children appear along it.
+ *   pcover    Photo cover: as it scrolls away the photo drifts slower than the
+ *             page and the words lift off. Children: [data-pc-photo] [data-pc-text]
  *   litany    Pinned list: each [data-item] appears in turn, then [data-end].
  *   strike    A line ([data-strike] > i) is drawn through a phrase as you scroll.
  *
@@ -117,6 +119,18 @@ function init() {
       },
     });
   }
+
+  // Photo cover: parallax on the way out (the load animation is CSS).
+  all('[data-motion~="pcover"]').forEach((el) => {
+    const scrollTrigger = { trigger: el, start: 'top top', end: 'bottom top', scrub: true };
+    gsap.to(all('[data-pc-photo]', el), { yPercent: 8, ease: 'none', scrollTrigger });
+    gsap.to(all('[data-pc-text]', el), {
+      y: (i) => -60 - i * 50,
+      opacity: 0,
+      ease: 'none',
+      scrollTrigger,
+    });
+  });
 
   // Cover: one pinned timeline, scrubbed by scroll.
   all('[data-motion~="cover"]').forEach((cover) => {
