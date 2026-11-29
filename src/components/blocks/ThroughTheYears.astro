@@ -169,7 +169,8 @@ const first = members[0]?.slug ?? '';
   .ty {
     background: var(--sand);
     color: var(--ink);
-    border-block: 1px solid var(--line);
+    /* Only a top rule: the next block (a Part heading) draws its own. */
+    border-top: 1px solid var(--line);
     padding-block: clamp(56px, 9vw, 112px);
     overflow: hidden;
   }

@@ -5,9 +5,9 @@
  * feature body (not inside a .wrap): it bleeds to both sides of the screen.
  *
  * A small date stamp in the corner switches from `from` to `to` at `switchAt`
- * seconds (the moment of the crossfade). When the film ends it stays on its
- * last frame and `endLine` appears in handwriting, with a button to watch it
- * again. With reduced motion it never starts on its own: a play button shows.
+ * seconds (the moment of the crossfade). When the film ends it melts into the
+ * night colour of the section below, `endLine` appears and hearts fall from
+ * the film down into the next block, with a button to watch it again. With reduced motion it never starts on its own: a play button shows.
  *
  * Props:
  *   base      path prefix of the files: `${base}-1080.mp4`, `${base}-720.mp4`,
@@ -18,6 +18,8 @@
  *   label     accessible description of the film
  *   credit    small caption under the film
  */
+import Heart from '../ui/Heart.astro';
+
 interface Props {
   base: string;
   from: string;
@@ -28,6 +30,15 @@ interface Props {
   credit?: string;
 }
 const { base, from, to, switchAt, endLine, label, credit } = Astro.props;
+// Hearts that fall when the end line appears (deterministic, stable build).
+const hearts = Array.from({ length: 18 }, (_, i) => ({
+  left: (i * 37 + 11) % 100,
+  size: 14 + ((i * 7) % 4) * 7,
+  delay: ((i * 0.47) % 3.2).toFixed(2),
+  dur: (5 + (i % 5) * 0.9).toFixed(2),
+  sway: i % 2 ? 1 : -1,
+  rose: i % 3 === 0,
+}));
 ---
 
 <figure class="hug bleed" data-hug data-from={from} data-to={to} data-switch={switchAt}>
@@ -39,12 +50,21 @@ const { base, from, to, switchAt, endLine, label, credit } = Astro.props;
     <span class="stamp" aria-hidden="true">
       {from}
     </span>
+    <span class="veil" aria-hidden="true"></span>
     <p class="end">{endLine}</p>
     <button class="again" type="button" aria-label="Play the film">
       <span aria-hidden="true">▶</span>
     </button>
   </div>
   {credit && <figcaption>{credit}</figcaption>}
+  {/* Falls past the film into the letters below. */}
+  <div class="rain" aria-hidden="true">
+    {hearts.map((h) => (
+      <span class="drop" style={`left:${h.left}%;--d:${h.delay}s;--t:${h.dur}s;--s:${h.sway}`}>
+        <Heart size={h.size} color={h.rose ? '#e2566b' : '#f2eee6'} />
+      </span>
+    ))}
+  </div>
 </figure>
 
 <script>
@@ -65,7 +85,10 @@ const { base, from, to, switchAt, endLine, label, credit } = Astro.props;
     video.addEventListener('timeupdate', () => {
       stamp.textContent = video.currentTime >= switchAt ? fig.dataset.to! : fig.dataset.from!;
     });
+    const rain = fig.querySelector<HTMLElement>('.rain')!;
     video.addEventListener('ended', () => {
+      // Hearts fall the whole height of their layer (film + into the letters).
+      fig.style.setProperty('--fall', `${rain.offsetHeight}px`);
       fig.classList.add('done');
       again.setAttribute('aria-label', 'Watch the film again');
       again.querySelector('span')!.textContent = '↻';
@@ -92,6 +115,7 @@ const { base, from, to, switchAt, endLine, label, credit } = Astro.props;
 
 <style>
   .hug {
+    position: relative;
     margin: 0;
     background: var(--night);
   }
@@ -121,24 +145,84 @@ const { base, from, to, switchAt, endLine, label, credit } = Astro.props;
     letter-spacing: 0.08em;
   }
   /* Last frame: the line in handwriting, then a replay button. */
+  /* The end: the last frame melts into the night of the section below, the
+     line appears, hearts start to fall. */
+  .frame::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 18%;
+    background: linear-gradient(to bottom, transparent, var(--night));
+    pointer-events: none;
+  }
+  .veil {
+    position: absolute;
+    inset: 0;
+    background: var(--night);
+    opacity: 0;
+    transition: opacity 1.4s ease;
+    pointer-events: none;
+  }
+  .done .veil {
+    opacity: 1;
+  }
   .end {
     position: absolute;
     inset: 0;
+    z-index: 1;
     display: grid;
     place-items: center;
     margin: 0;
     color: var(--cream);
-    font: 500 clamp(40px, 8vw, 104px) / 1 var(--font-hand);
+    font: italic 400 clamp(52px, 10vw, 160px) / 1 var(--font-display);
+    letter-spacing: -0.01em;
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(16px);
     transition:
-      opacity 1.2s ease,
-      transform 1.2s ease;
+      opacity 1.4s ease 0.3s,
+      transform 1.4s ease 0.3s;
     pointer-events: none;
   }
   .done .end {
     opacity: 1;
     transform: none;
+  }
+  .rain {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(100% + 70vh);
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .drop {
+    position: absolute;
+    top: -40px;
+    opacity: 0;
+  }
+  .done .drop {
+    animation: hug-fall var(--t) cubic-bezier(0.4, 0, 0.7, 1) var(--d) 2 both;
+  }
+  @keyframes hug-fall {
+    0% {
+      opacity: 0;
+      transform: translateY(0) rotate(0deg);
+    }
+    8% {
+      opacity: 0.9;
+    }
+    50% {
+      transform: translate(calc(var(--s) * 18px), calc(var(--fall, 100vh) * 0.5))
+        rotate(calc(var(--s) * 14deg));
+    }
+    85% {
+      opacity: 0.75;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(var(--s) * -10px), calc(var(--fall, 100vh) + 40px))
+        rotate(calc(var(--s) * -10deg));
+    }
   }
   .again {
     all: unset;

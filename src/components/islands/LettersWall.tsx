@@ -1,10 +1,13 @@
 /**
  * LettersWall — React island for the "ILY, ENHYPEN." feature.
  *
- * - Sealed envelopes (flap, wax seal) in a compact band of 3 rows (2 on
- *   phones) that scrolls sideways, so the page stays short however many
+ * - Plain envelopes (a red card, the line of the flap, a small heart) in a
+ *   compact band of 3 rows (2 on phones) that scrolls sideways, so the page stays short however many
  *   letters arrive. Vertical scrolling is never captured: on phones you swipe
  *   the band sideways, on computers you use the arrows (or a trackpad).
+ * - When the band first comes into view the envelopes drop onto a pile in
+ *   the middle, one on top of the other, then deal themselves out to their
+ *   places (off with reduced motion).
  * - Tapping an envelope opens the letter in a reader on top of the page, with
  *   previous / next to read them one after another.
  * - The wall shows the letters approved by the editors (GET /api/letters).
@@ -46,21 +49,14 @@ interface Shown extends Letter {
   tag?: string;
 }
 
-/* Flat wax seal: irregular blob, pressed ring, heart in the middle. */
-const Seal = () => (
-  <svg viewBox="0 0 100 100" aria-hidden="true">
-    <path
-      d="M95.1 39.4Q96.0 50.0 95.1 60.6Q94.1 71.3 86.1 78.2Q78.1 85.2 69.4 91.0Q60.7 96.8 49.8 97.8Q38.9 98.7 30.7 91.6Q22.6 84.4 15.1 77.4Q7.7 70.4 4.3 60.2Q1.0 50.0 4.8 40.0Q8.6 30.0 13.7 20.5Q18.8 10.9 29.4 8.5Q40.0 6.1 50.3 4.7Q60.7 3.2 70.0 8.2Q79.3 13.3 86.7 21.0Q94.1 28.7 95.1 39.4Z"
-      fill="#5e0614"
-    />
-    <circle cx="50" cy="50" r="31" fill="none" stroke="#8a1a2c" strokeWidth="3" />
-    <path
-      transform="translate(36 38) scale(1.17)"
-      d="M12 21 10.3 19.4C4.2 13.9 0 10.1 0 5.5 0 2.4 2.4 0 5.5 0c1.7 0 3.4.8 4.5 2.1h4C15.1.8 16.8 0 18.5 0 21.6 0 24 2.4 24 5.5c0 4.6-4.2 8.4-10.3 13.9L12 21z"
-      fill="#f2eee6"
-    />
+/* The flap of a plain envelope: one thin V, and a small heart at its tip. */
+const Flap = () => (
+  <svg className="lw-v" viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true">
+    <polyline points="0,0 50,40 100,0" />
   </svg>
 );
+const HEART =
+  'M12 21 10.3 19.4C4.2 13.9 0 10.1 0 5.5 0 2.4 2.4 0 5.5 0c1.7 0 3.4.8 4.5 2.1h4C15.1.8 16.8 0 18.5 0 21.6 0 24 2.4 24 5.5c0 4.6-4.2 8.4-10.3 13.9L12 21z';
 
 export default function LettersWall({ letters: samples, issue }: Props) {
   const [approved, setApproved] = useState<(Letter & { id: number })[]>([]);
@@ -124,6 +120,52 @@ export default function LettersWall({ letters: samples, issue }: Props) {
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, [measure, all.length]);
+  // First view: the envelopes pile up in the middle, then deal out.
+  const [dealt, setDealt] = useState(false);
+  useEffect(() => {
+    const el = strip.current;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDealt(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const cards = Array.from(el.querySelectorAll<HTMLElement>('.lw-env')).filter(
+          (c) => c.offsetLeft < el.scrollLeft + el.clientWidth,
+        );
+        const first = cards[0];
+        if (!first) return setDealt(true);
+        const px = el.clientWidth / 2 - first.offsetWidth / 2;
+        const py = el.clientHeight / 2 - first.offsetHeight / 2;
+        const step = 85;
+        const spreadAt = cards.length * step + 450;
+        cards.forEach((c, i) => {
+          const dx = px - (c.offsetLeft - el.scrollLeft);
+          const dy = py - c.offsetTop;
+          const r = ((i * 53) % 17) - 8;
+          const delay = i * step;
+          const duration = spreadAt + 800 - delay;
+          const pile = `translate(${dx}px, ${dy}px) rotate(${r}deg)`;
+          c.animate(
+            [
+              { transform: `translate(${dx}px, ${dy - 90}px) rotate(${r * 2}deg)`, opacity: 0 },
+              { transform: pile, opacity: 1, offset: 380 / duration },
+              { transform: pile, opacity: 1, offset: (spreadAt - delay) / duration },
+              { transform: 'none', opacity: 1 },
+            ],
+            { duration, delay, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'backwards' },
+          );
+        });
+        setDealt(true);
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   const page = (dir: number) =>
     strip.current?.scrollBy({ left: dir * strip.current.clientWidth * 0.85, behavior: 'smooth' });
 
@@ -195,7 +237,7 @@ export default function LettersWall({ letters: samples, issue }: Props) {
       </div>
 
       <div
-        className={`lw-strip${edges.start ? '' : ' fade-start'}${edges.end ? '' : ' fade-end'}`}
+        className={`lw-strip${dealt ? '' : ' wait'}${edges.start ? '' : ' fade-start'}${edges.end ? '' : ' fade-end'}`}
         ref={strip}
         onScroll={measure}
         role="list"
@@ -213,11 +255,10 @@ export default function LettersWall({ letters: samples, issue }: Props) {
               onClick={() => setReading(i)}
             >
               <span className="lw-front" aria-hidden="true">
-                <span className="lw-fold" />
-                <span className="lw-flap" />
-                <span className="lw-seal">
-                  <Seal />
-                </span>
+                <Flap />
+                <svg className="lw-heart" viewBox="0 0 24 21" aria-hidden="true">
+                  <path d={HEART} />
+                </svg>
                 <span className="lw-from">{l.from}</span>
                 {l.tag && <span className="lw-tag">{l.tag}</span>}
               </span>
