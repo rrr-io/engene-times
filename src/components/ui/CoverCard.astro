@@ -1,0 +1,193 @@
+---
+/**
+ * CoverCard — the issue's cover as a printed magazine (3:4), for the home
+ * page (and as the master for promo graphics). Same words as the full-screen
+ * cover: dateline, masthead, title, subtitle, cover lines.
+ *
+ * It shows the bottom 3:4 of the tall cover photo (`${cover.tall}-*.webp`):
+ * the second filmstrip row and the group. Everything is sized in card units
+ * (cqw and %), so the words always sit on the same spots of the photo, clear
+ * of the six faces in the group shot. Photo pixel coordinates (1290 wide,
+ * crop starting at y 1075) are in the comments; re-measure for a new photo.
+ */
+interface Props {
+  href: string;
+  number: string;
+  title: string;
+  subtitle: string;
+  edition: string;
+  month: string;
+  cover: {
+    tall: string;
+    alt: string;
+    lines: { kick: string; text: string }[];
+  };
+}
+const { href, number, title, subtitle, edition, month, cover } = Astro.props;
+const lines = title.split('\n');
+---
+
+<a class="cc" href={href} aria-label={`Open Issue ${number}: ${title.replace('\n', ' ')}`}>
+  <img
+    src={`${cover.tall}-860.webp`}
+    srcset={`${cover.tall}-860.webp 860w, ${cover.tall}-1290.webp 1290w`}
+    sizes="(max-width: 900px) 100vw, 560px"
+    alt={cover.alt}
+    loading="eager"
+    decoding="async"
+  />
+  <span class="shade" aria-hidden="true"></span>
+
+  <span class="dateline">
+    <span>No. {number}</span>
+    <span>{month}</span>
+    <span>{edition}</span>
+    <span>By ENGENEs, for ENGENEs</span>
+  </span>
+  <span class="mast serif">Engene Times</span>
+  <span class="title serif">
+    {lines.map((l) => (
+      <span>{l}</span>
+    ))}
+  </span>
+  <span class="sub serif">{subtitle}</span>
+  {cover.lines.length > 0 && (
+    <span class="lines">
+      {cover.lines.map((l) => (
+        <span class="cl">
+          <strong class="serif">{l.kick}</strong>
+          <span>{l.text}</span>
+        </span>
+      ))}
+    </span>
+  )}
+</a>
+
+<style>
+  .cc {
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    container-type: inline-size;
+    background: var(--night);
+    color: var(--cream);
+    text-decoration: none;
+    box-shadow:
+      0 30px 60px -20px rgb(20 10 10 / 0.45),
+      0 8px 16px -8px rgb(20 10 10 / 0.3);
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.35s;
+  }
+  .cc:hover {
+    transform: translateY(-6px) rotate(-1deg);
+    box-shadow:
+      0 40px 70px -20px rgb(20 10 10 / 0.5),
+      0 10px 20px -8px rgb(20 10 10 / 0.3);
+  }
+  .cc:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 4px;
+  }
+  img,
+  .shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  img {
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+  /* Dark behind the words at the top (over the filmstrip) and the bottom;
+     the faces in between stay untouched. */
+  .shade {
+    background:
+      linear-gradient(
+        to bottom,
+        rgb(10 10 12 / 0.78),
+        rgb(10 10 12 / 0.55) 28%,
+        rgb(10 10 12 / 0) 46%
+      ),
+      linear-gradient(to top, rgb(10 10 12 / 0.9), rgb(10 10 12 / 0.5) 12%, rgb(10 10 12 / 0) 22%);
+  }
+  .dateline,
+  .mast,
+  .title,
+  .sub,
+  .lines {
+    position: absolute;
+    left: 3.1%;
+    right: 3.1%;
+  }
+  /* Photo y 1115-1185. */
+  .dateline {
+    top: 2.3%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.4em 1em;
+    padding-bottom: 0.9em;
+    border-bottom: 1px solid rgb(242 238 230 / 0.6);
+    font: 700 2.4cqw / 1.2 var(--font-body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  /* Photo y 1265-1455: across the width. Instrument Serif has one weight,
+     so a hairline stroke in the text colour gives it more body. */
+  .mast {
+    top: 11.4%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 18.2cqw;
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    -webkit-text-stroke: 0.014em currentColor;
+    text-shadow: 0 2px 18px rgb(0 0 0 / 0.35);
+  }
+  /* One line, photo y 1522-1690, over the second filmstrip row. */
+  .title {
+    top: 26%;
+    font-size: 15.4cqw;
+    line-height: 0.84;
+    white-space: nowrap;
+    text-shadow: 0 2px 18px rgb(0 0 0 / 0.4);
+  }
+  .title > span + span {
+    margin-left: 0.22em;
+  }
+  /* Under the title, right (photo y 1690-1795): above Ni-ki (y 1820). */
+  .sub {
+    top: 35.8%;
+    text-align: right;
+    font-size: 8cqw;
+    font-style: italic;
+    line-height: 1;
+    color: var(--rose);
+    text-shadow: 0 2px 14px rgb(0 0 0 / 0.5);
+  }
+  /* Photo y 2560-2780: the band under the last faces. */
+  .lines {
+    top: 86.3%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.2cqw;
+  }
+  .cl {
+    display: grid;
+    align-content: start;
+    gap: 0.25em;
+    padding-top: 0.6em;
+    border-top: 1px solid rgb(242 238 230 / 0.5);
+    font-size: 2.35cqw;
+    line-height: 1.25;
+  }
+  .cl strong {
+    font-size: 4.2cqw;
+    font-weight: 400;
+    line-height: 1;
+  }
+</style>

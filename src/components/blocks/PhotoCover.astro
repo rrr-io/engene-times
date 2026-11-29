@@ -338,12 +338,22 @@ const mast = [...'Engene Times'];
     /* The wall at the top is light: words in ink there, cream at the bottom. */
     .shade {
       background:
-        linear-gradient(to bottom, rgb(242 238 230 / 0.45), rgb(242 238 230 / 0) 34%),
+        linear-gradient(
+          to bottom,
+          rgb(242 238 230 / 0.62),
+          rgb(242 238 230 / 0.25) 22%,
+          rgb(242 238 230 / 0) 36%
+        ),
         linear-gradient(to top, rgb(10 10 12 / 0.88), rgb(10 10 12 / 0.5) 9%, rgb(10 10 12 / 0) 18%);
     }
+    /* Ink on a grey wall: Instrument Serif has one weight, so a hairline
+       stroke in the text colour gives it the body to read from afar. */
     .mast {
+      -webkit-text-stroke: 0.016em currentColor;
       font-size: min(18vw, 8.4svh);
       text-shadow: none;
+      /* Air between the rule and the capitals. */
+      margin-top: 0.2em;
     }
     /* Two rows of two, edges aligned. */
     .dateline {
@@ -351,14 +361,24 @@ const mast = [...'Engene Times'];
       grid-template-columns: 1fr auto;
       gap: 4px 8px;
       font-size: 2.2vw;
+      font-weight: 700;
       letter-spacing: 0.1em;
     }
+    /* "ILY, ENHYPEN." on one line, across the width. */
     h1 {
-      font-size: min(15vw, 7svh);
-      line-height: 0.82;
+      font-size: min(16vw, 7.4svh);
+      line-height: 0.84;
+      white-space: nowrap;
+    }
+    .ln {
+      display: inline-block;
+    }
+    .ln + .ln {
+      margin-left: 0.22em;
     }
     .title {
       display: block;
+      margin-top: 0.6em;
     }
     /* Right-aligned: the filmstrip starts lower on the right of the photo. */
     .sub {
