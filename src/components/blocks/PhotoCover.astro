@@ -62,14 +62,14 @@ const mast = [...'Engene Times'];
   <div class="shade" aria-hidden="true"></div>
 
   <header class="top" data-pc-text>
-    <p class="mast serif" aria-hidden="true">
-      {mast.map((ch, i) => (ch === ' ' ? ' ' : <span style={`--i:${i}`}>{ch}</span>))}
-    </p>
     <p class="dateline">
       <span>No. {number}</span>
       <span>{month}</span>
       <span>{edition}</span>
       <span>By ENGENEs, for ENGENEs</span>
+    </p>
+    <p class="mast serif" aria-hidden="true">
+      {mast.map((ch, i) => (ch === ' ' ? ' ' : <span style={`--i:${i}`}>{ch}</span>))}
     </p>
   </header>
 
@@ -144,11 +144,6 @@ const mast = [...'Engene Times'];
     width: 100%;
     height: 100%;
   }
-  .photo {
-    /* A little taller than the cover, room for the scroll drift. */
-    height: 112%;
-    top: -6%;
-  }
   img {
     object-fit: cover;
     object-position: 50% 40%;
@@ -171,8 +166,8 @@ const mast = [...'Engene Times'];
 
   /* ---- masthead: letters rise one by one ---- */
   .mast {
-    margin: 0;
-    font-size: clamp(56px, 11.8vw, 200px);
+    margin: 0.04em 0 0;
+    font-size: clamp(56px, 10.4vw, 190px);
     line-height: 0.8;
     letter-spacing: -0.02em;
     text-transform: uppercase;
@@ -190,18 +185,18 @@ const mast = [...'Engene Times'];
     display: flex;
     flex-wrap: wrap;
     gap: 6px 22px;
-    margin: 12px 0 0;
-    padding-top: 10px;
+    margin: 0;
+    padding-bottom: 10px;
     font: 600 11px/1.2 var(--font-body);
     letter-spacing: 0.16em;
     text-transform: uppercase;
     animation: pc-fade 0.8s ease 1.1s both;
   }
   /* The rule draws itself from left to right. */
-  .dateline::before {
+  .dateline::after {
     content: '';
     position: absolute;
-    inset: 0 0 auto;
+    inset: auto 0 0;
     height: 1px;
     background: color-mix(in srgb, var(--fg) 60%, transparent);
     transform-origin: left;
@@ -209,13 +204,18 @@ const mast = [...'Engene Times'];
   }
 
   /* ---- title: each line slides up from behind a mask ---- */
+  /* Title: "ILY," over "ENHYPEN.", the subtitle beside the last line. Low
+     on the left, so ENHYPEN. passes under Jake's face, never across it. */
   .title {
     grid-area: title;
     align-self: end;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.9vw;
   }
   h1 {
     margin: 0;
-    font-size: clamp(56px, 7vw, 116px);
+    font-size: clamp(52px, 6.4vw, 116px);
     line-height: 0.84;
     letter-spacing: -0.01em;
   }
@@ -230,8 +230,9 @@ const mast = [...'Engene Times'];
     animation-delay: calc(1.2s + var(--i) * 0.14s);
   }
   .sub {
-    margin: 10px 0 0;
-    font-size: clamp(28px, 3.4vw, 56px);
+    margin: 0 0 0.16em;
+    white-space: nowrap;
+    font-size: clamp(26px, 3vw, 52px);
     font-style: italic;
     line-height: 1;
     color: var(--rose);
@@ -247,7 +248,8 @@ const mast = [...'Engene Times'];
     padding: 0;
     display: grid;
     gap: 14px;
-    max-width: 300px;
+    /* A narrow column at the right edge, clear of Sunghoon. */
+    width: 16vw;
     text-align: right;
   }
   .lines li {
@@ -301,30 +303,46 @@ const mast = [...'Engene Times'];
   }
 
   /* ---- portrait: the tall photo fills the phone; same words, stacked ---- */
+  /* Narrow landscape (tablets, 4:3): the right edge is too narrow beside
+     Sunghoon, so the cover lines run in a row along the bottom, under him. */
+  @media (orientation: landscape) and (max-aspect-ratio: 29 / 20) {
+    .lines {
+      width: 50vw;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      text-align: left;
+    }
+    .lines strong {
+      font-size: 17px;
+    }
+    .lines span {
+      font-size: 11px;
+    }
+  }
+
   @media (orientation: portrait) {
     .pcover {
       grid-template-columns: 1fr;
       grid-template-rows: auto auto 1fr auto;
       grid-template-areas: 'top' 'title' '.' 'lines';
       gap: 12px;
-      padding: 18px 16px 16px;
+      padding: 18px 16px 8px;
       color: var(--ink);
       --fg: var(--ink);
     }
+    /* Anchored at the bottom: the faces and the band under them always
+       show; on shorter screens it is the empty wall at the top that goes. */
     img {
-      object-position: 50% 30%;
+      object-position: 50% 100%;
     }
     /* The wall at the top is light: words in ink there, cream at the bottom. */
     .shade {
-      background: linear-gradient(
-        to top,
-        rgb(10 10 12 / 0.88),
-        rgb(10 10 12 / 0.55) 20%,
-        rgb(10 10 12 / 0) 40%
-      );
+      background:
+        linear-gradient(to bottom, rgb(242 238 230 / 0.45), rgb(242 238 230 / 0) 34%),
+        linear-gradient(to top, rgb(10 10 12 / 0.88), rgb(10 10 12 / 0.5) 9%, rgb(10 10 12 / 0) 18%);
     }
     .mast {
-      font-size: 18vw;
+      font-size: min(18vw, 8.4svh);
       text-shadow: none;
     }
     /* Two rows of two, edges aligned. */
@@ -336,17 +354,21 @@ const mast = [...'Engene Times'];
       letter-spacing: 0.1em;
     }
     h1 {
-      font-size: 15vw;
+      font-size: min(15vw, 7svh);
       line-height: 0.82;
+    }
+    .title {
+      display: block;
     }
     /* Right-aligned: the filmstrip starts lower on the right of the photo. */
     .sub {
-      font-size: 8.5vw;
+      font-size: min(8.5vw, 4svh);
       margin-top: 2px;
       text-align: right;
       color: var(--red);
     }
     .lines {
+      width: auto;
       max-width: none;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
@@ -359,11 +381,11 @@ const mast = [...'Engene Times'];
       border-top: 1px solid color-mix(in srgb, var(--cream) 50%, transparent);
     }
     .lines strong {
-      font-size: 17px;
+      font-size: 16px;
     }
     .lines span {
       font-size: 10px;
-      line-height: 1.3;
+      line-height: 1.25;
     }
     /* On phones the cover lines sit at the very bottom: no scroll hint. */
     .hint {
