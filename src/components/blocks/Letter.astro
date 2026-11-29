@@ -1,6 +1,7 @@
 ---
 /**
- * A handwritten letter card, slightly tilted, that drops in on scroll.
+ * A handwritten letter card, slightly tilted. It stays still: in this issue
+ * letters move only when the reader acts on them.
  * Used for messages addressed directly to a member.
  *
  *   <Letter to="Jay" from="@02byjay">Jay, I hope you know…</Letter>
@@ -12,7 +13,7 @@ interface Props {
 const { to, from } = Astro.props;
 ---
 
-<div class="wrapL" data-motion="pop">
+<div class="wrapL">
   <figure class="letter">
     <p class="to">To {to},</p>
     <div class="txt">

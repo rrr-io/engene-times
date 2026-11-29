@@ -39,7 +39,18 @@ const issues = defineCollection({
         tall: z.string(),
         alt: z.string(),
         credit: z.string().optional(),
-        lines: z.array(z.object({ kick: z.string(), text: z.string() })).default([]),
+        lines: z
+          .array(
+            z.object({
+              kick: z.string(),
+              text: z.string(),
+              /** Shorter text for the vertical covers (home card, phones). */
+              short: z.string().optional(),
+              /** Anchor of the feature the line links to (full-screen cover). */
+              to: z.string().optional(),
+            }),
+          )
+          .default([]),
       })
       .optional(),
     /** Inclusion unlocked when the reader reaches the very end of the issue. */

@@ -9,6 +9,7 @@ import PhotoCover from '../../components/blocks/PhotoCover.astro';
 import FeatureSection from '../../components/FeatureSection.astro';
 import IssueCredits from '../../components/blocks/IssueCredits.astro';
 import IssueEnd from '../../components/blocks/IssueEnd.astro';
+import IssueNav from '../../components/ui/IssueNav.astro';
 import { getVisibleIssues, getFeatures } from '../../lib/issues';
 
 export async function getStaticPaths() {
@@ -39,4 +40,5 @@ const d = issue.data;
   ))}
   <IssueCredits features={features.map((f) => f.data)} />
   <IssueEnd inclusion={d.finale} />
+  <IssueNav features={features.map((f) => f.data)} />
 </IssueLayout>

@@ -238,3 +238,13 @@ select {
   color: var(--red);
   white-space: nowrap;
 }
+
+/* Masthead lettering: the one ENGENE TIMES signature (cover, header, footer,
+   photocard backs, social graphics). Size is set where it is used. */
+.masthead {
+  font-family: var(--font-mast);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.85;
+}

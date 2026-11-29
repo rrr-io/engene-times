@@ -13,11 +13,19 @@ cover:
   tall: /features/01-ily-enhypen/cover/cover-tall
   alt: ENHYPEN on a white sofa around a Scrabble board, red cups and pizza, under a filmstrip of solo portraits.
   lines:
+    # to: the feature anchor the line links to. short: the line on the
+    # vertical covers (home card, phones), where there is less room.
     - kick: The New Era
       text: From the future of K-pop to “This is K-pop”
+      short: From the future to “This is K-pop”
+      to: the-new-era
     - kick: Voice of ENGENEs
       text: Fan accounts, fanbases and voting teams will tell their stories
+      short: Fans tell their stories
+      to: voice-of-engenes
     - kick: Sealed & sent
       text: Letters from the fandom, and photocards to collect
+      short: Letters from the fandom
+      to: ily-enhypen
 finale: pc-anniversary
 status: current

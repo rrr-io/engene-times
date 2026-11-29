@@ -1,5 +1,5 @@
 ---
-/** Sticky site header with the blackletter masthead and the main navigation. */
+/** Sticky site header with the compact masthead and the main navigation. */
 import { getCollection } from 'astro:content';
 import { url } from '../../lib/url';
 
@@ -15,7 +15,7 @@ const issueHref = current ? url(`issues/${current.id}`) : url();
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href={url()}>
+    <a class="logo masthead" href={url()} aria-label="Engene Times, home">
       Engene Times
     </a>
     <nav aria-label="Main">
@@ -63,11 +63,11 @@ const issueHref = current ? url(`issues/${current.id}`) : url();
     justify-content: space-between;
     padding-block: 10px;
   }
+  /* Compact masthead: the cover's lettering at navigation size. */
   .logo {
-    font-family: var(--font-mast);
-    font-size: 32px;
+    font-size: 30px;
     text-decoration: none;
-    line-height: 1;
+    padding-top: 0.08em;
   }
   nav {
     display: flex;

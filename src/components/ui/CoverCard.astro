@@ -20,7 +20,7 @@ interface Props {
   cover: {
     tall: string;
     alt: string;
-    lines: { kick: string; text: string }[];
+    lines: { kick: string; text: string; short?: string }[];
   };
 }
 const { href, number, title, subtitle, edition, month, cover } = Astro.props;
@@ -56,7 +56,7 @@ const lines = title.split('\n');
       {cover.lines.map((l) => (
         <span class="cl">
           <strong class="serif">{l.kick}</strong>
-          <span>{l.text}</span>
+          <span>{l.short ?? l.text}</span>
         </span>
       ))}
     </span>
@@ -148,16 +148,16 @@ const lines = title.split('\n');
     -webkit-text-stroke: 0.014em currentColor;
     text-shadow: 0 2px 18px rgb(0 0 0 / 0.35);
   }
-  /* One line, outlined, two thirds of the width, on the right (photo y
-     1515-1635, over the second filmstrip row). */
+  /* One line, solid (the photo is busy enough), two thirds of the width,
+     on the right (photo y 1515-1635, over the second filmstrip row). */
   .title {
     top: 25.5%;
     font-size: 10.7cqw;
     line-height: 0.84;
     white-space: nowrap;
     text-align: right;
-    color: transparent;
-    -webkit-text-stroke: 1.2px var(--cream);
+    color: var(--cream);
+    text-shadow: 0 2px 16px rgb(0 0 0 / 0.55);
   }
   .title > span + span {
     margin-left: 0.22em;
@@ -177,7 +177,7 @@ const lines = title.split('\n');
   .lines {
     top: 86.3%;
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.1fr) minmax(0, 1fr);
     gap: 2.2cqw;
   }
   .cl {
@@ -186,11 +186,11 @@ const lines = title.split('\n');
     gap: 0.25em;
     padding-top: 0.6em;
     border-top: 1px solid rgb(242 238 230 / 0.5);
-    font-size: 2.35cqw;
+    font-size: 2.9cqw;
     line-height: 1.25;
   }
   .cl strong {
-    font-size: 4.2cqw;
+    font-size: 4.6cqw;
     font-weight: 400;
     line-height: 1;
   }

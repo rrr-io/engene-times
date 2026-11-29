@@ -2,7 +2,7 @@
 /**
  * PhotoCover — the issue cover as a magazine cover: a full-screen photo with
  * the masthead across the top, the dateline, the title and the cover lines
- * pointing to the features inside. Same words on every screen.
+ * pointing to the features inside (each one a link to its feature).
  *
  * - It fills the whole screen: while it is visible the site header slides
  *   away (class `cover-on` on <html>, styled in ui/Header.astro) and comes
@@ -28,7 +28,7 @@ interface Props {
     tall: string;
     alt: string;
     credit?: string;
-    lines: { kick: string; text: string }[];
+    lines: { kick: string; text: string; short?: string; to?: string }[];
   };
 }
 const { number, title, subtitle, edition, month, cover } = Astro.props;
@@ -88,8 +88,11 @@ const mast = [...'Engene Times'];
     <ul class="lines" data-pc-text>
       {cover.lines.map((l, i) => (
         <li style={`--i:${i}`}>
-          <strong>{l.kick}</strong>
-          <span>{l.text}</span>
+          <a href={l.to ? `#${l.to}` : undefined}>
+            <strong>{l.kick}</strong>
+            <span class={l.short ? 'long' : undefined}>{l.text}</span>
+            {l.short && <span class="short">{l.short}</span>}
+          </a>
         </li>
       ))}
     </ul>
@@ -239,7 +242,9 @@ const mast = [...'Engene Times'];
     animation: pc-fade 1s ease 1.65s both;
   }
 
-  /* ---- cover lines ---- */
+  /* ---- cover lines: links to the features ---- */
+  /* A row along the bottom, under the faces, where the photo is only the
+     table and the dark shade: room for three readable columns. */
   .lines {
     grid-area: lines;
     align-self: end;
@@ -247,24 +252,74 @@ const mast = [...'Engene Times'];
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 14px;
-    /* A narrow column at the right edge, clear of Sunghoon. */
-    width: 16vw;
-    text-align: right;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    width: min(50vw, 920px);
   }
   .lines li {
-    display: grid;
-    gap: 3px;
     animation: pc-slide 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     animation-delay: calc(1.6s + var(--i) * 0.15s);
   }
+  .lines a {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    height: 100%;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--cream) 55%, transparent);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
   .lines strong {
-    font: 400 clamp(22px, 2vw, 30px) / 1 var(--font-display);
+    font: 400 clamp(22px, 1.9vw, 32px) / 1 var(--font-display);
+  }
+  /* A small arrow says "this goes somewhere". */
+  .lines strong::after {
+    content: ' →';
+    font-family: var(--font-body);
+    font-size: 0.55em;
+    vertical-align: 0.25em;
+    opacity: 0.7;
+    transition: margin 0.2s, opacity 0.2s;
+  }
+  .lines a:hover,
+  .lines a:focus-visible {
+    border-color: var(--rose);
+  }
+  .lines a:hover strong::after,
+  .lines a:focus-visible strong::after {
+    margin-left: 0.25em;
+    opacity: 1;
+  }
+  .lines a:focus-visible {
+    outline: 2px solid var(--rose);
+    outline-offset: 4px;
   }
   .lines span {
-    font-size: 13px;
+    font-size: clamp(13px, 0.95vw, 15px);
     line-height: 1.35;
-    opacity: 0.9;
+    opacity: 0.92;
+  }
+  .lines .short {
+    display: none;
+  }
+  /* Up to laptop widths the columns are narrow: the short lines keep the
+     row low, under Ni-ki's face. */
+  /* Wide screens show the whole height of the photo, Ni-ki's face low
+     in it: the title and the row of cover lines sit lower, under his chin. */
+  @media (orientation: landscape) and (min-aspect-ratio: 16 / 10) {
+    .pcover {
+      padding-bottom: calc(var(--pad) * 0.5 + 8px);
+    }
+  }
+  @media (max-width: 1399px) {
+    .lines .long {
+      display: none;
+    }
+    .lines .short {
+      display: block;
+    }
   }
   .credit {
     position: absolute;
@@ -275,8 +330,10 @@ const mast = [...'Engene Times'];
     letter-spacing: 0.06em;
     opacity: 0.65;
   }
-  /* "Scroll" with a line that keeps dropping. */
+  /* "Scroll" with a line that keeps dropping. Hidden for now: the row of
+     cover lines sits where it was and already invites you in. */
   .hint {
+    display: none;
     position: absolute;
     left: 50%;
     bottom: 0;
@@ -308,15 +365,13 @@ const mast = [...'Engene Times'];
   @media (orientation: landscape) and (max-aspect-ratio: 29 / 20) {
     .lines {
       width: 50vw;
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr);
       gap: 14px;
-      text-align: left;
     }
     .lines strong {
-      font-size: 17px;
+      font-size: 18px;
     }
     .lines span {
-      font-size: 11px;
+      font-size: 12px;
     }
   }
 
@@ -391,25 +446,29 @@ const mast = [...'Engene Times'];
       text-align: right;
       color: var(--red);
     }
+    /* Short lines on phones: fewer words, a size you can read. */
     .lines {
       width: auto;
-      max-width: none;
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.1fr) minmax(0, 1fr);
       gap: 10px;
-      text-align: left;
       color: var(--cream);
     }
-    .lines li {
-      align-content: start;
+    .lines a {
+      gap: 4px;
       padding-top: 8px;
-      border-top: 1px solid color-mix(in srgb, var(--cream) 50%, transparent);
     }
     .lines strong {
-      font-size: 16px;
+      font-size: min(17px, 4.3vw);
     }
     .lines span {
-      font-size: min(10px, 2.6vw);
-      line-height: 1.22;
+      font-size: min(12px, 3.1vw);
+      line-height: 1.25;
+    }
+    .lines .long {
+      display: none;
+    }
+    .lines .short {
+      display: block;
     }
     /* On phones the cover lines sit at the very bottom: no scroll hint. */
     .hint {

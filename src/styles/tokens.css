@@ -30,7 +30,9 @@
   --font-body: 'Inter', system-ui, sans-serif;
   /* Long reading text only (article paragraphs, interview answers). */
   --font-text: 'Libre Baskerville', Baskerville, Georgia, serif;
-  --font-mast: 'UnifrakturMaguntia', serif;
+  /* The masthead is always the cover's: Instrument Serif in capitals, tight.
+     Use it through the .masthead class so every place signs the same way. */
+  --font-mast: var(--font-display);
   --font-hand: 'Caveat', cursive;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 

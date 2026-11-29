@@ -11,8 +11,9 @@
  *   cover     Pinned issue cover: title letters rise, envelope opens, card slides out.
  *             Children: [data-cover-inner] [data-flap] [data-card] [data-cover-sub] [data-cover-hint]
  *   reveal    Children with class .rv slide up from a mask when the block enters.
- *   scrub     Words light up one by one as you scroll through the block.
- *   chars     Letters of every [data-split] child rise as you scroll in (scrubbed).
+ *   scrub     Running text and quotes: readable at once; only the words in
+ *             <em> get a short accent, once, when the block comes in.
+ *   chars     Letters of every [data-split] child rise once, quickly, on enter.
  *   rise      Same letters, played once when the block enters (not tied to scroll).
  *   up        Direct children fade up in sequence.
  *   pop       Direct children drop in with a slight random tilt.
@@ -22,11 +23,18 @@
  *   draw      [data-path] SVG path draws itself; [data-step] children appear along it.
  *   pcover    Photo cover: as it scrolls away the photo slowly zooms in and the
  *             words lift off. Children: [data-pc-photo] [data-pc-text]
- *   litany    Pinned list: each [data-item] appears in turn, then [data-end].
+ *   litany    List: each [data-item] rises as it comes on screen, then [data-end].
+ *             Not pinned: no empty screen while you wait for the words.
  *   strike    A line ([data-strike] > i) is drawn through a phrase as you scroll.
  *
  * Without JavaScript, or with prefers-reduced-motion, every element simply
  * stays in its final, readable state.
+ *
+ * House rules (keep them when adding motion):
+ * - Text you read is never dimmed or hidden waiting for the scroll.
+ * - Headings and entrances play once, short, and do not replay backwards.
+ * - Scroll-tied motion only where it shows a change (cover, reels, years).
+ * - Letters and photocards move when the reader acts on them.
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -105,20 +113,7 @@ function init() {
   gsap.registerPlugin(ScrollTrigger);
   document.documentElement.classList.add('motion');
 
-  // Reading progress bar (IssueLayout renders #progress).
-  const bar = document.getElementById('progress');
-  if (bar) {
-    gsap.to(bar, {
-      scaleX: 1,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: document.body,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: true,
-      },
-    });
-  }
+  // The reading bar (#progress) is driven by ui/IssueNav.astro.
 
   // Photo cover: parallax on the way out (the load animation is CSS).
   all('[data-motion~="pcover"]').forEach((el) => {
@@ -158,32 +153,33 @@ function init() {
       duration: 0.9,
       ease: 'power3.out',
       stagger: 0.1,
-      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
     });
   });
 
-  // Word-by-word highlight.
+  // Running text stays readable; only the emphasised words get an accent.
   all('[data-motion~="scrub"]').forEach((el) => {
-    gsap.fromTo(
-      all('.wd', el),
-      { opacity: 0.15 },
-      {
-        opacity: 1,
-        stagger: 0.06,
-        ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true },
-      },
-    );
+    const accent = all('em .wd, strong .wd', el);
+    if (!accent.length) return;
+    gsap.from(accent, {
+      opacity: 0.35,
+      y: '0.18em',
+      stagger: 0.05,
+      duration: 0.5,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: el, start: 'top 75%', toggleActions: 'play none none none' },
+    });
   });
 
-  // Big letters rising (ILY hero).
+  // Big letters rising, once (story and ILY headings, finale).
   all('[data-motion~="chars"]').forEach((el) => {
     gsap.from(all('.c', el), {
       yPercent: 100,
       opacity: 0,
-      stagger: 0.04,
-      ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top 85%', end: 'top 25%', scrub: true },
+      stagger: 0.025,
+      duration: 0.55,
+      ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
     });
   });
 
@@ -207,7 +203,7 @@ function init() {
       stagger: 0.08,
       duration: 0.7,
       ease: 'power2.out',
-      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
     });
   });
   all('[data-motion~="pop"]').forEach((el) => {
@@ -218,7 +214,7 @@ function init() {
       stagger: 0.07,
       duration: 0.7,
       ease: 'back.out(1.6)',
-      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
     });
   });
 
@@ -309,21 +305,18 @@ function init() {
     });
   });
 
-  // Pinned list, one phrase at a time (Editor-in-Chief's Note).
+  // One phrase at a time (Editor-in-Chief's Note): each line rises as it
+  // comes on screen, so the red spread is never empty.
   all('[data-motion~="litany"]').forEach((el) => {
-    const items = all('[data-item]', el);
-    gsap
-      .timeline({
-        scrollTrigger: {
-          trigger: el,
-          start: pinStart,
-          end: `+=${items.length * 45}%`,
-          scrub: 0.5,
-          pin: true,
-        },
-      })
-      .from(items, { opacity: 0, y: 40, stagger: 0.5, duration: 0.5 })
-      .from(all('[data-end]', el), { opacity: 0, y: 20, duration: 0.5 });
+    [...all('[data-item]', el), ...all('[data-end]', el)].forEach((line) => {
+      gsap.from(line, {
+        opacity: 0,
+        y: 32,
+        duration: 0.6,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: line, start: 'top 92%', toggleActions: 'play none none none' },
+      });
+    });
   });
 
   // Strike-through drawn across a phrase (cover story headline).
