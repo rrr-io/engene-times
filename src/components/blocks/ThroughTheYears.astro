@@ -167,8 +167,9 @@ const first = members[0]?.slug ?? '';
 
 <style>
   .ty {
-    background: var(--night);
-    color: var(--cream);
+    background: var(--sand);
+    color: var(--ink);
+    border-block: 1px solid var(--line);
     padding-block: clamp(56px, 9vw, 112px);
     overflow: hidden;
   }
@@ -200,15 +201,15 @@ const first = members[0]?.slug ?? '';
     padding: 4px 0;
     font-family: var(--font-display);
     font-size: clamp(20px, 2vw, 26px);
-    color: #8f877c;
+    color: var(--muted);
     border-bottom: 1px solid transparent;
   }
   .ty-names button[aria-selected='true'] {
-    color: var(--cream);
-    border-color: var(--rose);
+    color: var(--ink);
+    border-color: var(--red);
   }
   .ty-names button:focus-visible {
-    outline: 2px solid var(--rose);
+    outline: 2px solid var(--red);
     outline-offset: 3px;
   }
 
@@ -268,11 +269,11 @@ const first = members[0]?.slug ?? '';
   .ty-ticks i {
     flex: 1;
     height: 3px;
-    background: #3a3532;
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
     transition: background 0.2s;
   }
   .ty-ticks i.on {
-    background: var(--rose);
+    background: var(--red);
   }
 
   /* Without JavaScript only the first year shows (the photos are stacked). */

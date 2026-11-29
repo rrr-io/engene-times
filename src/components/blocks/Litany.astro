@@ -28,8 +28,10 @@ const { items, end } = Astro.props;
 
 <style>
   .litany {
-    background: var(--night);
-    color: var(--cream);
+    /* Paper like the rest of the issue (only the cover story is dark). */
+    background: var(--sand);
+    color: var(--ink);
+    border-block: 1px solid var(--line);
     margin-block: clamp(40px, 6vw, 80px);
   }
   .inner {
@@ -55,12 +57,12 @@ const { items, end } = Astro.props;
   li:nth-child(even) {
     padding-left: clamp(24px, 8vw, 120px);
     font-style: italic;
-    color: var(--rose);
+    color: var(--red);
   }
   p {
     margin: 0;
     font-size: clamp(18px, 2vw, 24px);
     max-width: 48ch;
-    color: #cfc9bf;
+    color: var(--muted);
   }
 </style>
