@@ -57,9 +57,15 @@ const items = features.map((f) => ({ anchor: f.anchor, number: f.number, label: 
       aria-expanded="false"
       aria-controls="inav-panel"
     >
-      <span class="count"><b data-inav-num>01</b> / {total}</span>
-      <span class="serif name" data-inav-name>{items[0]?.label}</span>
-      <span class="sep" aria-hidden="true">·</span>
+      <span class="count">
+        <b data-inav-num>01</b> / {total}
+      </span>
+      <span class="serif name" data-inav-name>
+        {items[0]?.label}
+      </span>
+      <span class="sep" aria-hidden="true">
+        ·
+      </span>
       <span class="ct">Contents</span>
     </button>
     <button type="button" class="close" data-inav-close hidden>
@@ -106,7 +112,9 @@ const items = features.map((f) => ({ anchor: f.anchor, number: f.number, label: 
       toggle.setAttribute('aria-expanded', String(open));
       nav.classList.toggle('open', open);
     };
-    toggle.addEventListener('click', () => setOpen(panel.hidden));
+    toggle.addEventListener('click', () =>
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true'),
+    );
     panel.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('[data-inav-link]')) setOpen(false);
     });
