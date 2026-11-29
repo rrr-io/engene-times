@@ -1,6 +1,8 @@
 ---
 /**
- * HugFilm — a short silent film that plays once when it scrolls into view.
+ * HugFilm — a short silent film, edge to edge like a magazine spread, that
+ * plays once when it scrolls into view. Use it as a direct child of the
+ * feature body (not inside a .wrap): it bleeds to both sides of the screen.
  *
  * A small date stamp in the corner switches from `from` to `to` at `switchAt`
  * seconds (the moment of the crossfade). When the film ends it stays on its
@@ -28,7 +30,7 @@ interface Props {
 const { base, from, to, switchAt, endLine, label, credit } = Astro.props;
 ---
 
-<figure class="hug" data-hug data-from={from} data-to={to} data-switch={switchAt}>
+<figure class="hug bleed" data-hug data-from={from} data-to={to} data-switch={switchAt}>
   <div class="frame">
     <video muted playsinline preload="none" poster={`${base}-poster.webp`} aria-label={label}>
       <source src={`${base}-720.mp4`} type="video/mp4" media="(max-width: 900px)" />
@@ -90,13 +92,23 @@ const { base, from, to, switchAt, endLine, label, credit } = Astro.props;
 
 <style>
   .hug {
-    margin: 0 0 clamp(48px, 8vw, 96px);
+    margin: 0;
+    background: var(--night);
   }
+  /* A full screen, side to side. On portrait phones a 4:5 page, so the
+     film is not cropped down to a sliver. */
   .frame {
     position: relative;
     overflow: hidden;
-    aspect-ratio: 16 / 9;
-    background: var(--night);
+    /* The screen minus the sticky header, so nothing hides under it. */
+    height: calc(100svh - var(--header-h));
+    max-height: 1200px;
+  }
+  @media (orientation: portrait) {
+    .frame {
+      height: auto;
+      aspect-ratio: 4 / 5;
+    }
   }
   video {
     display: block;
@@ -172,9 +184,10 @@ const { base, from, to, switchAt, endLine, label, credit } = Astro.props;
     color: var(--night);
   }
   figcaption {
-    margin-top: 10px;
+    padding: 10px var(--gutter, 20px) 12px;
     font-size: 13px;
     font-style: italic;
-    color: var(--muted);
+    color: color-mix(in srgb, var(--cream) 70%, transparent);
+    text-align: right;
   }
 </style>
