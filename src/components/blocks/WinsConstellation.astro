@@ -57,65 +57,81 @@ const rows = years.map((y) => {
   return { year: y, count: list.length, clusters };
 });
 const daesang = TROPHIES.filter((t) => t.daesang).length;
+/** Bonsang (main prizes): a step brighter than the other awards. */
+const isBon = (t: Trophy) => !t.daesang && /bonsang|main award/i.test(t.award);
+const bonsang = TROPHIES.filter(isBon).length;
 let n = 0;
 ---
 
 <section class="cst bleed" data-cst aria-labelledby="cst-title">
   <div class="wrap">
-    <p class="kicker">Awards</p>
-    <h3 class="serif" id="cst-title">
-      A constellation of wins
-    </h3>
-    <p class="sum">
-      <b>{TROPHIES.length}</b> awards · {daesang} daesang · {years[0]}–{years[years.length - 1]}
-    </p>
-    <ul class="legend" aria-label="Legend">
-      <li>
-        <i class="sw award"></i> Award
-      </li>
-      <li>
-        <i class="sw gold">
-          <Icon name="star" />
-        </i>{' '}
-        Daesang
-      </li>
-    </ul>
+    <div class="grid">
+      <div class="intro">
+        <p class="kicker">Awards</p>
+        <h3 class="serif" id="cst-title">
+          A constellation of wins
+        </h3>
+        <p class="sum">
+          <b>{TROPHIES.length}</b> awards · {bonsang} bonsang · {daesang} daesang · {years[0]}–
+          {years[years.length - 1]}
+        </p>
+        <ul class="legend" aria-label="Legend">
+          <li>
+            <i class="sw award"></i> Award
+          </li>
+          <li>
+            <i class="sw bon"></i> Bonsang
+          </li>
+          <li>
+            <i class="sw gold">
+              <Icon name="star" />
+            </i>{' '}
+            Daesang
+          </li>
+        </ul>
+      </div>
 
-    <ol class="years">
-      {rows.map((r) => (
-        <li class="yr">
-          <span class="y">
-            <span class="serif">{r.year}</span>
-            <span class="c">{r.count}</span>
-          </span>
-          <span class="cells">
-            {r.clusters.map((c) => (
-              <span class="cl">
-                {c.map((t) => {
-                  const i = n++;
-                  return (
-                    <button
-                      type="button"
-                      class:list={['cell', 'award', { gold: t.daesang, clip: t.video }]}
-                      data-i={i}
-                      data-date={long(t.date)}
-                      data-event={t.event}
-                      data-award={t.award}
-                      data-work={t.work}
-                      data-video={t.video}
-                      data-daesang={t.daesang ? '1' : undefined}
-                      aria-label={`${long(t.date)}, ${t.event}: ${t.award}${t.work ? `, ${t.work}` : ''}${t.daesang ? ', daesang' : ''}`}
-                    >
-                      {t.daesang && <Icon name="star" />}
-                    </button>
-                  );
-                })}
-              </span>
-            ))}
-          </span>
-        </li>
-      ))}
-    </ol>
+      <ol class="years">
+        {rows.map((r) => (
+          <li class="yr">
+            <span class="y">
+              <span class="serif">{r.year}</span>
+              <span class="c">{r.count}</span>
+            </span>
+            <span class="cells">
+              {r.clusters.map((c) => (
+                <span class="cl">
+                  {c.map((t) => {
+                    const i = n++;
+                    return (
+                      <button
+                        type="button"
+                        class:list={[
+                          'cell',
+                          'award',
+                          { gold: t.daesang, bon: isBon(t), clip: t.video },
+                        ]}
+                        data-i={i}
+                        data-date={long(t.date)}
+                        data-event={t.event}
+                        data-award={t.award}
+                        data-work={t.work}
+                        data-video={t.video}
+                        data-daesang={t.daesang ? '1' : undefined}
+                        data-bonsang={isBon(t) ? '1' : undefined}
+                        aria-label={`${long(t.date)}, ${t.event}: ${t.award}${t.work ? `, ${t.work}` : ''}${t.daesang ? ', daesang' : ''}`}
+                      >
+                        {t.daesang && <Icon name="star" />}
+                      </button>
+                    );
+                  })}
+                </span>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
 
     <details class="list">
       <summary>Explore as a list</summary>
@@ -153,6 +169,9 @@ let n = 0;
     <p class="cd" data-cst-meta></p>
     <p class="serif ca" data-cst-award></p>
     <p class="cw" data-cst-work></p>
+    <p class="cb" data-cst-bon hidden>
+      Bonsang
+    </p>
     <p class="cg" data-cst-gold hidden>
       <Icon name="star" /> Daesang
     </p>
@@ -232,6 +251,7 @@ let n = 0;
       $('work').textContent = d.work ?? '';
       $('work').hidden = !d.work;
       $('gold').hidden = !d.daesang;
+      $('bon').hidden = !d.bonsang;
       thumb.hidden = !d.video;
       watch.hidden = !d.video;
       if (d.video) img.src = `https://i.ytimg.com/vi/${d.video}/hqdefault.jpg`;
@@ -284,14 +304,29 @@ let n = 0;
 </script>
 
 <style>
+  /* A night sky: awards are faint points of cream, bonsang brighter,
+     daesang gold and glowing. */
   .cst {
-    --show: #a3122a;
-    --award: #e2566b;
+    --dim: rgb(242 238 230 / 0.2);
+    --bon: rgb(242 238 230 / 0.62);
     --gold: #f2c45c;
     color-scheme: dark;
     background: var(--night);
     color: var(--ink);
-    padding-block: clamp(32px, 4vw, 56px) clamp(24px, 3vw, 40px);
+    padding-block: clamp(28px, 3.5vw, 48px);
+  }
+  /* Condensed: the title on the left, the sky on the right. */
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: center;
+  }
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
   }
   .kicker {
     margin: 0;
@@ -302,7 +337,7 @@ let n = 0;
   }
   h3 {
     margin: 10px 0 0;
-    font-size: clamp(34px, 4.4vw, 60px);
+    font-size: clamp(32px, 3.6vw, 52px);
     font-weight: 400;
     line-height: 0.95;
   }
@@ -337,11 +372,11 @@ let n = 0;
     height: 14px;
     border-radius: 3px;
   }
-  .sw.show {
-    background: var(--show);
-  }
   .sw.award {
-    background: var(--award);
+    background: var(--dim);
+  }
+  .sw.bon {
+    background: var(--bon);
   }
   .sw.gold {
     background: var(--gold);
@@ -352,60 +387,58 @@ let n = 0;
 
   .years {
     list-style: none;
-    margin: clamp(20px, 3vw, 32px) 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
-    gap: 12px;
+    gap: 7px;
   }
   .yr {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: 58px minmax(0, 1fr);
     align-items: center;
-    gap: 16px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
+    gap: 10px;
   }
   .y {
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: 6px;
   }
   .y .serif {
-    font-size: 24px;
+    font-size: 17px;
   }
   .y .c {
-    font: 500 11px/1 var(--font-mono);
+    font: 500 10px/1 var(--font-mono);
     color: var(--muted);
   }
   .cells {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 12px;
+    gap: 4px 8px;
   }
   .cl {
     display: flex;
-    gap: 4px;
+    gap: 3px;
   }
   .cell {
-    --s: clamp(18px, 1.7vw, 24px);
+    --s: 15px;
     display: grid;
     place-items: center;
     width: var(--s);
     height: var(--s);
     padding: 0;
     border: 0;
-    border-radius: 4px;
+    border-radius: 3px;
     cursor: pointer;
     font-size: calc(var(--s) * 0.55);
     transition:
       transform 0.15s,
       box-shadow 0.2s;
   }
-  .cell.show {
-    background: var(--show);
-  }
   .cell.award {
-    background: var(--award);
+    background: var(--dim);
+  }
+  .cell.bon {
+    background: var(--bon);
   }
   /* A small notch on the squares that have a clip. */
   .cell.clip::after {
@@ -413,7 +446,7 @@ let n = 0;
     width: 30%;
     height: 30%;
     border-radius: 50%;
-    background: rgb(255 255 255 / 0.55);
+    background: rgb(20 20 20 / 0.6);
   }
   .cell.gold {
     background: var(--gold);
@@ -429,7 +462,7 @@ let n = 0;
   .cell:hover,
   .cell:focus-visible,
   .cell.on {
-    transform: scale(1.25);
+    transform: scale(1.35);
     outline: 2px solid var(--cream);
     outline-offset: 2px;
     z-index: 1;
@@ -492,6 +525,13 @@ let n = 0;
     text-transform: uppercase;
     color: var(--gold);
   }
+  .cb {
+    font: 700 11px/1 var(--font-body);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(242 238 230 / 0.85);
+  }
+  .cb[hidden],
   .cg[hidden],
   .thumb[hidden],
   .watch[hidden] {
@@ -539,7 +579,7 @@ let n = 0;
   }
 
   .list {
-    margin-top: clamp(20px, 3vw, 28px);
+    margin-top: clamp(18px, 2.5vw, 24px);
   }
   .list summary {
     display: inline-flex;
@@ -596,10 +636,6 @@ let n = 0;
     white-space: nowrap;
   }
   @media (max-width: 640px) {
-    .yr {
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
     .ly li {
       grid-template-columns: 84px minmax(0, 1fr);
     }
