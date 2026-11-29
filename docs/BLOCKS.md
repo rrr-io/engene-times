@@ -164,3 +164,26 @@ the class `bleed`:
 Any element can opt into an animation with `data-motion` — see the header of
 `src/scripts/motion.ts` for the full list: `cover`, `reveal`, `scrub`, `chars`,
 `up`, `pop`, `hreel`, `marquee`, `draw`.
+
+### `<HugFilm />`
+
+A short silent film that plays once when it scrolls into view, then stays on
+its last frame with a line in handwriting and a replay button. A small stamp
+in the corner switches between two dates at the crossfade. With reduced motion
+it waits for a tap.
+
+```mdx
+<HugFilm
+  base="/features/01-ily-enhypen/hug/hug"
+  from="2020"
+  to="2026"
+  switchAt={8.4}
+  endLine="Dear ENHYPEN,"
+  label="Accessible description of the film"
+  credit="I-LAND final, 2020 · BLOOD SAGA, 2026"
+/>
+```
+
+`base` is the path prefix of `-1080.mp4`, `-720.mp4` (phones) and
+`-poster.webp`. Encode without audio, with `-movflags +faststart`.
+

@@ -1,0 +1,180 @@
+---
+/**
+ * HugFilm — a short silent film that plays once when it scrolls into view.
+ *
+ * A small date stamp in the corner switches from `from` to `to` at `switchAt`
+ * seconds (the moment of the crossfade). When the film ends it stays on its
+ * last frame and `endLine` appears in handwriting, with a button to watch it
+ * again. With reduced motion it never starts on its own: a play button shows.
+ *
+ * Props:
+ *   base      path prefix of the files: `${base}-1080.mp4`, `${base}-720.mp4`,
+ *             `${base}-poster.webp`
+ *   from, to  the two stamps (e.g. '2020', '2026')
+ *   switchAt  seconds at which the stamp changes
+ *   endLine   line shown at the end
+ *   label     accessible description of the film
+ *   credit    small caption under the film
+ */
+interface Props {
+  base: string;
+  from: string;
+  to: string;
+  switchAt: number;
+  endLine: string;
+  label: string;
+  credit?: string;
+}
+const { base, from, to, switchAt, endLine, label, credit } = Astro.props;
+---
+
+<figure class="hug" data-hug data-from={from} data-to={to} data-switch={switchAt}>
+  <div class="frame">
+    <video muted playsinline preload="none" poster={`${base}-poster.webp`} aria-label={label}>
+      <source src={`${base}-720.mp4`} type="video/mp4" media="(max-width: 900px)" />
+      <source src={`${base}-1080.mp4`} type="video/mp4" />
+    </video>
+    <span class="stamp" aria-hidden="true">
+      {from}
+    </span>
+    <p class="end">{endLine}</p>
+    <button class="again" type="button" aria-label="Play the film">
+      <span aria-hidden="true">▶</span>
+    </button>
+  </div>
+  {credit && <figcaption>{credit}</figcaption>}
+</figure>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-hug]')) {
+    const video = fig.querySelector('video')!;
+    const stamp = fig.querySelector<HTMLElement>('.stamp')!;
+    const again = fig.querySelector<HTMLButtonElement>('.again')!;
+    const switchAt = Number(fig.dataset.switch);
+
+    const play = () => {
+      fig.classList.remove('done', 'idle');
+      video.currentTime = 0;
+      void video.play().catch(() => fig.classList.add('idle'));
+    };
+
+    video.addEventListener('timeupdate', () => {
+      stamp.textContent = video.currentTime >= switchAt ? fig.dataset.to! : fig.dataset.from!;
+    });
+    video.addEventListener('ended', () => {
+      fig.classList.add('done');
+      again.setAttribute('aria-label', 'Watch the film again');
+      again.querySelector('span')!.textContent = '↻';
+    });
+    again.addEventListener('click', play);
+
+    if (reduce) {
+      fig.classList.add('idle');
+      continue;
+    }
+    // Start once, when most of the film is on screen.
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          play();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(fig);
+  }
+</script>
+
+<style>
+  .hug {
+    margin: 0 0 clamp(48px, 8vw, 96px);
+  }
+  .frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: var(--night);
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .stamp {
+    position: absolute;
+    right: clamp(12px, 2.5vw, 28px);
+    top: clamp(10px, 2vw, 24px);
+    padding: 4px 9px;
+    background: rgb(0 0 0 / 0.45);
+    color: var(--cream);
+    font: 500 clamp(12px, 1.4vw, 16px) / 1 var(--font-mono, monospace);
+    letter-spacing: 0.08em;
+  }
+  /* Last frame: the line in handwriting, then a replay button. */
+  .end {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--cream);
+    font: 500 clamp(40px, 8vw, 104px) / 1 var(--font-hand);
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 1.2s ease,
+      transform 1.2s ease;
+    pointer-events: none;
+  }
+  .done .end {
+    opacity: 1;
+    transform: none;
+  }
+  .again {
+    all: unset;
+    cursor: pointer;
+    position: absolute;
+    right: clamp(12px, 2.5vw, 28px);
+    bottom: clamp(12px, 2.5vw, 28px);
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--cream);
+    border-radius: 50%;
+    color: var(--cream);
+    font-size: 18px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .done .again,
+  .idle .again {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* Before it plays (reduced motion, or autoplay refused): a big play button. */
+  .idle .again {
+    inset: 0;
+    margin: auto;
+    width: 72px;
+    height: 72px;
+    font-size: 24px;
+    background: rgb(0 0 0 / 0.35);
+  }
+  .again:hover,
+  .again:focus-visible {
+    background: var(--cream);
+    color: var(--night);
+  }
+  figcaption {
+    margin-top: 10px;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--muted);
+  }
+</style>
