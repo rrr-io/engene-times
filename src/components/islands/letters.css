@@ -46,7 +46,7 @@
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(3, auto);
-  grid-auto-columns: 170px;
+  grid-auto-columns: 196px;
   gap: 14px;
   overflow-x: auto;
   overflow-y: hidden;
@@ -100,7 +100,8 @@
 }
 .lw-front {
   position: relative;
-  aspect-ratio: 4 / 3;
+  /* A real envelope's proportions (about C6), not a tall card. */
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   background: var(--crimson);
   color: var(--cream);
@@ -208,7 +209,7 @@
 @media (max-width: 560px) {
   .lw-strip {
     grid-template-rows: repeat(2, auto);
-    grid-auto-columns: 142px;
+    grid-auto-columns: 156px;
     gap: 10px;
   }
   .lw-arrows {

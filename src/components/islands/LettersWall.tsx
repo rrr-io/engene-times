@@ -139,28 +139,32 @@ export default function LettersWall({ letters: samples, issue }: Props) {
         if (!first) return setDealt(true);
         const px = el.clientWidth / 2 - first.offsetWidth / 2;
         const py = el.clientHeight / 2 - first.offsetHeight / 2;
-        const step = 85;
-        const spreadAt = cards.length * step + 450;
+        // Slow enough to see: each envelope drops onto the pile in turn, the
+        // pile rests a moment, then they glide out to their places.
+        const step = 200;
+        const drop = 650;
+        const spreadAt = (cards.length - 1) * step + drop + 700;
+        const spread = 1300;
         cards.forEach((c, i) => {
           const dx = px - (c.offsetLeft - el.scrollLeft);
           const dy = py - c.offsetTop;
           const r = ((i * 53) % 17) - 8;
           const delay = i * step;
-          const duration = spreadAt + 800 - delay;
+          const duration = spreadAt + spread - delay;
           const pile = `translate(${dx}px, ${dy}px) rotate(${r}deg)`;
           c.animate(
             [
-              { transform: `translate(${dx}px, ${dy - 90}px) rotate(${r * 2}deg)`, opacity: 0 },
-              { transform: pile, opacity: 1, offset: 380 / duration },
+              { transform: `translate(${dx}px, ${dy - 120}px) rotate(${r * 2}deg)`, opacity: 0 },
+              { transform: pile, opacity: 1, offset: drop / duration, easing: 'ease-in-out' },
               { transform: pile, opacity: 1, offset: (spreadAt - delay) / duration },
               { transform: 'none', opacity: 1 },
             ],
-            { duration, delay, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'backwards' },
+            { duration, delay, easing: 'cubic-bezier(0.25, 0.6, 0.3, 1)', fill: 'backwards' },
           );
         });
         setDealt(true);
       },
-      { threshold: 0.4 },
+      { threshold: 0.6 },
     );
     io.observe(el);
     return () => io.disconnect();
