@@ -28,6 +28,8 @@
   /* Type */
   --font-display: 'Instrument Serif', Georgia, serif;
   --font-body: 'Inter', system-ui, sans-serif;
+  /* Long reading text only (article paragraphs, interview answers). */
+  --font-text: 'Libre Baskerville', Baskerville, Georgia, serif;
   --font-mast: 'UnifrakturMaguntia', serif;
   --font-hand: 'Caveat', cursive;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;

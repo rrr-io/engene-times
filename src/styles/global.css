@@ -192,12 +192,22 @@ select {
 /* Paragraphs keep a comfortable line length but start on the same left edge
    as every other block (the left edge of .wrap). */
 .feature-body > p:not(.bleed) {
-  font-size: 18px;
+  font-size: 17px;
   box-sizing: content-box;
-  max-width: 64ch;
+  max-width: 60ch;
   padding-inline: 0;
   margin-left: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
   margin-right: var(--gutter);
+}
+/* Long reading text in Libre Baskerville: article paragraphs and lists.
+   Titles, labels, buttons and everything else stay in Instrument Serif / Inter.
+   Baskerville is wide, so it runs a size smaller with a little more leading. */
+.feature-body > p:not(.bleed),
+.feature-body > ul:not(.bleed),
+.feature-body > ol:not(.bleed),
+.feature-body > blockquote:not(.bleed) {
+  font-family: var(--font-text);
+  line-height: 1.8;
 }
 
 @media (prefers-reduced-motion: reduce) {

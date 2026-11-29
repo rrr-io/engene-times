@@ -224,8 +224,9 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
   }
   /* Only the answer paragraphs: pull quotes and letters keep their own sizes. */
   .body > :global(p) {
-    font-size: 18px;
-    line-height: 1.7;
+    font-family: var(--font-text);
+    font-size: 17px;
+    line-height: 1.8;
     margin: 0 0 1.1em;
   }
   .body > :global(.q:first-child) {
