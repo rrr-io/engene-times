@@ -1,7 +1,8 @@
 /**
  * Binder — React island for the Collection page.
  *
- * Shows every inclusion of an issue. Unlocked cards flip on tap; locked cards
+ * Shows every inclusion of an issue. Unlocked cards flip on tap (photocards
+ * start face down, showing their back, like in a real binder); locked cards
  * link to the feature that hides them. Progress comes from localStorage via
  * scripts/store.ts and updates live if an unlock happens in another tab.
  */
@@ -25,6 +26,8 @@ export interface BinderItem {
   light?: boolean;
   /** Front photo (already base-path aware). */
   image?: string;
+  /** Sticker artwork (already base-path aware). */
+  art?: string;
   /** Printed number, e.g. "03 / 06". */
   number?: string;
   back?: 'mama-2026';
@@ -118,9 +121,13 @@ export default function Binder({ items, issueTitle }: Props) {
   }, []);
 
   const count = items.filter((i) => unlocked.has(i.id)).length;
+  const groups = [
+    { key: 'photocards', title: 'Photocards', items: items.filter((i) => i.kind === 'Photocard') },
+    { key: 'stickers', title: 'Stickers', items: items.filter((i) => i.kind !== 'Photocard') },
+  ].filter((g) => g.items.length > 0);
   // Unlocked photocards, in binder order: what the viewer shows.
   const viewable = items
-    .filter((i) => unlocked.has(i.id) && i.image)
+    .filter((i) => unlocked.has(i.id) && i.image && i.kind === 'Photocard')
     .map((i) => ({
       id: i.id,
       label: i.label,
@@ -199,99 +206,113 @@ export default function Binder({ items, issueTitle }: Props) {
       </div>
 
       <p className="bd-hint" aria-hidden={learned}>
-        <span aria-hidden="true">↻</span> Tap a card to see its back
+        <span aria-hidden="true">↻</span> Tap a card to turn it over
       </p>
 
-      <div className={`bd-grid${learned ? '' : ' teach'}`}>
-        {items.map((it) =>
-          unlocked.has(it.id) ? (
-            <div key={it.id} className="bd-slot">
-              <button
-                type="button"
-                className={`bd-card${it.light ? ' light' : ''}${flipped.has(it.id) ? ' flip' : ''}`}
-                aria-label={`${it.label} ${it.kind}, tap to flip`}
-                onClick={() => flip(it.id)}
-              >
-                <span className="bd-flipbadge" aria-hidden="true">
-                  ↻ Flip
-                </span>
-                <span className="bd-in">
-                  {it.image ? (
-                    <span className="bd-f photo">
-                      <img
-                        src={it.image}
-                        alt={`${it.label} holding the 2026 MAMA trophies`}
-                        loading="lazy"
-                      />
-                      <span className="ph-label">
-                        <strong>{it.label}</strong>
-                        <small>MAMA 2026 · {it.number}</small>
-                      </span>
+      {/* Photocards and stickers in two separate sheets of the binder. */}
+      {groups.map((g) => (
+        <section key={g.title} className="bd-group" aria-labelledby={`bd-${g.key}`}>
+          <h2 id={`bd-${g.key}`} className="bd-group-head">
+            <span className="serif">{g.title}</span>
+            <small>
+              {g.items.filter((i) => unlocked.has(i.id)).length} / {g.items.length}
+            </small>
+          </h2>
+          <div className={`bd-grid${learned ? '' : ' teach'}`}>
+            {g.items.map((it) =>
+              unlocked.has(it.id) ? (
+                <div key={it.id} className="bd-slot">
+                  <button
+                    type="button"
+                    className={`bd-card${it.light ? ' light' : ''}${
+                      // Photocards show their back until tapped; other cards their front.
+                      (it.image ? !flipped.has(it.id) : flipped.has(it.id)) ? ' flip' : ''
+                    }`}
+                    aria-label={`${it.label} ${it.kind}, tap to flip`}
+                    onClick={() => flip(it.id)}
+                  >
+                    <span className="bd-flipbadge" aria-hidden="true">
+                      ↻ Flip
                     </span>
-                  ) : (
-                    <span className="bd-f">
-                      <small>{it.kind}</small>
-                      <span className="bd-face">{it.face}</span>
-                      <span>
-                        <strong>{it.label}</strong>
-                        <br />
-                        <small>Engene Times</small>
-                      </span>
+                    <span className="bd-in">
+                      {it.image ? (
+                        <span className="bd-f photo">
+                          <img
+                            src={it.image}
+                            alt={`${it.label} holding the 2026 MAMA trophies`}
+                            loading="lazy"
+                          />
+                        </span>
+                      ) : (
+                        <span className="bd-f">
+                          <small>{it.kind}</small>
+                          {it.art ? (
+                            <img className="bd-art" src={it.art} alt={it.label} loading="lazy" />
+                          ) : (
+                            <span className="bd-face">{it.face}</span>
+                          )}
+                          <span>
+                            <strong>{it.label}</strong>
+                            <br />
+                            <small>Engene Times</small>
+                          </span>
+                        </span>
+                      )}
+                      {it.back === 'mama-2026' ? (
+                        <MamaBack item={it} />
+                      ) : (
+                        <span className="bd-b">
+                          <span className="bd-mast">ET</span>
+                          <small>
+                            ILY, ENHYPEN.
+                            <br />
+                            Our home.
+                          </small>
+                        </span>
+                      )}
                     </span>
+                  </button>
+                  {it.image && (
+                    <button
+                      type="button"
+                      className="bd-view"
+                      onClick={() => openViewer(it.id)}
+                      aria-label={`View ${it.label} photocard in 3D`}
+                    >
+                      3D
+                    </button>
                   )}
-                  {it.back === 'mama-2026' ? (
-                    <MamaBack item={it} />
-                  ) : (
-                    <span className="bd-b">
-                      <span className="bd-mast">ET</span>
-                      <small>
-                        ILY, ENHYPEN.
-                        <br />
-                        Our home.
-                      </small>
-                    </span>
-                  )}
-                </span>
-              </button>
-              {it.image && (
-                <button
-                  type="button"
-                  className="bd-view"
-                  onClick={() => openViewer(it.id)}
-                  aria-label={`View ${it.label} photocard in 3D`}
+                </div>
+              ) : it.comingSoon ? (
+                <span
+                  key={it.id}
+                  className="bd-card locked soon"
+                  aria-label={`${it.label} ${it.kind}: interview coming soon`}
                 >
-                  3D
-                </button>
-              )}
-            </div>
-          ) : it.comingSoon ? (
-            <span
-              key={it.id}
-              className="bd-card locked soon"
-              aria-label={`${it.label} ${it.kind}: interview coming soon`}
-            >
-              <span>
-                {it.kind} {it.number && `· ${it.number}`}
-              </span>
-              <strong>{it.label}</strong>
-              <span>Interview coming soon</span>
-            </span>
-          ) : (
-            <a
-              key={it.id}
-              className="bd-card locked"
-              href={it.href}
-              aria-label={`Locked ${it.kind}. Read ${it.from} to unlock`}
-            >
-              <span>
-                {it.kind} {it.number && `· ${it.number}`}
-              </span>
-              <strong>Locked</strong>
-              <span>Read {it.from}</span>
-            </a>
-          ),
-        )}
-      </div>
+                  <span>
+                    {it.kind} {it.number && `· ${it.number}`}
+                  </span>
+                  <strong>{it.label}</strong>
+                  <span>Interview coming soon</span>
+                </span>
+              ) : (
+                <a
+                  key={it.id}
+                  className="bd-card locked"
+                  href={it.href}
+                  aria-label={`Locked ${it.kind}. Read ${it.from} to unlock`}
+                >
+                  <span>
+                    {it.kind} {it.number && `· ${it.number}`}
+                  </span>
+                  <strong>Locked</strong>
+                  <span>Read {it.from}</span>
+                </a>
+              ),
+            )}
+          </div>
+        </section>
+      ))}
 
       {viewing !== null && viewable.length > 0 && (
         <Suspense fallback={<div className="pv-wait">Opening the viewer…</div>}>

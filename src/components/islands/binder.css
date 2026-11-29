@@ -123,26 +123,6 @@
   height: 100%;
   object-fit: cover;
 }
-.ph-label {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 28px 12px 10px;
-  display: grid;
-  gap: 2px;
-  color: #fff;
-  background: linear-gradient(transparent, rgb(0 0 0 / 0.65));
-}
-.ph-label strong {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 20px;
-  line-height: 1;
-}
-.ph-label small {
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  opacity: 0.9;
-}
 
 /* ---------- MAMA 2026 back: a quiet night sky (MAMA's space theme) ---------- */
 /* Sizes use cqw (card width, not cqi: inside the vertical text cqi would follow
@@ -269,8 +249,7 @@
   pointer-events: none;
   transition: opacity 0.3s;
 }
-.bd-grid:not(.teach) .bd-flipbadge,
-.bd-card.flip .bd-flipbadge {
+.bd-grid:not(.teach) .bd-flipbadge {
   opacity: 0;
 }
 .bd-hint {
@@ -288,6 +267,10 @@
 .bd-grid.teach .bd-slot:first-of-type .bd-in {
   animation: bd-peek 2.4s ease-in-out 0.8s 2;
 }
+/* Photocards start face down: the peek starts from the back. */
+.bd-grid.teach .bd-slot:first-of-type .bd-card.flip .bd-in {
+  animation-name: bd-peek-back;
+}
 @keyframes bd-peek {
   0%,
   60%,
@@ -296,6 +279,16 @@
   }
   30% {
     transform: rotateY(-28deg);
+  }
+}
+@keyframes bd-peek-back {
+  0%,
+  60%,
+  100% {
+    transform: rotateY(180deg);
+  }
+  30% {
+    transform: rotateY(152deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -340,4 +333,32 @@
   background: var(--paper);
   color: var(--muted);
   font-size: 14px;
+}
+
+/* Sticker artwork on the light card. */
+.bd-art {
+  width: 108%;
+  margin-inline: -4%;
+  height: auto;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.15));
+}
+
+/* ---------- groups: photocards and stickers ---------- */
+.bd-group + .bd-group {
+  margin-top: 36px;
+}
+.bd-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 14px;
+  font-weight: 400;
+}
+.bd-group-head .serif {
+  font-size: clamp(28px, 3.4vw, 40px);
+  line-height: 1;
+}
+.bd-group-head small {
+  font: 600 14px var(--font-body);
+  color: var(--muted);
 }

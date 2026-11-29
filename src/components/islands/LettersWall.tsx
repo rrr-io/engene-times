@@ -1,8 +1,12 @@
 /**
  * LettersWall — React island for the "ILY, ENHYPEN." feature.
  *
- * - Shows sealed envelopes (flap, wax seal, "Tap to open"); tapping one pulls
- *   the letter out of its envelope, tapping again folds it back.
+ * - Sealed envelopes (flap, wax seal) in a compact band of 3 rows (2 on
+ *   phones) that scrolls sideways, so the page stays short however many
+ *   letters arrive. Vertical scrolling is never captured: on phones you swipe
+ *   the band sideways, on computers you use the arrows (or a trackpad).
+ * - Tapping an envelope opens the letter in a reader on top of the page, with
+ *   previous / next to read them one after another.
  * - The wall shows the letters approved by the editors (GET /api/letters).
  *   Until the first one is approved it shows the sample letters from the MDX.
  * - "Write your own" sends the letter to the editors (POST
@@ -11,7 +15,7 @@
  *
  * React escapes text by default, so reader input can never inject markup.
  */
-import { useEffect, useState, type SyntheticEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { API_BASE, postJSON } from '../../lib/api';
 import { KEY_LETTERS, readJSON, writeJSON } from '../../scripts/store';
 import './letters.css';
@@ -61,7 +65,10 @@ const Seal = () => (
 export default function LettersWall({ letters: samples, issue }: Props) {
   const [approved, setApproved] = useState<(Letter & { id: number })[]>([]);
   const [mine, setMine] = useState<MyLetter[]>([]);
-  const [open, setOpen] = useState<Set<string>>(new Set());
+  const [reading, setReading] = useState<number | null>(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+  const strip = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState('');
   const [text, setText] = useState('');
   const [trap, setTrap] = useState(''); // honeypot, see the hidden field below
@@ -103,12 +110,33 @@ export default function LettersWall({ letters: samples, issue }: Props) {
     ...wall,
   ];
 
-  const toggle = (key: string) =>
-    setOpen((prev) => {
-      const next = new Set(prev);
-      next.has(key) ? next.delete(key) : next.add(key);
-      return next;
+  // Which ends of the band are reached (to show or hide the arrows and fades).
+  const measure = useCallback(() => {
+    const el = strip.current;
+    if (!el) return;
+    setEdges({
+      start: el.scrollLeft < 8,
+      end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8,
     });
+  }, []);
+  useEffect(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [measure, all.length]);
+  const page = (dir: number) =>
+    strip.current?.scrollBy({ left: dir * strip.current.clientWidth * 0.85, behavior: 'smooth' });
+
+  // Reader: a native <dialog> (focus trap, Esc to close, page stays put).
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (reading !== null && !d.open) d.showModal();
+    if (reading === null && d.open) d.close();
+  }, [reading]);
+  const current = reading !== null ? all[reading] : null;
+  const step = (dir: number) =>
+    setReading((r) => (r === null ? r : (r + dir + all.length) % all.length));
 
   const submit = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -127,7 +155,7 @@ export default function LettersWall({ letters: samples, issue }: Props) {
       const saved = [{ id, from, text: body }, ...mine];
       writeJSON(KEY_LETTERS, saved);
       setMine(saved);
-      setOpen(new Set([`m${id}`]));
+      setReading(0);
       setName('');
       setText('');
       setNote(
@@ -142,46 +170,96 @@ export default function LettersWall({ letters: samples, issue }: Props) {
 
   return (
     <>
-      <div className="lw-grid">
-        {all.map((l) => {
-          const isOpen = open.has(l.key);
+      <div className="lw-bar">
+        <p className="lw-total">
+          {all.length} {all.length === 1 ? 'letter' : 'letters'}
+        </p>
+        <div className="lw-arrows">
+          <button
+            type="button"
+            onClick={() => page(-1)}
+            disabled={edges.start}
+            aria-label="Previous letters"
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            onClick={() => page(1)}
+            disabled={edges.end}
+            aria-label="More letters"
+          >
+            →
+          </button>
+        </div>
+      </div>
+
+      <div
+        className={`lw-strip${edges.start ? '' : ' fade-start'}${edges.end ? '' : ' fade-end'}`}
+        ref={strip}
+        onScroll={measure}
+        role="list"
+        aria-label="Letters for ENHYPEN"
+      >
+        {all.map((l, i) => {
           const who = `${l.from}${l.tag ? ` · ${l.tag}` : ''}`;
           return (
             <button
               key={l.key}
+              role="listitem"
               type="button"
-              className={`lw-env${isOpen ? ' open' : ''}`}
-              aria-expanded={isOpen}
-              aria-label={isOpen ? undefined : `Sealed letter from ${who}. Open it`}
-              onClick={() => toggle(l.key)}
+              className="lw-env"
+              aria-label={`Letter from ${who}. Open it`}
+              onClick={() => setReading(i)}
             >
-              {isOpen ? (
-                <>
-                  {/* Open: the letter pulled out of its envelope. */}
-                  <span className="lw-sheet">
-                    <span className="lw-msg">{l.text}</span>
-                    <small>— {who}</small>
-                  </span>
-                  <span className="lw-pocket" aria-hidden="true">
-                    <span className="lw-hint">Tap to fold it back</span>
-                  </span>
-                </>
-              ) : (
-                /* Closed: an envelope with flap, wax seal and a hint. */
-                <span className="lw-front" aria-hidden="true">
-                  <span className="lw-fold" />
-                  <span className="lw-flap" />
-                  <span className="lw-seal">
-                    <Seal />
-                  </span>
-                  <span className="lw-from">From {who}</span>
-                  <span className="lw-hint">Tap to open</span>
+              <span className="lw-front" aria-hidden="true">
+                <span className="lw-fold" />
+                <span className="lw-flap" />
+                <span className="lw-seal">
+                  <Seal />
                 </span>
-              )}
+                <span className="lw-from">{l.from}</span>
+                {l.tag && <span className="lw-tag">{l.tag}</span>}
+              </span>
             </button>
           );
         })}
       </div>
+      <p className="lw-help">Swipe for more letters →</p>
+
+      <dialog
+        ref={dialog}
+        className="lw-reader"
+        aria-label="Letter"
+        onClose={() => setReading(null)}
+        onClick={(e) => e.target === e.currentTarget && setReading(null)}
+      >
+        {current && (
+          <div className="lw-reader-in">
+            <div className="lw-sheet">
+              <span className="lw-msg">{current.text}</span>
+              <small>
+                — {current.from}
+                {current.tag ? ` · ${current.tag}` : ''}
+              </small>
+            </div>
+            <div className="lw-reader-nav">
+              <button type="button" onClick={() => step(-1)} aria-label="Previous letter">
+                ←
+              </button>
+              <span>
+                {(reading ?? 0) + 1} / {all.length}
+              </span>
+              <button type="button" onClick={() => step(1)} aria-label="Next letter">
+                →
+              </button>
+              <button type="button" className="lw-close" onClick={() => setReading(null)}>
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
 
       <div className="lw-write">
         <div>

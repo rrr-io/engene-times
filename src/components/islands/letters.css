@@ -1,9 +1,81 @@
 /* Styles for LettersWall.tsx (imported by the island). */
-.lw-grid {
+/* ---- The band: 3 rows of small envelopes that scrolls sideways ---- */
+.lw-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.lw-total {
+  margin: 0;
+  font-weight: 600;
+}
+.lw-arrows {
+  display: flex;
+  gap: 8px;
+}
+.lw-arrows button,
+.lw-reader-nav button {
+  all: unset;
+  cursor: pointer;
+  width: 42px;
+  height: 42px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  gap: 28px 22px;
-  align-items: start;
+  place-items: center;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  font-size: 18px;
+}
+.lw-arrows button:hover:not(:disabled),
+.lw-reader-nav button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.lw-arrows button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.lw-arrows button:focus-visible,
+.lw-reader-nav button:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+.lw-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, auto);
+  grid-auto-columns: 170px;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  padding: 6px 2px 14px;
+  /* The edges fade where more letters are hidden. */
+  --fs: 0px;
+  --fe: 0px;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--fs),
+    #000 calc(100% - var(--fe)),
+    transparent
+  );
+}
+.lw-strip.fade-start {
+  --fs: 48px;
+}
+.lw-strip.fade-end {
+  --fe: 48px;
+}
+.lw-strip > .lw-env {
+  scroll-snap-align: start;
+}
+.lw-help {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 /* ---- Closed: an envelope ---- */
 .lw-env {
@@ -18,7 +90,7 @@
   outline: 3px solid var(--red);
   outline-offset: 4px;
 }
-.lw-env:not(.open):hover {
+.lw-env:hover {
   transform: translateY(-3px);
 }
 .lw-front {
@@ -53,8 +125,8 @@
   position: absolute;
   left: 50%;
   top: 54%;
-  width: 58px;
-  height: 58px;
+  width: 38px;
+  height: 38px;
   translate: -50% -50%;
   transition: rotate 0.3s;
 }
@@ -66,39 +138,37 @@
 .lw-env:hover .lw-seal {
   rotate: -12deg;
 }
-.lw-from {
+.lw-from,
+.lw-tag {
   position: absolute;
-  inset: auto 14px 12px;
+  inset-inline: 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: center;
-  font-size: 13px;
+}
+.lw-from {
+  bottom: 8px;
+  font-size: 12px;
   font-weight: 600;
 }
-.lw-front .lw-hint {
-  position: absolute;
-  left: 50%;
-  top: 70%;
-  translate: -50% 0;
-  padding: 4px 10px;
-  border: 1px solid rgb(242 238 230 / 0.6);
-  border-radius: 99px;
-  font-size: 11px;
-  font-weight: 600;
+/* "waiting for approval" on the reader's own letters */
+.lw-tag {
+  top: 6px;
+  font-size: 9px;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  white-space: nowrap;
+  opacity: 0.85;
 }
 
-/* ---- Open: the letter pulled out, envelope pocket below ---- */
+/* ---- Reader: the letter on lined paper, in a dialog ---- */
 .lw-sheet {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin: 0 12px;
-  padding: 22px 22px 46px;
+  padding: clamp(22px, 4vw, 36px);
   background:
     repeating-linear-gradient(
       to bottom,
@@ -127,25 +197,6 @@
   font-size: 21px;
   color: var(--crimson);
 }
-.lw-pocket {
-  position: relative;
-  z-index: 1;
-  height: 70px;
-  margin-top: -34px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 10px;
-  background: var(--crimson);
-  color: var(--cream);
-  clip-path: polygon(0 0, 50% 48%, 100% 0, 100% 100%, 0 100%);
-}
-.lw-pocket .lw-hint {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
 .lw-write {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
@@ -158,10 +209,20 @@
   font-size: 24px !important;
 }
 
-/* Phones: one envelope per row, so make them wider than tall. */
+/* Phones: 2 rows of slightly smaller envelopes; swipe for more. */
 @media (max-width: 560px) {
-  .lw-front {
-    aspect-ratio: 16 / 9;
+  .lw-strip {
+    grid-template-rows: repeat(2, auto);
+    grid-auto-columns: 142px;
+    gap: 10px;
+  }
+  .lw-arrows {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .lw-help {
+    display: none;
   }
 }
 
@@ -184,4 +245,44 @@
   width: 1px !important;
   height: 1px !important;
   opacity: 0;
+}
+
+.lw-reader {
+  width: min(92vw, 520px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.lw-reader::backdrop {
+  background: rgb(20 20 20 / 0.72);
+}
+.lw-reader-in {
+  display: grid;
+  gap: 16px;
+}
+.lw-reader .lw-sheet {
+  max-height: 70vh;
+  overflow-y: auto;
+  transform: rotate(-0.6deg);
+  box-shadow: 0 24px 40px -20px rgb(0 0 0 / 0.5);
+}
+.lw-reader-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--cream);
+  font-weight: 600;
+}
+.lw-reader-nav button {
+  border-color: var(--cream);
+  color: var(--cream);
+}
+.lw-reader-nav .lw-close {
+  width: auto;
+  padding: 0 16px;
+  border-radius: 0;
+  font-size: 14px;
+  margin-left: 8px;
 }

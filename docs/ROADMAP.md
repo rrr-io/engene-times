@@ -4,9 +4,10 @@
 
 - Quotes, letters, spotlight answers, team names and gallery pieces are
   samples, marked with `<Sample>` notes.
-- Photocards, stickers and the wallpaper show text/symbol faces until the
-  designers deliver the PNGs (see `ASSET_GUIDELINES.md`); then add an image
-  field to `src/data/inclusions.ts` and render it in `Binder.tsx`.
+- Issue 01 inclusions: the six MAMA 2026 photocards and the Developer's Note
+  sticker have real artwork. The "6th anniversary" photocard (ILY, ENHYPEN.)
+  still shows a placeholder: add `image` in `src/data/inclusions.ts` when the
+  artwork is ready (stickers use `art`, a transparent PNG/WebP).
 - Gallery artwork uses generated patterns (`pattern:` in the MDX) until real
   pieces exist.
 

@@ -17,6 +17,7 @@ const items: BinderItem[] = inclusionsFor(issue.id).map((i) => ({
   light: i.light,
   href: url(`issues/${issue.id}#${i.anchor}`),
   image: i.image ? url(i.image) : undefined,
+  art: i.art ? url(i.art) : undefined,
   number: i.number,
   back: i.back,
   effect: i.effect,
