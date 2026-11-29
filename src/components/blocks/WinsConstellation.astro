@@ -1,0 +1,673 @@
+---
+/**
+ * WinsConstellation — "A constellation of wins": every ceremony award as a
+ * small square, one row per year, oldest first; awards of the same night
+ * sit together. (Music show wins have their own strip, MusicShowWins,
+ * right before it.) The daesang (grand prizes)
+ * are gold points of light with a slow glow (a star marks them even
+ * without motion). The early rows are short, the recent ones dense.
+ *
+ *   <WinsConstellation />
+ *
+ * - Mouse: rest on a square for its card (date, ceremony, award, album).
+ *   If an award ever gets a `video`, the card shows its thumbnail and a
+ *   click (or "Watch the moment" on touch) plays it.
+ * - Touch: tap a square for its card. Nothing is tied to dragging the
+ *   finger, so the page scrolls as usual.
+ * - Keyboard: every square is a button; focus shows the card, Enter opens
+ *   the clip.
+ * - "Explore as a list" opens the same trophies as a plain list.
+ * - Reduced motion: no glow pulse.
+ *
+ * Data: AWARDS in src/data/wins.ts.
+ */
+import { AWARDS } from '../../data/wins';
+import Icon from '../ui/Icon.astro';
+
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const long = (d: string) => {
+  const [y, m, day] = d.split('-');
+  return `${+day} ${MONTHS[+m - 1]} ${y}`;
+};
+type Trophy = (typeof AWARDS)[number] & { video?: string };
+const TROPHIES: Trophy[] = AWARDS;
+const years = [...new Set(TROPHIES.map((t) => t.date.slice(0, 4)))];
+/** Per year, clusters of trophies won the same day at the same event. */
+const rows = years.map((y) => {
+  const list = TROPHIES.filter((t) => t.date.startsWith(y));
+  const clusters: Trophy[][] = [];
+  for (const t of list) {
+    const c = clusters[clusters.length - 1];
+    if (c && c[0].date === t.date && c[0].event === t.event) c.push(t);
+    else clusters.push([t]);
+  }
+  return { year: y, count: list.length, clusters };
+});
+const daesang = TROPHIES.filter((t) => t.daesang).length;
+let n = 0;
+---
+
+<section class="cst bleed" data-cst aria-labelledby="cst-title">
+  <div class="wrap">
+    <p class="kicker">Awards</p>
+    <h3 class="serif" id="cst-title">
+      A constellation of wins
+    </h3>
+    <p class="sum">
+      <b>{TROPHIES.length}</b> awards · {daesang} daesang · {years[0]}–{years[years.length - 1]}
+    </p>
+    <ul class="legend" aria-label="Legend">
+      <li>
+        <i class="sw award"></i> Award
+      </li>
+      <li>
+        <i class="sw gold">
+          <Icon name="star" />
+        </i>{' '}
+        Daesang
+      </li>
+    </ul>
+
+    <ol class="years">
+      {rows.map((r) => (
+        <li class="yr">
+          <span class="y">
+            <span class="serif">{r.year}</span>
+            <span class="c">{r.count}</span>
+          </span>
+          <span class="cells">
+            {r.clusters.map((c) => (
+              <span class="cl">
+                {c.map((t) => {
+                  const i = n++;
+                  return (
+                    <button
+                      type="button"
+                      class:list={['cell', 'award', { gold: t.daesang, clip: t.video }]}
+                      data-i={i}
+                      data-date={long(t.date)}
+                      data-event={t.event}
+                      data-award={t.award}
+                      data-work={t.work}
+                      data-video={t.video}
+                      data-daesang={t.daesang ? '1' : undefined}
+                      aria-label={`${long(t.date)}, ${t.event}: ${t.award}${t.work ? `, ${t.work}` : ''}${t.daesang ? ', daesang' : ''}`}
+                    >
+                      {t.daesang && <Icon name="star" />}
+                    </button>
+                  );
+                })}
+              </span>
+            ))}
+          </span>
+        </li>
+      ))}
+    </ol>
+
+    <details class="list">
+      <summary>Explore as a list</summary>
+      {rows.map((r) => (
+        <div class="ly">
+          <h4 class="serif">{r.year}</h4>
+          <ul>
+            {r.clusters.flat().map((t) => (
+              <li class:list={{ gold: t.daesang }}>
+                <span class="ld">{t.date.split('-').reverse().join('.')}</span>
+                <span class="le">{t.event}</span>
+                <span class="la">
+                  {t.daesang && <Icon name="star" />}
+                  {t.award}
+                  {t.work && <em> · {t.work}</em>}
+                </span>
+                {t.video && (
+                  <a
+                    href={`https://www.youtube.com/watch?v=${t.video}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Watch <Icon name="out" />
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </details>
+  </div>
+
+  <div class="card" data-cst-card role="status" hidden>
+    <p class="cd" data-cst-meta></p>
+    <p class="serif ca" data-cst-award></p>
+    <p class="cw" data-cst-work></p>
+    <p class="cg" data-cst-gold hidden>
+      <Icon name="star" /> Daesang
+    </p>
+    <span class="thumb" data-cst-thumb hidden>
+      <img alt="" width="480" height="360" />
+    </span>
+    <button type="button" class="watch" data-cst-watch hidden>
+      <Icon name="play" /> Watch the moment
+    </button>
+  </div>
+
+  <dialog class="player" data-cst-player aria-label="Clip">
+    <div class="player-in">
+      <div class="screen" data-cst-screen></div>
+      <div class="bar">
+        <p class="pcap" data-cst-caption></p>
+        <button type="button" data-cst-close>
+          Close
+        </button>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cst]').forEach((root) => {
+    const cells = Array.from(root.querySelectorAll<HTMLButtonElement>('.cell'));
+    const card = root.querySelector<HTMLElement>('[data-cst-card]')!;
+    const $ = (k: string) => card.querySelector<HTMLElement>(`[data-cst-${k}]`)!;
+    const thumb = $('thumb');
+    const img = thumb.querySelector('img')!;
+    const watch = $('watch') as HTMLButtonElement;
+    const player = root.querySelector<HTMLDialogElement>('[data-cst-player]')!;
+    const screen = root.querySelector<HTMLElement>('[data-cst-screen]')!;
+    const touch = matchMedia('(hover: none)');
+    let shown: HTMLButtonElement | null = null;
+    let hideTimer = 0;
+
+    const open = (cell: HTMLButtonElement) => {
+      const id = cell.dataset.video;
+      if (!id) return;
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.title = 'Clip';
+      screen.replaceChildren(f);
+      root.querySelector('[data-cst-caption]')!.textContent =
+        `${cell.dataset.work} · ${cell.dataset.event} · ${cell.dataset.date}`;
+      hide();
+      player.showModal();
+    };
+
+    const place = (cell: HTMLButtonElement) => {
+      if (touch.matches) {
+        card.style.left = card.style.top = '';
+        return;
+      }
+      const r = cell.getBoundingClientRect();
+      const w = card.offsetWidth;
+      const h = card.offsetHeight;
+      let x = r.left + r.width / 2 - w / 2;
+      x = Math.max(12, Math.min(innerWidth - w - 12, x));
+      let y = r.top - h - 10;
+      if (y < 70) y = r.bottom + 10;
+      card.style.left = `${x}px`;
+      card.style.top = `${y}px`;
+    };
+
+    const show = (cell: HTMLButtonElement) => {
+      clearTimeout(hideTimer);
+      shown?.classList.remove('on');
+      shown = cell;
+      cell.classList.add('on');
+      const d = cell.dataset;
+      $('meta').textContent = `${d.date} · ${d.event}`;
+      $('award').textContent = d.award ?? '';
+      $('work').textContent = d.work ?? '';
+      $('work').hidden = !d.work;
+      $('gold').hidden = !d.daesang;
+      thumb.hidden = !d.video;
+      watch.hidden = !d.video;
+      if (d.video) img.src = `https://i.ytimg.com/vi/${d.video}/hqdefault.jpg`;
+      card.hidden = false;
+      card.classList.toggle('gold', !!d.daesang);
+      place(cell);
+    };
+    const hide = () => {
+      card.hidden = true;
+      shown?.classList.remove('on');
+      shown = null;
+    };
+    const hideSoon = () => {
+      hideTimer = window.setTimeout(hide, 160);
+    };
+
+    cells.forEach((cell) => {
+      cell.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') show(cell);
+      });
+      cell.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'mouse') hideSoon();
+      });
+      cell.addEventListener('focus', () => show(cell));
+      cell.addEventListener('click', (e) => {
+        // Mouse or keyboard: straight to the clip. Touch: first the card.
+        const viaTouch = (e as PointerEvent).pointerType === 'touch' || touch.matches;
+        if (!viaTouch && cell.dataset.video) open(cell);
+        else if (shown === cell && !card.hidden && !viaTouch) hide();
+        else show(cell);
+      });
+    });
+    card.addEventListener('pointerenter', () => clearTimeout(hideTimer));
+    card.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') hideSoon();
+    });
+    watch.addEventListener('click', () => shown && open(shown));
+    document.addEventListener('pointerdown', (e) => {
+      const t = e.target as Node;
+      if (!card.hidden && !card.contains(t) && !(t as HTMLElement).closest?.('.cell')) hide();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !card.hidden) hide();
+    });
+    addEventListener('scroll', () => !touch.matches && !card.hidden && hide(), { passive: true });
+    root.querySelector('[data-cst-close]')?.addEventListener('click', () => player.close());
+    player.addEventListener('click', (e) => e.target === player && player.close());
+    player.addEventListener('close', () => screen.replaceChildren());
+  });
+</script>
+
+<style>
+  .cst {
+    --show: #a3122a;
+    --award: #e2566b;
+    --gold: #f2c45c;
+    color-scheme: dark;
+    background: var(--night);
+    color: var(--ink);
+    padding-block: clamp(32px, 4vw, 56px) clamp(24px, 3vw, 40px);
+  }
+  .kicker {
+    margin: 0;
+    font: 600 12px/1 var(--font-body);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+  h3 {
+    margin: 10px 0 0;
+    font-size: clamp(34px, 4.4vw, 60px);
+    font-weight: 400;
+    line-height: 0.95;
+  }
+  .sum {
+    margin: 12px 0 0;
+    font: 500 13px/1.5 var(--font-mono);
+    color: var(--muted);
+  }
+  .sum b {
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .legend {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sw {
+    display: inline-grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+  .sw.show {
+    background: var(--show);
+  }
+  .sw.award {
+    background: var(--award);
+  }
+  .sw.gold {
+    background: var(--gold);
+    color: #3a2a05;
+    font-size: 10px;
+    box-shadow: 0 0 8px 1px rgb(242 196 92 / 0.6);
+  }
+
+  .years {
+    list-style: none;
+    margin: clamp(20px, 3vw, 32px) 0 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .yr {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .y {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .y .serif {
+    font-size: 24px;
+  }
+  .y .c {
+    font: 500 11px/1 var(--font-mono);
+    color: var(--muted);
+  }
+  .cells {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .cl {
+    display: flex;
+    gap: 4px;
+  }
+  .cell {
+    --s: clamp(18px, 1.7vw, 24px);
+    display: grid;
+    place-items: center;
+    width: var(--s);
+    height: var(--s);
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: calc(var(--s) * 0.55);
+    transition:
+      transform 0.15s,
+      box-shadow 0.2s;
+  }
+  .cell.show {
+    background: var(--show);
+  }
+  .cell.award {
+    background: var(--award);
+  }
+  /* A small notch on the squares that have a clip. */
+  .cell.clip::after {
+    content: '';
+    width: 30%;
+    height: 30%;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.55);
+  }
+  .cell.gold {
+    background: var(--gold);
+    color: #3a2a05;
+    box-shadow:
+      0 0 6px 1px rgb(242 196 92 / 0.75),
+      0 0 18px 4px rgb(242 196 92 / 0.35);
+    animation: cst-glow 4.5s ease-in-out infinite;
+  }
+  .cell.gold.clip::after {
+    display: none;
+  }
+  .cell:hover,
+  .cell:focus-visible,
+  .cell.on {
+    transform: scale(1.25);
+    outline: 2px solid var(--cream);
+    outline-offset: 2px;
+    z-index: 1;
+  }
+  @keyframes cst-glow {
+    50% {
+      box-shadow:
+        0 0 10px 2px rgb(242 196 92 / 0.95),
+        0 0 30px 8px rgb(242 196 92 / 0.45);
+    }
+  }
+
+  /* The card: next to the square on computers, a sheet at the bottom on phones. */
+  .card {
+    position: fixed;
+    z-index: 70;
+    width: 270px;
+    padding: 14px 16px 16px;
+    border-radius: 10px;
+    background: #1e1e20;
+    color: var(--cream);
+    border: 1px solid rgb(242 238 230 / 0.14);
+    box-shadow: 0 20px 50px -18px rgb(0 0 0 / 0.7);
+    display: grid;
+    gap: 6px;
+  }
+  .card[hidden] {
+    display: none;
+  }
+  .card.gold {
+    border-color: rgb(242 196 92 / 0.6);
+    box-shadow:
+      0 0 24px -4px rgb(242 196 92 / 0.45),
+      0 20px 50px -18px rgb(0 0 0 / 0.7);
+  }
+  .card p {
+    margin: 0;
+  }
+  .cd {
+    font: 600 10px/1.4 var(--font-body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgb(242 238 230 / 0.7);
+  }
+  .ca {
+    font-size: 22px;
+    line-height: 1.1;
+  }
+  .cw {
+    font-size: 13px;
+    font-style: italic;
+    color: rgb(242 238 230 / 0.8);
+  }
+  .cg {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font: 700 11px/1 var(--font-body);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .cg[hidden],
+  .thumb[hidden],
+  .watch[hidden] {
+    display: none;
+  }
+  .thumb {
+    display: block;
+    margin-top: 4px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #2a2a2c;
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .watch {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--night);
+    font: 600 13px/1 var(--font-body);
+    cursor: pointer;
+  }
+  @media (hover: none) {
+    .card {
+      left: 12px !important;
+      right: 12px;
+      top: auto !important;
+      bottom: calc(70px + env(safe-area-inset-bottom));
+      width: auto;
+    }
+    .card .thumb {
+      max-width: 220px;
+    }
+  }
+
+  .list {
+    margin-top: clamp(20px, 3vw, 28px);
+  }
+  .list summary {
+    display: inline-flex;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: 600 13px/1 var(--font-body);
+    cursor: pointer;
+    list-style: none;
+  }
+  .list summary::-webkit-details-marker {
+    display: none;
+  }
+  .list[open] summary {
+    background: var(--ink);
+    color: var(--night);
+  }
+  .ly h4 {
+    margin: 24px 0 6px;
+    font-size: 26px;
+    font-weight: 400;
+  }
+  .ly ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ly li {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    align-items: baseline;
+  }
+  .ly li.gold .la {
+    color: var(--gold);
+  }
+  .ld {
+    font: 500 12px/1.4 var(--font-mono);
+    color: var(--muted);
+  }
+  .le {
+    color: var(--muted);
+  }
+  .la em {
+    color: var(--muted);
+  }
+  .ly a {
+    color: var(--rose);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .yr {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .ly li {
+      grid-template-columns: 84px minmax(0, 1fr);
+    }
+    .le {
+      grid-column: 2;
+    }
+    .la {
+      grid-column: 2;
+    }
+    .ly a {
+      grid-column: 2;
+    }
+  }
+
+  .player {
+    width: min(960px, 94vw);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cream);
+  }
+  .player::backdrop {
+    background: rgb(8 8 10 / 0.86);
+  }
+  .player-in {
+    display: grid;
+    gap: 12px;
+  }
+  .screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .screen :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .pcap {
+    flex: 1;
+    margin: 0;
+    font-size: 14px;
+  }
+  .bar button {
+    height: 44px;
+    padding: 0 18px;
+    border: 1px solid rgb(242 238 230 / 0.35);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: 600 14px/1 var(--font-body);
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cell {
+      transition: none;
+    }
+    .cell.gold {
+      animation: none;
+    }
+  }
+</style>

@@ -7,6 +7,8 @@ export const ICONS = {
   /** Opens elsewhere (a new tab). */
   out: { d: 'M4.5 11.5l7-7M6 4.5h5.5V10', fill: false },
   play: { d: 'M4.5 2.8v10.4L13 8z', fill: true },
+  /** A four-point star (daesang). */
+  star: { d: 'M8 1.2l1.7 5.1L14.8 8l-5.1 1.7L8 14.8l-1.7-5.1L1.2 8l5.1-1.7z', fill: true },
   /** Turn over (flip a card). */
   turn: { d: 'M13 8a5 5 0 1 1-1.6-3.7M13.2 2.6v3h-3', fill: false },
 } as const;
