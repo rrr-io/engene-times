@@ -16,9 +16,9 @@ const features = await getFeatures(issue.id);
 const issueUrl = url(`issues/${issue.id}`);
 const ids = inclusionsFor(issue.id).map((i) => i.id);
 // One slot per member photocard of this issue (from the fan account interviews).
-const memberIds = inclusionsFor(issue.id)
+const memberCards = inclusionsFor(issue.id)
   .filter((i) => i.kind === 'Photocard' && i.anchor === 'voice-of-engenes')
-  .map((i) => i.id);
+  .map((i) => ({ id: i.id, label: i.label, image: i.image ? url(i.image) : undefined }));
 const [line1, ...rest] = d.title.split('\n');
 ---
 
@@ -108,8 +108,8 @@ const [line1, ...rest] = d.title.split('\n');
             Every feature hides a photocard, sticker or wallpaper. Reach the end of it and it joins
             your binder.
           </p>
-          <CollectionMeter client:idle ids={ids} memberIds={memberIds} />
-          <a class="btn" href={url('collection')}>
+          <CollectionMeter client:idle ids={ids} cards={memberCards} />
+          <a class="btn teaser-btn" href={url('collection')}>
             Open my binder
           </a>
         </div>
@@ -230,6 +230,9 @@ const [line1, ...rest] = d.title.split('\n');
   .teaser {
     background: var(--sand);
     border-block: 1px solid var(--line);
+  }
+  .teaser-btn {
+    margin-top: 28px;
   }
   .call {
     display: flex;
