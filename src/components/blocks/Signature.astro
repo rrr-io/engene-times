@@ -1,15 +1,36 @@
 ---
-/** Handwritten sign-off, e.g. "— the ENGENE TIMES team". */
+/**
+ * Sign-off at the end of a text: the name in handwriting, the role under it
+ * in small capitals. Write it as "name · role"; the role is optional.
+ *
+ *   <Signature>miamorenha · Editor-in-Chief</Signature>
+ */
+const raw = (await Astro.slots.render('default')).replace(/<[^>]+>/g, '').trim();
+const [name, ...rest] = raw.split('·').map((s) => s.trim());
+const role = rest.join(' · ');
 ---
 
-<p class="sign">
-  <slot />
-</p>
+<div class="sign">
+  <span class="name">— {name}</span>
+  {role && <span class="role">{role}</span>}
+</div>
 
 <style>
   .sign {
-    font-family: var(--font-hand);
-    font-size: 36px !important;
+    display: grid;
+    justify-items: end;
+    gap: 6px;
+    margin-block: 8px clamp(40px, 6vw, 72px);
+    text-align: right;
+  }
+  .name {
+    font: 500 clamp(30px, 4vw, 40px) / 1 var(--font-hand);
     color: var(--red);
+  }
+  .role {
+    font: 600 11px / 1.2 var(--font-body);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 </style>

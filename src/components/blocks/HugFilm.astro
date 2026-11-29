@@ -95,20 +95,14 @@ const { base, from, to, switchAt, endLine, label, credit } = Astro.props;
     margin: 0;
     background: var(--night);
   }
-  /* A full screen, side to side. On portrait phones a 4:5 page, so the
-     film is not cropped down to a sliver. */
+  /* A full screen, side to side. On portrait phones the whole 16:9 frame,
+     edge to edge, so nothing of the film is cropped. */
   .frame {
     position: relative;
     overflow: hidden;
     /* The screen minus the sticky header, so nothing hides under it. */
     height: calc(100svh - var(--header-h));
     max-height: 1200px;
-  }
-  @media (orientation: portrait) {
-    .frame {
-      height: auto;
-      aspect-ratio: 4 / 5;
-    }
   }
   video {
     display: block;
@@ -189,5 +183,22 @@ const { base, from, to, switchAt, endLine, label, credit } = Astro.props;
     font-style: italic;
     color: color-mix(in srgb, var(--cream) 70%, transparent);
     text-align: right;
+  }
+  /* Portrait phones: the whole 16:9 frame, and smaller buttons. */
+  @media (orientation: portrait) {
+    .frame {
+      height: auto;
+      aspect-ratio: 16 / 9;
+    }
+    .again {
+      width: 36px;
+      height: 36px;
+      font-size: 15px;
+    }
+    .idle .again {
+      width: 56px;
+      height: 56px;
+      font-size: 20px;
+    }
   }
 </style>

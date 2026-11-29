@@ -219,9 +219,12 @@ select {
   }
 }
 
-/* Paper panel inside the crimson ILY feature (letters + timeline). */
+/* Night panel inside the ILY feature, under the crimson hero: the letters
+   continue the black of the hug film. `color-scheme: dark` switches every
+   light-dark() token inside it (ink, lines, form fields) to its night value. */
 .ily-paper {
-  background: var(--paper);
+  color-scheme: dark;
+  background: var(--night);
   color: var(--ink);
   padding-block: var(--band);
 }
