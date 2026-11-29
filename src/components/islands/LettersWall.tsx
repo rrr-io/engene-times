@@ -6,8 +6,9 @@
  *   captured: on phones you swipe the line, on computers you drag it, use
  *   the arrows or a trackpad.
  * - Each letter is on the paper its writer chose: postcard, note, airmail,
- *   folded note or telegram (PAPERS below). The papers sway a little on their
- *   pegs when the line moves or is touched; off with reduced motion.
+ *   folded note or telegram (PAPERS below). The cords behave like real ones
+ *   (they bend and twang when touched) and the papers swing on their pegs;
+ *   see "Motion" below. Off with reduced motion.
  * - Tapping a letter opens it in a reader on top of the page, full size and
  *   on the same paper, with previous / next to read them one after another.
  * - The wall shows the letters approved by the editors (GET /api/letters).
@@ -294,63 +295,264 @@ export default function LettersWall({ letters: samples, issue }: Props) {
   const page = (dir: number) =>
     line.current?.scrollBy({ left: dir * line.current.clientWidth * 0.8, behavior: 'smooth' });
 
-  // Motion: each paper is a heavy pendulum on its peg. The line moving makes
-  // them lag and sway a few degrees; a touch nudges one. They settle quickly.
+  // Motion: the lines behave like real cords and the papers like pendulums.
+  // - Each cord is a row of points joined by springs (a plucked string): it
+  //   rests straight, and when it is pushed a wave runs along it and fades.
+  // - Run the mouse across a cord and it catches on the pointer, bends with
+  //   it, then slips off and twangs. A tap (or a press on a letter) plucks it.
+  // - A paper hangs from its peg on the cord: it rides the cord up and down,
+  //   swings when the cord tilts under it, and lags behind when the line is
+  //   swiped and stops (real pendulum: driven by the peg's acceleration).
+  // - Scrolling the page gives the cords a small jolt, as if the wall moved.
+  // Everything settles in a few seconds and then stops; off with reduced motion.
   const moved = useRef(false);
   useEffect(() => {
     const el = line.current;
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const items = () =>
-      Array.from(el.querySelectorAll<HTMLElement>('.lw-item')).map((node, i) => {
-        const n = node as HTMLElement & { _a?: number; _v?: number };
-        n._a ??= 0;
-        n._v ??= 0;
-        return { n, m: 0.8 + ((i * 37) % 10) / 20 };
+    const track = el?.querySelector<HTMLElement>('.lw-track');
+    if (!el || !track || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const H = 16; // px between cord points
+    const MID = 40; // cord rest line inside its svg (see .lw-cord)
+    const WAVE = 900; // px/s, how fast a pluck travels along the cord
+    const K = (WAVE * WAVE) / (H * H);
+    const DAMP = 2.4; // 1/s: the cord's ripples fade in ~2 s
+    const BACK = 8; // 1/s²: a gentle pull back to straight
+    const MAXY = 24; // px, the most a cord bends
+    const G = 3600; // px/s²: papers swing at about 0.9 Hz
+    const SWING = 1.6; // 1/s: their swing fades in ~3 s
+    const MAXA = 0.2; // rad (≈ 11°)
+    const STEP = 1 / 120;
+
+    type Cord = { top: number; path: SVGPathElement; y: Float32Array; v: Float32Array };
+    type Hung = {
+      n: HTMLElement;
+      cord: Cord;
+      x: number;
+      L: number;
+      a: number;
+      w: number;
+      s: number;
+      vy: number;
+      y: number;
+    };
+    let cords: Cord[] = [];
+    let papers: Hung[] = [];
+
+    const build = () => {
+      const w = track.offsetWidth;
+      const count = Math.ceil(w / H) + 1;
+      cords = Array.from(track.querySelectorAll<SVGSVGElement>('.lw-cord')).map((svg) => ({
+        top: (parseFloat(svg.style.top) || 0) + MID,
+        path: svg.querySelector('path')!,
+        y: new Float32Array(count),
+        v: new Float32Array(count),
+      }));
+      papers = Array.from(track.querySelectorAll<HTMLElement>('.lw-item')).map((n, i) => {
+        const top = n.offsetTop;
+        const cord = cords.reduce((b, c) =>
+          Math.abs(c.top - top) < Math.abs(b.top - top) ? c : b,
+        );
+        return {
+          n,
+          cord,
+          x: parseFloat(n.style.left) || 0,
+          // Pendulum length: half the paper's height, a little different each.
+          L: Math.max(60, n.offsetHeight * 0.55) * (0.9 + ((i * 37) % 10) / 50),
+          a: 0,
+          w: 0,
+          s: 0,
+          vy: 0,
+          y: 0,
+        };
       });
-    let raf = 0;
-    const tick = () => {
-      let e = 0;
-      for (const { n, m } of items()) {
-        n._v! += (-0.012 / m) * n._a! - 0.05 * n._v!;
-        n._a = Math.max(-7, Math.min(7, n._a! + n._v!));
-        e += Math.abs(n._a) + Math.abs(n._v!);
-        n.style.rotate = `${n._a.toFixed(2)}deg`;
+      draw();
+    };
+
+    const at = (c: Cord, x: number) => {
+      const f = x / H;
+      const i = Math.max(0, Math.min(c.y.length - 2, Math.floor(f)));
+      const t = f - i;
+      return c.y[i] * (1 - t) + c.y[i + 1] * t;
+    };
+    const draw = () => {
+      for (const c of cords) {
+        let d = `M0 ${(MID + c.y[0]).toFixed(1)}`;
+        for (let i = 1; i < c.y.length; i++) d += `L${i * H} ${(MID + c.y[i]).toFixed(1)}`;
+        c.path.setAttribute('d', d);
       }
-      raf = e > 0.03 ? requestAnimationFrame(tick) : 0;
+      for (const p of papers) {
+        p.n.style.translate = `-50% ${p.y.toFixed(2)}px`;
+        p.n.style.rotate = `${((p.a * 180) / Math.PI).toFixed(2)}deg`;
+      }
+    };
+
+    // Pointer catching a cord (mouse), see onMove.
+    let held: { c: Cord; x: number; d: number } | null = null;
+    // Horizontal motion of the pegs: the line's sideways scroll.
+    let scrollV = 0;
+    let scrollV0 = 0;
+
+    const physics = (dt: number) => {
+      for (const c of cords) {
+        const { y, v } = c;
+        const last = y.length - 1;
+        for (let i = 1; i < last; i++) {
+          v[i] += (K * (y[i - 1] + y[i + 1] - 2 * y[i]) - BACK * y[i] - DAMP * v[i]) * dt;
+        }
+        for (let i = 1; i < last; i++) y[i] = Math.max(-MAXY, Math.min(MAXY, y[i] + v[i] * dt));
+        if (held && held.c === c) {
+          const i0 = Math.round(held.x / H);
+          for (let k = -3; k <= 3; k++) {
+            const i = i0 + k;
+            if (i <= 0 || i >= last) continue;
+            const f = Math.exp(-(k * k) / 4);
+            y[i] += (held.d - y[i]) * 0.35 * f;
+            v[i] *= 1 - f * 0.5;
+          }
+        }
+      }
+      // The pegs' sideways acceleration (the track moves opposite the scroll).
+      const ax = Math.max(-6000, Math.min(6000, -(scrollV - scrollV0) / dt));
+      scrollV0 = scrollV;
+      for (const p of papers) {
+        const yNow = at(p.cord, p.x);
+        const vy = (yNow - p.y) / dt;
+        const ay = Math.max(-8000, Math.min(8000, (vy - p.vy) / dt));
+        p.vy = vy;
+        p.y = yNow;
+        // The cord's tilt under the peg turns the paper a little.
+        const s = Math.atan2(at(p.cord, p.x + H) - at(p.cord, p.x - H), 2 * H);
+        const ds = s - p.s;
+        p.s = s;
+        const acc = (-(G + ay) * Math.sin(p.a) - ax * 0.35 * Math.cos(p.a)) / p.L - SWING * p.w;
+        p.w += acc * dt + ds * 0.9;
+        p.a = Math.max(-MAXA, Math.min(MAXA, p.a + p.w * dt));
+      }
+    };
+
+    let raf = 0;
+    let lastT = 0;
+    let rest = 0;
+    const tick = (t: number) => {
+      const elapsed = lastT ? Math.min(0.05, (t - lastT) / 1000) : STEP;
+      lastT = t;
+      for (let done = 0; done < elapsed - 1e-6; done += STEP) physics(STEP);
+      scrollV *= 0.85; // no scroll events: the line has stopped
+      draw();
+      let e = Math.abs(scrollV);
+      for (const c of cords)
+        for (let i = 0; i < c.y.length; i++) e += Math.abs(c.y[i]) + Math.abs(c.v[i]) * 0.02;
+      for (const p of papers) e += Math.abs(p.a) * 200 + Math.abs(p.w) * 50;
+      rest = e < 0.5 && !held ? rest + 1 : 0;
+      if (rest > 20) {
+        raf = 0;
+        lastT = 0;
+        return;
+      }
+      raf = requestAnimationFrame(tick);
     };
     const start = () => {
       if (!raf) raf = requestAnimationFrame(tick);
     };
+
+    // A pluck: push the cord near x, with a soft bell-shaped falloff.
+    const pluck = (c: Cord, x: number, speed: number) => {
+      const i0 = Math.round(x / H);
+      for (let k = -4; k <= 4; k++) {
+        const i = i0 + k;
+        if (i > 0 && i < c.y.length - 1) c.v[i] += speed * Math.exp(-(k * k) / 6);
+      }
+      start();
+    };
+    const local = (e: { clientX: number; clientY: number }) => {
+      const r = track.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    const nearest = (y: number) =>
+      cords.reduce<Cord | null>(
+        (b, c) => (!b || Math.abs(c.top - y) < Math.abs(b.top - y) ? c : b),
+        null,
+      );
+
+    // Mouse running across a cord: it catches, bends with the pointer, slips off.
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || el.classList.contains('drag')) return;
+      const p = local(e);
+      const c = nearest(p.y);
+      if (!c) return;
+      const d = p.y - c.top - at(c, p.x);
+      const off = p.y - c.top;
+      if (held && held.c === c) {
+        if (Math.abs(off) > MAXY + 4) {
+          held = null; // slipped off: the cord springs back and twangs
+        } else {
+          held.x = p.x;
+          held.d = off;
+        }
+        start();
+      } else if (Math.abs(d) < 6) {
+        held = { c, x: p.x, d: off };
+        start();
+      }
+    };
+    const onLeave = () => {
+      held = null;
+    };
+    // A tap or a press: on a letter it pulls its peg down; elsewhere it
+    // plucks the nearest cord, up or down depending on the side you hit.
+    const onDown = (e: PointerEvent) => {
+      const p = local(e);
+      const item = (e.target as HTMLElement).closest<HTMLElement>('.lw-item');
+      if (item) {
+        const paper = papers.find((q) => q.n === item);
+        if (paper) {
+          pluck(paper.cord, paper.x, 260);
+          const r = item.getBoundingClientRect();
+          paper.w += e.clientX < r.left + r.width / 2 ? 0.9 : -0.9;
+        }
+        return;
+      }
+      const c = nearest(p.y);
+      if (c && Math.abs(p.y - c.top) < 60) pluck(c, p.x, p.y > c.top ? 440 : -440);
+    };
+
     let lastX = el.scrollLeft;
-    let lastT = performance.now();
-    let vel = 0;
+    let lastS = performance.now();
     const onScroll = () => {
       const t = performance.now();
-      const dx = el.scrollLeft - lastX;
-      const dt = Math.max(16, t - lastT);
+      const dt = Math.max(8, t - lastS) / 1000;
+      scrollV = scrollV * 0.5 + ((el.scrollLeft - lastX) / dt) * 0.5;
       lastX = el.scrollLeft;
-      lastT = t;
-      vel = vel * 0.6 + (dx / dt) * 0.4;
-      const push = Math.max(-0.35, Math.min(0.35, vel * 0.25));
-      for (const { n, m } of items()) n._v! += push / m;
+      lastS = t;
       start();
     };
-    const onDown = (e: PointerEvent) => {
-      const node = (e.target as HTMLElement).closest<HTMLElement>('.lw-item') as
-        (HTMLElement & { _v?: number }) | null;
-      if (!node) return;
-      const r = node.getBoundingClientRect();
-      node._v = (node._v ?? 0) + (e.clientX < r.left + r.width / 2 ? 0.5 : -0.5);
+    // The page scrolling past: a small jolt along both cords.
+    let pageY = window.scrollY;
+    let inView = false;
+    const onPage = () => {
+      const dy = window.scrollY - pageY;
+      pageY = window.scrollY;
+      if (!inView || !dy) return;
+      const push = Math.max(-140, Math.min(140, -dy * 4));
+      for (const c of cords) for (let i = 1; i < c.v.length - 1; i++) c.v[i] += push * 0.3;
       start();
     };
-    // Arrival: the first time the line is on screen, the papers swing in.
+
+    build();
+    const ro = new ResizeObserver(() => build());
+    ro.observe(track);
+
+    // Arrival: the first time the line is on screen, the papers drop onto
+    // the cords, which dip under them.
+    let arrived = false;
     const io = new IntersectionObserver(
       ([en]) => {
-        if (!en.isIntersecting) return;
-        io.disconnect();
-        items().forEach(({ n }, i) => {
-          if (n.offsetLeft > el.scrollLeft + el.clientWidth) return;
-          n.animate(
+        inView = en.isIntersecting;
+        if (!inView || arrived) return;
+        arrived = true;
+        papers.forEach((p, i) => {
+          if (p.x > el.scrollLeft + el.clientWidth) return;
+          p.n.animate(
             [
               { opacity: 0, transform: 'translateY(-36px)' },
               { opacity: 1, transform: 'none' },
@@ -362,22 +564,34 @@ export default function LettersWall({ letters: samples, issue }: Props) {
               fill: 'backwards',
             },
           );
-          (n as HTMLElement & { _v?: number })._v = 0.6;
+          setTimeout(
+            () => {
+              pluck(p.cord, p.x, 180);
+              p.w += 0.5;
+            },
+            450 + i * 70,
+          );
         });
-        start();
       },
-      { threshold: 0.4 },
+      { threshold: [0, 0.4] },
     );
     io.observe(el);
     el.addEventListener('scroll', onScroll, { passive: true });
     el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerleave', onLeave);
+    window.addEventListener('scroll', onPage, { passive: true });
     return () => {
       io.disconnect();
+      ro.disconnect();
       el.removeEventListener('scroll', onScroll);
       el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('scroll', onPage);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [all.length, small]);
 
   // Drag the line with a mouse (touch scrolls natively).
   useEffect(() => {
@@ -489,7 +703,9 @@ export default function LettersWall({ letters: samples, issue }: Props) {
       >
         <div className="lw-track" style={{ width }}>
           {rows.map((y) => (
-            <span key={y} className="lw-cord" style={{ top: y }} aria-hidden="true" />
+            <svg key={y} className="lw-cord" style={{ top: y - 40 }} aria-hidden="true">
+              <path d="M0 40H10000" />
+            </svg>
           ))}
           {all.map((l, i) => {
             const row = i % 2;
