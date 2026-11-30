@@ -58,11 +58,19 @@ const { items, end } = Astro.props;
   }
   li:nth-child(even) {
     padding-left: clamp(28px, 10vw, 180px);
-    /* Small enough on phones for the longest line ("every project organized,") to stay on one line. */
-    font: 800 clamp(18px, 4.1vw, 66px) / 1.05 var(--font-body);
+    font: 800 clamp(26px, 4.1vw, 66px) / 1.05 var(--font-body);
     letter-spacing: -0.03em;
     text-transform: uppercase;
     margin-block: 0.12em;
+  }
+  /* Phones: the capital lines get smaller and less indented, sized to the
+     screen, so the longest ("every project organized,") stays on one line. */
+  @media (max-width: 640px) {
+    li:nth-child(even) {
+      padding-left: 6vw;
+      font-size: 4.6vw;
+      white-space: nowrap;
+    }
   }
   p {
     margin: 0;

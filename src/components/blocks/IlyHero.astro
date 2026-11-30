@@ -1,10 +1,11 @@
 ---
 /**
  * Opening of the "ILY, ENHYPEN." feature: giant title rising letter by letter,
- * with hearts floating up in the background (CSS only, off for reduced motion).
+ * with small flowers floating up in the background (CSS only, off for
+ * reduced motion).
  * It draws its own crimson band; use it in a feature with `hideHead: true`.
  */
-import Heart from '../ui/Heart.astro';
+import Flower from '../ui/Flower.astro';
 
 interface Props {
   kicker: string;
@@ -17,7 +18,7 @@ const hearts = Array.from({ length: 14 }, (_, i) => ({
   left: (i * 7.3) % 100,
   duration: 9 + (i % 5) * 2,
   delay: -(i * 1.3),
-  size: 18 + (i % 4) * 8,
+  size: 22 + (i % 4) * 10,
 }));
 ---
 
@@ -28,7 +29,7 @@ const hearts = Array.from({ length: 14 }, (_, i) => ({
         class="heart"
         style={`left:${h.left}%;animation-duration:${h.duration}s;animation-delay:${h.delay}s`}
       >
-        <Heart size={h.size} color="#f2eee6" />
+        <Flower size={h.size} />
       </span>
     ))}
   </div>
@@ -79,12 +80,12 @@ const hearts = Array.from({ length: 14 }, (_, i) => ({
   .heart {
     position: absolute;
     bottom: -40px;
-    opacity: 0.5;
+    opacity: 0.95;
     animation: rise linear infinite;
   }
   @keyframes rise {
     to {
-      transform: translateY(-120vh) rotate(25deg);
+      transform: translateY(-120vh) rotate(90deg);
       opacity: 0;
     }
   }

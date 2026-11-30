@@ -101,6 +101,12 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
 )}
 
 <style>
+  /* The band closes the feature: no strip of the feature's background
+     between it and the next feature (ILY, ENHYPEN.). */
+  :global(.feature:has(.vb)) {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
   .vb {
     --band: var(--night);
     --accent: var(--rose);

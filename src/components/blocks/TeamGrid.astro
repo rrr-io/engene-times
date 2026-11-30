@@ -1,14 +1,16 @@
 ---
 /**
- * Grid of people with an avatar placeholder, role and name.
- * Pass `image` (a path in /public or an imported asset URL) once portraits exist.
+ * The team, one small rubber stamp per person: a round postmark with
+ * "ENGENE TIMES" and the role around the edge and the initial in the middle,
+ * pressed slightly askew, then the role, the name and the account.
+ * Pass `image` (a path in /public or an imported asset URL) to show a portrait
+ * instead of the stamp.
  *
  *   <TeamGrid people={[{ role: 'Editor-in-chief', name: 'Name', note: 'Bias: …' }]} />
  *
  * `handle` and `link` add the person's account under the name, e.g.
  *   { role: 'Developer', name: 'rrr.i.ooo', handle: '@_rrriooo', link: 'https://x.com/_rrriooo' }
  */
-import Heart from '../ui/Heart.astro';
 import Icon from '../ui/Icon.astro';
 
 interface Person {
@@ -23,46 +25,108 @@ interface Props {
   people: Person[];
 }
 const { people } = Astro.props;
+// Ink colours and tilts, one after another.
+const INKS = ['var(--red)', 'var(--ink)', '#3a5ba0'];
+const TILTS = [-8, 6, -3];
+const initial = (n: string) =>
+  n
+    .replace(/[^A-Za-z]/g, '')
+    .charAt(0)
+    .toUpperCase();
 ---
 
 <div class="team" data-motion="up">
-  {people.map((p) => (
-    <div class="person">
-      <div class="av">
-        {p.image ? <img src={p.image} alt="" loading="lazy" /> : <Heart color="var(--red)" />}
-      </div>
-      <b>{p.role}</b>
-      <span class="serif nm">{p.name}</span>
-      {p.handle &&
-        (p.link ? (
-          <a class="hd" href={p.link} target="_blank" rel="noopener">
-            {p.handle} <Icon name="out" />
-          </a>
+  {people.map((p, i) => {
+    const id = `tg-${i}`;
+    const ring = `ENGENE TIMES · ${p.role.toUpperCase()} · `;
+    return (
+      <div class="person">
+        {p.image ? (
+          <div class="av">
+            <img src={p.image} alt="" loading="lazy" />
+          </div>
         ) : (
-          <span class="hd">{p.handle}</span>
-        ))}
-      {p.note && <span class="nt">{p.note}</span>}
-    </div>
-  ))}
+          <svg
+            class="stamp"
+            viewBox="0 0 200 200"
+            aria-hidden="true"
+            style={`--stamp:${INKS[i % INKS.length]};--tilt:${TILTS[i % TILTS.length]}deg`}
+          >
+            <defs>
+              <path id={`${id}-ring`} d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0" />
+              <filter id={`${id}-ink`}>
+                <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed={i + 3} />
+                <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.45" />
+                <feComposite in="SourceGraphic" operator="in" />
+              </filter>
+            </defs>
+            <g filter={`url(#${id}-ink)`}>
+              <circle cx="100" cy="100" r="94" class="line" stroke-width="6" />
+              <circle cx="100" cy="100" r="54" class="line" stroke-width="2.5" />
+              <text class="ring">
+                <textPath href={`#${id}-ring`} textLength="448" lengthAdjust="spacing">
+                  {ring}
+                </textPath>
+              </text>
+              <text x="100" y="100" class="ini" text-anchor="middle" dominant-baseline="central">
+                {initial(p.name)}
+              </text>
+            </g>
+          </svg>
+        )}
+        <b>{p.role}</b>
+        <span class="serif nm">{p.name}</span>
+        {p.handle &&
+          (p.link ? (
+            <a class="hd" href={p.link} target="_blank" rel="noopener">
+              {p.handle} <Icon name="out" />
+            </a>
+          ) : (
+            <span class="hd">{p.handle}</span>
+          ))}
+        {p.note && <span class="nt">{p.note}</span>}
+      </div>
+    );
+  })}
 </div>
 
 <style>
   .team {
     display: grid;
-    /* Columns up to 300px: a team of three stays a tidy row of cards. */
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 300px));
-    gap: 28px 20px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 260px));
+    gap: 36px 28px;
   }
   .person {
     display: grid;
     gap: 6px;
+    justify-items: start;
+  }
+  .stamp {
+    width: 140px;
+    height: 140px;
+    margin: 0 0 14px -6px;
+    color: var(--stamp);
+    transform: rotate(var(--tilt));
+    opacity: 0.9;
+    overflow: visible;
+  }
+  .line {
+    fill: none;
+    stroke: currentColor;
+  }
+  .ring {
+    fill: currentColor;
+    font: 700 16px var(--font-body);
+  }
+  .ini {
+    fill: currentColor;
+    font: 400 70px var(--font-display);
   }
   .av {
+    width: 100%;
     aspect-ratio: 1;
     background: var(--sand);
     border: 1.5px solid var(--line);
-    display: grid;
-    place-items: center;
     overflow: hidden;
   }
   .av img {
@@ -79,7 +143,6 @@ const { people } = Astro.props;
     line-height: 1.1;
   }
   .hd {
-    justify-self: start;
     font-size: 15px;
     font-weight: 600;
     color: var(--ink);
