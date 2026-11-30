@@ -114,6 +114,9 @@ const pinStart = () =>
 
 function init() {
   gsap.registerPlugin(ScrollTrigger);
+  // Phones: the address bar showing and hiding fires resize events; re-measuring
+  // every pinned section on each of them made the page jump while scrolling.
+  ScrollTrigger.config({ ignoreMobileResize: true });
   document.documentElement.classList.add('motion');
 
   // The reading bar (#progress) is driven by ui/IssueNav.astro.

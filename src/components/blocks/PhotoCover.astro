@@ -140,9 +140,7 @@ import Icon from '../ui/Icon.astro';
       '. .'
       'title lines';
     gap: 16px var(--pad);
-    /* + the safe area: on iPhones the cover runs under the status bar. */
-    padding: calc(var(--pad) * 0.6 + env(safe-area-inset-top, 0px)) var(--pad)
-      calc(var(--pad) + 18px + env(safe-area-inset-bottom, 0px));
+    padding: calc(var(--pad) * 0.6) var(--pad) calc(var(--pad) + 18px);
   }
   .photo,
   picture,
@@ -389,7 +387,7 @@ import Icon from '../ui/Icon.astro';
       grid-template-rows: auto auto 1fr auto;
       grid-template-areas: 'top' 'title' '.' 'lines';
       gap: 12px;
-      padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 8px;
+      padding: 18px 16px 8px;
       color: var(--cream);
       --fg: var(--cream);
     }

@@ -43,7 +43,7 @@ const hearts = Array.from({ length: 18 }, (_, i) => ({
 ---
 
 <figure class="hug bleed" data-hug data-from={from} data-to={to} data-switch={switchAt}>
-  <div class="frame">
+  <div class="frame" style={`background-image:url(${base}-poster.webp)`}>
     <video muted playsinline preload="none" poster={`${base}-poster.webp`} aria-label={label}>
       <source src={`${base}-720.mp4`} type="video/mp4" media="(max-width: 900px)" />
       <source src={`${base}-1080.mp4`} type="video/mp4" />
@@ -78,6 +78,10 @@ const hearts = Array.from({ length: 18 }, (_, i) => ({
     const again = fig.querySelector<HTMLButtonElement>('.again')!;
     const switchAt = Number(fig.dataset.switch);
 
+    // iPhone Safari shows a black frame between dropping the poster and the
+    // first decoded frame: the poster stays as the frame's background and
+    // the video fades in only once it is really playing.
+    video.addEventListener('playing', () => fig.classList.add('playing'));
     const play = () => {
       fig.classList.remove('done', 'idle');
       video.currentTime = 0;
@@ -129,11 +133,20 @@ const hearts = Array.from({ length: 18 }, (_, i) => ({
     height: calc(100svh - var(--header-h));
     max-height: 1200px;
   }
+  .frame {
+    background: var(--night) center / cover no-repeat;
+  }
   video {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .playing video,
+  .idle video {
+    opacity: 1;
   }
   .stamp {
     position: absolute;

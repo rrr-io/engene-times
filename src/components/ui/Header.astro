@@ -39,8 +39,16 @@ const issueHref = current ? url(`issues/${current.id}`) : url();
   // and scroll offsets do not end up under it.
   const header = document.querySelector<HTMLElement>('header.top');
   if (header) {
-    const set = () =>
-      document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
+    // Rounded, and written only when it really changes: every write re-lays
+    // out the sections sized from --header-h.
+    let last = 0;
+    const set = () => {
+      const pad = parseFloat(getComputedStyle(header).paddingTop) || 0;
+      const h = Math.round(header.offsetHeight - pad);
+      if (h === last) return;
+      last = h;
+      document.documentElement.style.setProperty('--header-h', `${h}px`);
+    };
     new ResizeObserver(set).observe(header);
     set();
   }
@@ -50,7 +58,6 @@ const issueHref = current ? url(`issues/${current.id}`) : url();
   .top {
     position: sticky;
     top: 0;
-    padding-top: env(safe-area-inset-top, 0px);
     z-index: 50;
     transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
     /* Opaque on purpose: iPhone Safari (iOS 26) paints the area behind its
@@ -60,11 +67,11 @@ const issueHref = current ? url(`issues/${current.id}`) : url();
     background: var(--paper);
     border-bottom: 1px solid var(--line);
   }
-  /* iPhone Safari (iOS 26, compact address bar) lets the page run under the
-     status bar and the floating address bar. With viewport-fit=cover
-     (BaseLayout) the sticky header sticks at the very top and pads itself
-     down by the safe area, so nothing scrolls above it; the strip painted
-     upwards covers any rubber-band overscroll. */
+  /* iPhone Safari (iOS 26) fills the strip behind its floating address bar
+     with the colour of the opaque sticky header (see the background above);
+     this strip painted upwards also covers any rubber-band overscroll.
+     (viewport-fit=cover was tried and dropped: Safari changes the safe-area
+     padding while scrolling, which resized the header and shook the page.) */
   .top::before {
     content: '';
     position: absolute;

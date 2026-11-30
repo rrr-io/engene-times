@@ -56,7 +56,7 @@ const SIX = MEMBERS.join(' · ');
     </div>
 
     <ol class="sheet">
-      {stamps.map((v, i) => {
+      {stamps.map((v) => {
         const st = v.stamp ?? { variant: 'plain', tilt: 0 };
         const photo = st.image ?? memberPhoto(v.member);
         const own = !!st.image;
@@ -67,7 +67,7 @@ const SIX = MEMBERS.join(' · ');
           <li
             class:list={['stamp', `v-${st.variant}`, own && 'own']}
             data-m={memberSlug(v.member)}
-            style={`--c:${tint};--r:${st.tilt}deg;--amp:${((i * 37) % 9) - 4}`}
+            style={`--c:${tint};--r:${st.tilt}deg`}
           >
             <a href={`#${v.id}`} aria-label={`${v.handle}: ${v.title}`}>
               <span class="st">
@@ -528,28 +528,6 @@ const SIX = MEMBERS.join(' · ');
     .wave {
       left: -14px;
       width: 80px;
-    }
-  }
-  /* While scrolling, each stamp drifts a few pixels and turns a little, each
-     by its own amount (--amp, -4…4). Driven by the scroll itself on the
-     browser's compositor (scroll-driven animations), so it stays smooth on
-     phones; browsers without them, and reduced motion, keep stamps still. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .stamp a {
-        animation: drift linear both;
-        animation-timeline: view();
-        animation-range: cover;
-      }
-    }
-  }
-  @keyframes drift {
-    from {
-      transform: translate3d(0, calc(var(--amp, 0) * 3px), 0) rotate(calc(var(--amp, 0) * 0.15deg));
-    }
-    to {
-      transform: translate3d(0, calc(var(--amp, 0) * -3px), 0)
-        rotate(calc(var(--amp, 0) * -0.15deg));
     }
   }
   @media (prefers-reduced-motion: reduce) {
