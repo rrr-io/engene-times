@@ -3,8 +3,7 @@
  * FanbaseRows — Part I of Voice of ENGENEs, on a night band.
  *
  * One big typographic row per member: the name, the fanbase, a line from the
- * interview and the member's song. On a computer the member's photocard
- * follows the pointer over the row. Each row opens its interview in the
+ * interview and the member's song. Each row opens its interview in the
  * reader (the InterviewShelf right after this block).
  *
  *   <FanbaseRows>Six fanbases, one for every member…</FanbaseRows>
@@ -12,9 +11,8 @@
  * Rows come from src/data/voice.ts (part 1), songs from src/data/covers.ts.
  */
 import Icon from '../ui/Icon.astro';
-import { VOICE, VOICE_PARTS, memberPhoto, voiceNumber } from '../../data/voice';
+import { VOICE, VOICE_PARTS, voiceNumber } from '../../data/voice';
 import { COVERS } from '../../data/covers';
-import { url } from '../../lib/url';
 
 const rows = VOICE.filter((v) => v.part === 1);
 const part = VOICE_PARTS[1];
@@ -68,7 +66,7 @@ const part = VOICE_PARTS[1];
             {v.soon ? (
               <div class="row soon">{inner}</div>
             ) : (
-              <a class="row" href={`#${v.id}`} data-pc={url(memberPhoto(v.member) ?? '')}>
+              <a class="row" href={`#${v.id}`}>
                 {inner}
               </a>
             )}
@@ -77,32 +75,7 @@ const part = VOICE_PARTS[1];
       })}
     </ol>
   </div>
-  <div class="pc" data-fb-pc aria-hidden="true">
-    <img alt="" />
-  </div>
 </section>
-
-<script>
-  // The photocard that follows the pointer (computers only).
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    document.querySelectorAll<HTMLElement>('.fb').forEach((band) => {
-      const pc = band.querySelector<HTMLElement>('[data-fb-pc]');
-      const img = pc?.querySelector('img');
-      if (!pc || !img) return;
-      band.querySelectorAll<HTMLAnchorElement>('a.row[data-pc]').forEach((row) => {
-        row.addEventListener('pointerenter', () => {
-          img.src = row.dataset.pc ?? '';
-          pc.classList.add('on');
-        });
-        row.addEventListener('pointerleave', () => pc.classList.remove('on'));
-        row.addEventListener('pointermove', (e) => {
-          pc.style.left = `${e.clientX + 150}px`;
-          pc.style.top = `${e.clientY}px`;
-        });
-      });
-    });
-  }
-</script>
 
 <style>
   .fb {
@@ -255,32 +228,6 @@ const part = VOICE_PARTS[1];
   .soon .qt {
     font-style: normal;
   }
-  .pc {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 190px;
-    aspect-ratio: 2 / 3;
-    border-radius: 10px;
-    overflow: hidden;
-    pointer-events: none;
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(-6deg) scale(0.85);
-    transition:
-      opacity 0.25s,
-      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
-    z-index: 5;
-    box-shadow: 0 30px 60px rgb(0 0 0 / 0.5);
-  }
-  .pc:global(.on) {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(-4deg) scale(1);
-  }
-  .pc img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
   @media (max-width: 760px) {
     .row {
       grid-template-columns: minmax(0, 1fr) 36px;
@@ -298,9 +245,6 @@ const part = VOICE_PARTS[1];
       grid-column: 2;
       width: 36px;
       height: 36px;
-    }
-    .pc {
-      display: none;
     }
   }
 </style>
