@@ -35,3 +35,4 @@ export { default as HugFilm } from './HugFilm.astro';
 export { default as Projects } from './Projects.astro';
 export { default as MusicShowWins } from './MusicShowWins.astro';
 export { default as WinsConstellation } from './WinsConstellation.astro';
+export { default as CoverSong } from './CoverSong.astro';

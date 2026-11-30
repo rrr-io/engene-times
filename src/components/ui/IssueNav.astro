@@ -101,7 +101,7 @@ const items = features.map((f) => ({ anchor: f.anchor, number: f.number, label: 
         const a = document.createElement('a');
         a.href = `#${iv.id}`;
         a.dataset.inavLink = '';
-        a.textContent = `Interview · ${iv.dataset.member ?? ''}`;
+        a.textContent = `${iv.dataset.member ?? ''} · ${iv.dataset.handle ?? ''}`;
         li.append(a);
         sub.append(li);
       }

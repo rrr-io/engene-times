@@ -6,6 +6,8 @@
  * readers can also just scroll through them one after another.
  *
  *   <InterviewIndex items={[{ member: 'Jay', handle: '@02byjay' }]} />
+ *
+ * `id` points at an interview with its own id (more than one per member).
  */
 import Icon from '../ui/Icon.astro';
 import { memberSlug } from '../../data/members';
@@ -13,6 +15,7 @@ import { memberSlug } from '../../data/members';
 interface Item {
   member: string;
   handle: string;
+  id?: string;
 }
 interface Props {
   items: Item[];
@@ -24,7 +27,7 @@ const { items } = Astro.props;
   <ol data-motion="up">
     {items.map((it, i) => (
       <li>
-        <a href={`#iv-${memberSlug(it.member)}`} class="env">
+        <a href={`#${it.id ?? `iv-${memberSlug(it.member)}`}`} class="env">
           <span class="stamp" aria-hidden="true">
             <span>{String(i + 1).padStart(2, '0')}</span>
           </span>

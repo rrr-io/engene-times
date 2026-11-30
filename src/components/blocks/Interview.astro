@@ -21,19 +21,37 @@
  *
  * `accent` overrides the red for this interview only (e.g. blue for Jungwon,
  * because the interview is about blue).
+ *
+ * More than one interview about the same member: give each an `id`
+ * (default "iv-<member>"). `kind` is the kicker ("Fan account interview" by
+ * default; "Member fanbase interview", "Voting team interview"). `name` is
+ * the big name when it is not a member (e.g. a voting team); the member's
+ * photocard unlocks only for the current members (src/data/members.ts).
  */
 import Icon from '../ui/Icon.astro';
-import { memberSlug } from '../../data/members';
+import { MEMBERS, memberSlug } from '../../data/members';
 
 interface Props {
   number: string;
   member: string;
+  name?: string;
+  id?: string;
+  kind?: string;
   handle: string;
   words: string[];
   accent?: { light: string; dark: string };
 }
-const { number, member, handle, words, accent } = Astro.props;
-const slug = memberSlug(member);
+const {
+  number,
+  member,
+  name = member,
+  kind = 'Fan account interview',
+  handle,
+  words,
+  accent,
+} = Astro.props;
+const slug = Astro.props.id ? Astro.props.id.replace(/^iv-/, '') : memberSlug(member);
+const isMember = (MEMBERS as readonly string[]).includes(member);
 const style = accent ? `--red: light-dark(${accent.light}, ${accent.dark});` : undefined;
 
 // Render the body once to count words for the reading time (≈ 220 words/min).
@@ -50,15 +68,18 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
   id={`iv-${slug}`}
   style={style}
   data-interview
-  data-member={member}
+  data-member={name}
+  data-handle={handle}
   aria-labelledby={`iv-${slug}-name`}
 >
   <div class="iv">
     <header class="rail">
       <div class="rail-in">
-        <p class="kicker">Fan account interview / {number}</p>
+        <p class="kicker">
+          {kind} / {number}
+        </p>
         <h4 class="serif name" id={`iv-${slug}-name`} data-motion="rise">
-          <span data-split>{member.toUpperCase()}</span>
+          <span data-split>{name.toUpperCase()}</span>
         </h4>
         <p class="handle">
           {handle} · {minutes} min read
@@ -74,7 +95,9 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
       <div class="body" id={`iv-${slug}-body`} data-iv-body>
         <Fragment set:html={html} />
         <p class="end">— {handle}</p>
-        <div class="unlock" data-unlock={`pc-${slug}`} aria-hidden="true"></div>
+        {isMember && (
+          <div class="unlock" data-unlock={`pc-${memberSlug(member)}`} aria-hidden="true" />
+        )}
       </div>
       <div class="actions" data-iv-actions hidden>
         <button
@@ -121,7 +144,7 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
     if (next && nextBtn) {
       nextBtn.hidden = false;
       const label = nextBtn.querySelector('[data-iv-next-name]');
-      if (label) label.textContent = next.dataset.member ?? '';
+      if (label) label.textContent = `${next.dataset.member ?? ''} · ${next.dataset.handle ?? ''}`;
       nextBtn.addEventListener('click', () => {
         setOpen(item, false);
         setOpen(next, true, true);
