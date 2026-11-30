@@ -39,6 +39,11 @@ export interface VoiceInterview {
   /** Shown instead of the member when the interview is not about one member. */
   name?: string;
   handle: string;
+  /**
+   * X account (without @) of a fanbase or team that signs with its name: the
+   * name is shown, and the handle becomes a small linked tag.
+   */
+  x?: string;
   title: string;
   quote: string;
   words: string[];
@@ -291,6 +296,7 @@ export const VOICE: VoiceInterview[] = [
     member: 'ENHYPEN',
     name: 'About Enhypen',
     handle: '@About___Enhypen',
+    x: 'About___Enhypen',
     title: 'Why we created this account',
     quote: 'Our journey as ENGENEs can be summed up in three words: a found family.',
     words: ['A found family'],
@@ -302,7 +308,8 @@ export const VOICE: VoiceInterview[] = [
     part: 2,
     member: 'ENHYPEN',
     name: 'ENHYPEN ASIA',
-    handle: 'ENHYPEN ASIA',
+    handle: '@Enasiabackup',
+    x: 'Enasiabackup',
     title: 'The beginning of something beautiful',
     quote: 'We started because we believed in you, and after everything, we still do.',
     words: ['Belief', 'Community', 'Choosing to stay'],
@@ -313,8 +320,9 @@ export const VOICE: VoiceInterview[] = [
     id: 'iv-encode-global',
     part: 3,
     member: 'ENHYPEN',
-    name: 'EN-CODE Global',
-    handle: '@EN_CODEGLOBAL',
+    name: 'EN:CODE GLOBAL',
+    handle: '@En_codeglobal',
+    x: 'En_codeglobal',
     title: 'The beginning of CODE7',
     quote: 'That mission has remained at the heart of our team throughout the years.',
     words: ['Collaboration', 'Dedication', 'Support'],

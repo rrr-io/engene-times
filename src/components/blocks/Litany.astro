@@ -58,7 +58,8 @@ const { items, end } = Astro.props;
   }
   li:nth-child(even) {
     padding-left: clamp(28px, 10vw, 180px);
-    font: 800 clamp(26px, 4.1vw, 66px) / 1.05 var(--font-body);
+    /* Small enough on phones for the longest line ("every project organized,") to stay on one line. */
+    font: 800 clamp(18px, 4.1vw, 66px) / 1.05 var(--font-body);
     letter-spacing: -0.03em;
     text-transform: uppercase;
     margin-block: 0.12em;

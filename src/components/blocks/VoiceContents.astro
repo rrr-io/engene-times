@@ -55,7 +55,7 @@ const parts = ([1, 2, 3] as const).map((p) => ({
               </span>
               <span class="r">
                 <span class="n serif">{voiceNumber(v.id)}</span>
-                <span class="h">{v.handle}</span>
+                <span class="h">{v.x ? (v.name ?? v.member) : v.handle}</span>
                 {!v.soon && <span class="m">{v.mins} min read</span>}
               </span>
             </a>
@@ -197,7 +197,8 @@ const parts = ([1, 2, 3] as const).map((p) => ({
   .row:focus-visible .m {
     opacity: 1;
   }
-  [data-part='1'] .row {
+  [data-part='1'] .row,
+  [data-part='3'] .row {
     --c: var(--ink);
   }
 

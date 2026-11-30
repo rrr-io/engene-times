@@ -4,14 +4,20 @@
  * Pass `image` (a path in /public or an imported asset URL) once portraits exist.
  *
  *   <TeamGrid people={[{ role: 'Editor-in-chief', name: 'Name', note: 'Bias: …' }]} />
+ *
+ * `handle` and `link` add the person's account under the name, e.g.
+ *   { role: 'Developer', name: 'rrr.i.ooo', handle: '@_rrriooo', link: 'https://x.com/_rrriooo' }
  */
 import Heart from '../ui/Heart.astro';
+import Icon from '../ui/Icon.astro';
 
 interface Person {
   role: string;
   name: string;
   note?: string;
   image?: string;
+  handle?: string;
+  link?: string;
 }
 interface Props {
   people: Person[];
@@ -27,6 +33,14 @@ const { people } = Astro.props;
       </div>
       <b>{p.role}</b>
       <span class="serif nm">{p.name}</span>
+      {p.handle &&
+        (p.link ? (
+          <a class="hd" href={p.link} target="_blank" rel="noopener">
+            {p.handle} <Icon name="out" />
+          </a>
+        ) : (
+          <span class="hd">{p.handle}</span>
+        ))}
       {p.note && <span class="nt">{p.note}</span>}
     </div>
   ))}
@@ -63,6 +77,18 @@ const { people } = Astro.props;
   .nm {
     font-size: 24px;
     line-height: 1.1;
+  }
+  .hd {
+    justify-self: start;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1.5px solid var(--red);
+  }
+  a.hd:hover,
+  a.hd:focus-visible {
+    color: var(--red);
   }
   .nt {
     font-size: 14px;

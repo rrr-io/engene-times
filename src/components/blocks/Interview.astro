@@ -25,7 +25,9 @@
  * More than one interview about the same member: give each an `id`
  * (default "iv-<member>"). `kind` is the kicker ("Fan account interview" by
  * default; "Member fanbase interview", "Voting team interview"). `name` is
- * the big name when it is not a member (e.g. a voting team); the member's
+ * the big name when it is not a member (e.g. a voting team); `x` (the X
+ * account without @) makes the interview sign with `name` and shows the
+ * handle as a small tag linking to the account. The member's
  * photocard unlocks only for the current members (src/data/members.ts).
  */
 import Icon from '../ui/Icon.astro';
@@ -38,6 +40,7 @@ interface Props {
   id?: string;
   kind?: string;
   handle: string;
+  x?: string;
   words: string[];
   accent?: { light: string; dark: string };
 }
@@ -47,6 +50,7 @@ const {
   name = member,
   kind = 'Fan account interview',
   handle,
+  x,
   words,
   accent,
 } = Astro.props;
@@ -83,7 +87,14 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
           <span data-split>{name.toUpperCase()}</span>
         </h4>
         <p class="handle">
-          {handle} · {minutes} min read
+          {x ? (
+            <a class="tag" href={`https://x.com/${x}`} target="_blank" rel="noopener">
+              {handle} <Icon name="out" />
+            </a>
+          ) : (
+            handle
+          )}{' '}
+          · {minutes} min read
         </p>
         <ul class="words" data-motion="pop" aria-label="In three words">
           {words.map((w) => (
@@ -95,7 +106,14 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
     <div class="col">
       <div class="body" id={`iv-${slug}-body`} data-iv-body>
         <Fragment set:html={html} />
-        <p class="end">— {handle}</p>
+        <p class="end">
+          — {x ? name : handle}
+          {x && (
+            <a class="tag" href={`https://x.com/${x}`} target="_blank" rel="noopener">
+              {handle} <Icon name="out" />
+            </a>
+          )}
+        </p>
         {isMember && (
           <div class="unlock" data-unlock={`pc-${memberSlug(member)}`} aria-hidden="true" />
         )}
@@ -278,6 +296,31 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
     margin: 8px 0 0;
     font-size: min(15cqi, 128px);
     line-height: 0.85;
+  }
+  /* The X account of a fanbase that signs with its name. */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 4px;
+    border: 1.5px solid var(--red);
+    border-radius: 999px;
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    vertical-align: 1px;
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  .tag:hover,
+  .tag:focus-visible {
+    background: var(--red);
+    color: var(--paper);
+  }
+  .end .tag {
+    margin-left: 10px;
   }
   .handle {
     margin: 12px 0 0;

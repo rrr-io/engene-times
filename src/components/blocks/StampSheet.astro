@@ -26,7 +26,7 @@ const SIX = MEMBERS.join(' · ');
   <div class="in">
     <header class="head">
       <span class="num serif" aria-hidden="true">
-        {part.numeral}
+        {part.numeral}.
       </span>
       <div>
         <h3 class="serif" id="voice-part-2">
@@ -86,7 +86,7 @@ const SIX = MEMBERS.join(' · ');
                     <span class="cty">{label(v.member)} · ENGENE post</span>
                   </span>
                   <span class="cap">
-                    <b>{v.handle}</b>
+                    <b>{v.x ? (v.name ?? v.member) : v.handle}</b>
                     <span>{v.mins} min</span>
                   </span>
                 </span>
@@ -155,12 +155,14 @@ const SIX = MEMBERS.join(' · ');
   .head {
     display: flex;
     align-items: baseline;
-    gap: 22px;
+    gap: 0.3em;
+    font-size: clamp(40px, 5vw, 64px);
     margin-bottom: 30px;
   }
+  /* The numeral is set at the size of the title: "I. Member Fanbases". */
   .num {
-    font-size: clamp(80px, 9vw, 124px);
-    line-height: 0.7;
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 0.95;
     color: #3a5ba0;
   }
   h3 {

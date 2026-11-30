@@ -14,7 +14,7 @@
  *   </InterviewShelf>
  *
  * theme: 'night' (Member Fanbases), 'paper' (Fan Accounts: the accent is the
- * member's colour from src/data/voice.ts), 'crimson' (Voting Team).
+ * member's colour from src/data/voice.ts), 'night' also for the Voting Team.
  * Opening and closing are handled by Interview.astro.
  * Without JavaScript every interview is shown open, in the page.
  */
@@ -22,7 +22,7 @@ import Icon from '../ui/Icon.astro';
 import { VOICE_COLORS } from '../../data/voice';
 
 interface Props {
-  theme?: 'night' | 'paper' | 'crimson';
+  theme?: 'night' | 'paper';
   label: string;
 }
 const { theme = 'paper', label } = Astro.props;
@@ -54,8 +54,9 @@ const accents = Object.entries(VOICE_COLORS)
         .querySelector<HTMLButtonElement>('[data-interview][data-state="open"] [data-iv-close]')
         ?.click();
     shelf.querySelector('[data-reader-close]')?.addEventListener('click', close);
-    shelf.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') close();
+    // Escape closes the open reader, wherever the focus is.
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && shelf.hasAttribute('data-reading')) close();
     });
     const prog = shelf.querySelector<HTMLElement>('[data-reader-prog]');
     shelf.addEventListener(
@@ -153,19 +154,11 @@ const accents = Object.entries(VOICE_COLORS)
     margin-top: clamp(28px, 4vw, 56px);
   }
 
-  .shelf[data-theme='night'],
-  .shelf[data-theme='crimson'] {
+  .shelf[data-theme='night'] {
     color-scheme: dark;
   }
   .shelf[data-theme='night'][data-reading] {
     background: var(--night);
-  }
-  .shelf[data-theme='crimson'] {
-    --red: #ffd6dc;
-  }
-  .shelf[data-theme='crimson'][data-reading] {
-    background: #7d0d20;
-    color: #fff;
   }
 
   /* While a reader is open the page behind it does not scroll, and the
