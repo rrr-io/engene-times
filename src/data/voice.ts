@@ -164,7 +164,12 @@ export const VOICE: VoiceInterview[] = [
     quote: 'If home were a person, it would be you.',
     words: ['Blue', 'Home', 'Resilience'],
     mins: 8,
-    stamp: { variant: 'plain', tilt: -2.5, postmark: true },
+    stamp: {
+      variant: 'plain',
+      tilt: -2.5,
+      postmark: true,
+      image: 'voice/stamps/wonesthetics.webp',
+    },
   },
   {
     id: 'iv-jungwon-woncattos',
@@ -187,7 +192,7 @@ export const VOICE: VoiceInterview[] = [
       'Supporting Jay has never been just about being a fan. It is about the people, the lessons, and the memories along the way.',
     words: ['Warmth', 'Sincerity', 'Inspiration'],
     mins: 7,
-    stamp: { variant: 'frame', tilt: -1, wave: true },
+    stamp: { variant: 'frame', tilt: -1, wave: true, image: 'voice/stamps/02byjay.webp' },
   },
   {
     id: 'iv-jay-jayjonggalaxy',
@@ -209,7 +214,7 @@ export const VOICE: VoiceInterview[] = [
     quote: 'I would describe Jake with three words: stars, love, and growth.',
     words: ['Stars', 'Love', 'Growth'],
     mins: 5,
-    stamp: { variant: 'wide', tilt: -1.6 },
+    stamp: { variant: 'wide', tilt: -1.6, image: 'voice/stamps/jakeyclub.webp' },
   },
   {
     id: 'iv-jake-simjaeuni',
@@ -231,7 +236,7 @@ export const VOICE: VoiceInterview[] = [
     quote: 'I have always seen them as hardworking individuals with their own distinct charms.',
     words: ['Warm', 'Driven', 'Hardworking'],
     mins: 3,
-    stamp: { variant: 'plain', tilt: -0.6, postmark: true },
+    stamp: { variant: 'plain', tilt: -0.6, postmark: true, image: 'voice/stamps/prodshn.webp' },
   },
   {
     id: 'iv-sunghoon-hoonikiz',
@@ -243,7 +248,7 @@ export const VOICE: VoiceInterview[] = [
       'Comfort, because Sunghoon has become someone I naturally turn to whenever I need a little happiness.',
     words: ['Comfort', 'Perfection', 'Genuine'],
     mins: 8,
-    stamp: { variant: 'duo', tilt: 2.2, wave: true },
+    stamp: { variant: 'duo', tilt: 2.2, wave: true, image: 'voice/stamps/hoonikiz.webp' },
   },
   {
     id: 'iv-sunoo',
@@ -254,7 +259,7 @@ export const VOICE: VoiceInterview[] = [
     quote: 'He has such a warm heart and a quiet strength.',
     words: ['Warm', 'Resilient', 'Radiant'],
     mins: 3,
-    stamp: { variant: 'frame', tilt: -2 },
+    stamp: { variant: 'frame', tilt: -2, image: 'voice/stamps/silentstarsnoo.webp' },
   },
   {
     id: 'iv-sunoo-goldenksunoo',
@@ -266,7 +271,7 @@ export const VOICE: VoiceInterview[] = [
       'Sunshine because Sunoo has a way of brightening everyone’s day with his smile and warm energy.',
     words: ['Sunshine', 'Love', 'Talent'],
     mins: 5,
-    stamp: { variant: 'type', tilt: 1.4, postmark: true },
+    stamp: { variant: 'type', tilt: 1.4, postmark: true, image: 'voice/stamps/goldenksunoo.webp' },
   },
   {
     id: 'iv-niki',
@@ -288,7 +293,7 @@ export const VOICE: VoiceInterview[] = [
     quote: 'I love all of ENHYPEN and think they are incredibly special.',
     words: ['Cool', 'Cute', 'Ambitious'],
     mins: 2,
-    stamp: { variant: 'tall', tilt: 2.8 },
+    stamp: { variant: 'tall', tilt: 2.8, image: 'voice/stamps/enhaonly01.webp' },
   },
   {
     id: 'iv-about-enhypen',

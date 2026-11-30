@@ -59,12 +59,13 @@ const SIX = MEMBERS.join(' · ');
       {stamps.map((v) => {
         const st = v.stamp ?? { variant: 'plain', tilt: 0 };
         const photo = st.image ?? memberPhoto(v.member);
+        const own = !!st.image;
         const isType = st.variant === 'type' || st.variant === 'family';
         const big = st.variant === 'family' ? 'A found family' : (st.text ?? v.words[0]);
         const tint = st.tint ?? VOICE_COLORS[v.member]?.tint;
         return (
           <li
-            class:list={['stamp', `v-${st.variant}`]}
+            class:list={['stamp', `v-${st.variant}`, own && 'own']}
             data-m={memberSlug(v.member)}
             style={`--c:${tint};--r:${st.tilt}deg`}
           >
@@ -351,6 +352,20 @@ const SIX = MEMBERS.join(' · ');
   }
   .v-type .art img {
     opacity: 0.28;
+  }
+  /* The account's own photo: the face stays readable under the big words. */
+  .own.v-type .art img {
+    opacity: 0.6;
+  }
+  /* Real photos keep their light and shade: the member's colour tints them
+     (luminosity blend) instead of darkening them (multiply). */
+  .own:is(.v-plain, .v-duo, .v-tall, .v-wide) .art img {
+    mix-blend-mode: luminosity;
+    filter: contrast(1.08) brightness(1.06);
+    opacity: 1;
+  }
+  .art img {
+    object-position: 50% 35%;
   }
   .big {
     position: absolute;

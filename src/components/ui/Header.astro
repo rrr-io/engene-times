@@ -16,6 +16,7 @@ const issueHref = current ? url(`issues/${current.id}`) : url();
 <header class="top">
   <div class="wrap">
     <a class="logo masthead" href={url()} aria-label="Engene Times, home">
+      <img class="mark" src={url('brand-mark.png')} alt="" width="34" height="34" />
       Engene Times
     </a>
     <nav aria-label="Main">
@@ -65,9 +66,17 @@ const issueHref = current ? url(`issues/${current.id}`) : url();
   }
   /* Compact masthead: the cover's lettering at navigation size. */
   .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     font-size: 30px;
     text-decoration: none;
-    padding-top: 0.08em;
+  }
+  /* The ET seal (public/brand-mark.png) beside the lettering. */
+  .mark {
+    width: 34px;
+    height: 34px;
+    flex: none;
   }
   nav {
     display: flex;
