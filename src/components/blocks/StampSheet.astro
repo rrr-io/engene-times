@@ -56,7 +56,7 @@ const SIX = MEMBERS.join(' · ');
     </div>
 
     <ol class="sheet">
-      {stamps.map((v) => {
+      {stamps.map((v, i) => {
         const st = v.stamp ?? { variant: 'plain', tilt: 0 };
         const photo = st.image ?? memberPhoto(v.member);
         const own = !!st.image;
@@ -67,7 +67,7 @@ const SIX = MEMBERS.join(' · ');
           <li
             class:list={['stamp', `v-${st.variant}`, own && 'own']}
             data-m={memberSlug(v.member)}
-            style={`--c:${tint};--r:${st.tilt}deg`}
+            style={`--c:${tint};--r:${st.tilt}deg;--amp:${((i * 37) % 9) - 4}`}
           >
             <a href={`#${v.id}`} aria-label={`${v.handle}: ${v.title}`}>
               <span class="st">
@@ -120,44 +120,6 @@ const SIX = MEMBERS.join(' · ');
 </section>
 
 <script>
-  // While the sheet is on screen, each stamp drifts a few pixels up or down
-  // and turns slightly with the scroll, each by its own amount, as if loose
-  // on the page. Off with reduced motion.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll<HTMLElement>('.ss').forEach((sheet) => {
-      const stamps = Array.from(sheet.querySelectorAll<HTMLElement>('.stamp'));
-      const amp = stamps.map((_, i) => ({
-        y: ((i * 37) % 9) - 4, // -4…4 → up to ±24px
-        r: (((i * 53) % 7) - 3) * 0.35, // up to ±1deg
-      }));
-      let on = false;
-      let ticking = false;
-      const update = () => {
-        ticking = false;
-        const h = innerHeight;
-        stamps.forEach((s, i) => {
-          const r = s.getBoundingClientRect();
-          if (r.bottom < -100 || r.top > h + 100) return;
-          const p = (r.top + r.height / 2 - h / 2) / h; // -1 … 1 across the screen
-          s.style.setProperty('--py', `${(p * amp[i].y * 6).toFixed(1)}px`);
-          s.style.setProperty('--pr', `${(p * amp[i].r).toFixed(2)}deg`);
-        });
-      };
-      const schedule = () => {
-        if (on && !ticking) {
-          ticking = true;
-          requestAnimationFrame(update);
-        }
-      };
-      new IntersectionObserver(([e]) => {
-        on = e.isIntersecting;
-        schedule();
-      }).observe(sheet);
-      addEventListener('scroll', schedule, { passive: true });
-      addEventListener('resize', schedule);
-    });
-  }
-
   document.querySelectorAll<HTMLElement>('.ss').forEach((sheet) => {
     const bar = sheet.querySelector<HTMLElement>('[data-ss-filters]');
     if (!bar) return;
@@ -274,14 +236,13 @@ const SIX = MEMBERS.join(' · ');
       transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
       opacity 0.3s;
   }
-  /* The stamp itself drifts a little while the page scrolls (--py, --pr,
-     set by the script). It is its own layer, with the shadow, so phones do
-     not repaint the mask and the shadow on every frame (that flickered). */
+  /* The stamp is its own layer, with the shadow, so phones do not repaint
+     the mask and the shadow on every frame (that flickered). */
   .stamp a {
     display: block;
     color: inherit;
     text-decoration: none;
-    transform: translate3d(0, var(--py, 0px), 0) rotate(var(--pr, 0deg));
+    transform: translate3d(0, 0, 0);
     will-change: transform;
     filter: drop-shadow(0 6px 10px rgb(40 30 10 / 0.14));
   }
@@ -344,6 +305,9 @@ const SIX = MEMBERS.join(' · ');
     font-size: 34px;
     line-height: 1;
     color: #fff;
+    text-shadow:
+      0 0 2px rgb(0 0 0 / 0.5),
+      0 1px 8px rgb(0 0 0 / 0.6);
   }
   .cty {
     position: absolute;
@@ -354,8 +318,31 @@ const SIX = MEMBERS.join(' · ');
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: #fff;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
     writing-mode: vertical-rl;
     transform: rotate(180deg);
+  }
+  /* Readability: a soft shade under the number (top left) and the vertical
+     line (right edge), whatever the photo is like there. */
+  .art::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 0 0, rgb(0 0 0 / 0.5), transparent 38%),
+      linear-gradient(to left, rgb(0 0 0 / 0.34), transparent 18%);
+    pointer-events: none;
+  }
+  .v-frame .art::before {
+    display: none;
+  }
+  /* In the framed design the number and the line sit on the paper margin,
+     with a patch of paper behind them where they meet the photo. */
+  .v-frame .den,
+  .v-frame .cty {
+    background: #f3ecdf;
+    text-shadow: none;
+    padding: 2px 3px;
   }
   .cap {
     display: flex;
@@ -434,11 +421,12 @@ const SIX = MEMBERS.join(' · ');
   .big {
     position: absolute;
     left: 12px;
-    right: 28px;
+    right: 30px;
     bottom: 10px;
     font-size: clamp(36px, 4.2vw, 56px);
     line-height: 0.85;
     color: #fff;
+    text-shadow: 0 2px 10px rgb(0 0 0 / 0.45);
   }
   .v-tall .art {
     aspect-ratio: 3 / 5;
@@ -481,9 +469,10 @@ const SIX = MEMBERS.join(' · ');
     display: grid;
     place-items: center;
     transform: rotate(-14deg);
-    opacity: 0.85;
+    opacity: 0.95;
     pointer-events: none;
-    mix-blend-mode: multiply;
+    /* A light wash of paper inside the ring, so its words read over a photo. */
+    background: rgb(255 253 248 / 0.72);
   }
   .pm::before {
     content: '';
@@ -522,7 +511,7 @@ const SIX = MEMBERS.join(' · ');
       font-size: 26px;
     }
     .big {
-      font-size: 34px;
+      font-size: 28px;
     }
     .v-family .big {
       font-size: 42px;
@@ -534,11 +523,33 @@ const SIX = MEMBERS.join(' · ');
       top: -16px;
     }
     .pm > span {
-      font-size: 7px;
+      font-size: 7.5px;
     }
     .wave {
       left: -14px;
       width: 80px;
+    }
+  }
+  /* While scrolling, each stamp drifts a few pixels and turns a little, each
+     by its own amount (--amp, -4…4). Driven by the scroll itself on the
+     browser's compositor (scroll-driven animations), so it stays smooth on
+     phones; browsers without them, and reduced motion, keep stamps still. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .stamp a {
+        animation: drift linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translate3d(0, calc(var(--amp, 0) * 3px), 0) rotate(calc(var(--amp, 0) * 0.15deg));
+    }
+    to {
+      transform: translate3d(0, calc(var(--amp, 0) * -3px), 0)
+        rotate(calc(var(--amp, 0) * -0.15deg));
     }
   }
   @media (prefers-reduced-motion: reduce) {

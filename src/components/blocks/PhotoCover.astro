@@ -389,32 +389,33 @@ import Icon from '../ui/Icon.astro';
       grid-template-rows: auto auto 1fr auto;
       grid-template-areas: 'top' 'title' '.' 'lines';
       gap: 12px;
-      padding: 18px 16px 8px;
-      color: var(--ink);
-      --fg: var(--ink);
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 8px;
+      color: var(--cream);
+      --fg: var(--cream);
     }
     /* Anchored at the bottom: the faces and the band under them always
        show; on shorter screens it is the empty wall at the top that goes. */
     img {
       object-position: 50% 100%;
     }
-    /* The wall at the top is light: words in ink there, cream at the bottom. */
+    /* White words, as on the home cover: a dark veil over the light wall at
+       the top keeps them readable; cream at the bottom too. */
     .shade {
       background:
         linear-gradient(
           to bottom,
-          rgb(242 238 230 / 0.62),
-          rgb(242 238 230 / 0.25) 22%,
-          rgb(242 238 230 / 0) 36%
+          rgb(10 10 12 / 0.66),
+          rgb(10 10 12 / 0.32) 24%,
+          rgb(10 10 12 / 0) 40%
         ),
         linear-gradient(to top, rgb(10 10 12 / 0.88), rgb(10 10 12 / 0.5) 9%, rgb(10 10 12 / 0) 18%);
     }
-    /* Ink on a grey wall: Instrument Serif has one weight, so a hairline
-       stroke in the text colour gives it the body to read from afar. */
+    /* Instrument Serif has one weight: a hairline stroke in the text colour
+       gives the masthead the body to read from afar. */
     .mast {
       -webkit-text-stroke: 0.016em currentColor;
       font-size: min(18vw, 8.4svh);
-      text-shadow: none;
+      text-shadow: 0 2px 18px rgb(0 0 0 / 0.35);
       /* Air between the rule and the capitals. */
       margin-top: 0.2em;
     }
@@ -427,15 +428,15 @@ import Icon from '../ui/Icon.astro';
       font-weight: 700;
       letter-spacing: 0.1em;
     }
-    /* "ILY, ENHYPEN." on one line, outlined, two thirds of the width and
-       set to the right: it answers the masthead instead of competing. */
+    /* "ILY, ENHYPEN." on one line, filled white as on the home cover, set
+       to the right: it answers the masthead instead of competing. */
     h1 {
       font-size: min(10.4vw, 4.9svh);
       line-height: 0.84;
       white-space: nowrap;
       text-align: right;
-      color: transparent;
-      -webkit-text-stroke: 1.4px var(--ink);
+      color: var(--cream);
+      text-shadow: 0 2px 14px rgb(0 0 0 / 0.4);
     }
     .ln {
       display: inline-block;
@@ -452,7 +453,8 @@ import Icon from '../ui/Icon.astro';
       font-size: min(8.5vw, 4svh);
       margin-top: 0.12em;
       text-align: right;
-      color: var(--red);
+      color: var(--rose);
+      text-shadow: 0 2px 12px rgb(0 0 0 / 0.4);
     }
     /* Short lines on phones: fewer words, a size you can read. */
     .lines {
