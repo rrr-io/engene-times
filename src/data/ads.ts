@@ -3,12 +3,14 @@
  *
  * `before` places the ad right before the feature with that anchor (issue page).
  * Ads without `before` are placed by hand inside a feature MDX with <AdBreak id="…" />.
- * Images live in public/ads/ (rendered at 2x).
+ * Images live in public/ads/ (rendered at 2x): `src` for phones, `wide` for wide screens.
  */
 export interface Ad {
   id: string;
   issue: string;
   src: string;
+  /** Desktop version, 16:10, cropped and re-arranged to fill a wide screen. */
+  wide: string;
   width: number;
   height: number;
   alt: string;
@@ -21,6 +23,7 @@ export const ADS: Ad[] = [
     issue: '01-ily-enhypen',
     before: 'voice-of-engenes',
     src: 'ads/familiar.webp',
+    wide: 'ads/familiar-wide.webp',
     width: 1600,
     height: 2400,
     alt: 'Perfume ad for Familiar by Maison Minuit: a member holds a black cat. Every vampire needs one.',
@@ -30,6 +33,7 @@ export const ADS: Ad[] = [
     issue: '01-ily-enhypen',
     before: 'the-new-era',
     src: 'ads/moonstruck.webp',
+    wide: 'ads/moonstruck-wide.webp',
     width: 1600,
     height: 2400,
     alt: 'Travel ad for Moonstruck, Lunar Travel Co.: a member looks up at the full moon. Stop looking. Start going.',
@@ -38,6 +42,7 @@ export const ADS: Ad[] = [
     id: 'shout-out',
     issue: '01-ily-enhypen',
     src: 'ads/shout-out.webp',
+    wide: 'ads/shout-out-wide.webp',
     width: 2400,
     height: 1600,
     alt: 'Ad for the Shout Out inflatable stress relief bag: a member in a suit punches it. Can’t shout at your boss?',
@@ -47,6 +52,7 @@ export const ADS: Ad[] = [
     issue: '01-ily-enhypen',
     before: 'ily-enhypen',
     src: 'ads/blood-pop.webp',
+    wide: 'ads/blood-pop-wide.webp',
     width: 1600,
     height: 2000,
     alt: 'Ice lolly ad for Blood Pop: the vampire’s favourite trend, no matter the season.',
@@ -56,6 +62,7 @@ export const ADS: Ad[] = [
     issue: '01-ily-enhypen',
     before: 'creative-corner',
     src: 'ads/highway-1009.webp',
+    wide: 'ads/highway-1009-wide.webp',
     width: 2400,
     height: 1600,
     alt: 'Ad for Highway 1009 Glass & Repair: Cracked it? We fix what the night broke.',
@@ -65,6 +72,7 @@ export const ADS: Ad[] = [
     issue: '01-ily-enhypen',
     before: 'about-us',
     src: 'ads/now-hiring.webp',
+    wide: 'ads/now-hiring-wide.webp',
     width: 2400,
     height: 1600,
     alt: 'ENGENE TIMES recruitment ad with a Now hiring stamp: Today is good. Tomorrow is yours.',

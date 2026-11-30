@@ -1,11 +1,10 @@
 ---
 /**
  * A full-screen ad page between features (data in src/data/ads.ts).
- * The ad is shown whole. On a portrait phone a landscape ad takes exactly its own
- * height; any space the ad does not cover is filled by a blurred, darkened copy of
- * the same picture, so there are no unrelated borders.
- * No text over the ad: the fan-made note is in the issue credits.
- * Works on the issue page or inside a feature body (it bleeds side to side).
+ * Phones get the ad whole, side to side, at its own height. Wide screens get a
+ * 16:10 version made for them (cropped and re-arranged), filling the screen
+ * below the header. No borders, no text over the ad: the fan-made note is in
+ * the issue credits. Works on the issue page or inside a feature body.
  */
 import { adById } from '../../data/ads';
 import { url } from '../../lib/url';
@@ -15,61 +14,54 @@ interface Props {
 }
 const ad = adById(Astro.props.id);
 if (!ad) throw new Error(`AdBreak: unknown ad "${Astro.props.id}"`);
-const src = url(ad.src);
 ---
 
-<aside class="adb bleed" aria-label="Advertisement" style={`--ar: ${ad.height / ad.width}`}>
-  <img class="bg" src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-  <img
-    class="art"
-    src={src}
-    alt={ad.alt}
-    width={ad.width}
-    height={ad.height}
-    loading="lazy"
-    decoding="async"
-  />
+<aside class="adb bleed" aria-label="Advertisement">
+  <picture>
+    <source
+      media="(min-width: 761px) and (min-aspect-ratio: 5/4)"
+      srcset={url(ad.wide)}
+      width="2400"
+      height="1500"
+    />
+    <img
+      src={url(ad.src)}
+      alt={ad.alt}
+      width={ad.width}
+      height={ad.height}
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
 </aside>
 
 <style>
   .adb {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    /* The screen below the header, unless the ad is wider than the screen:
-       then exactly its height. No band above the picture. */
-    height: min(calc(100vh - var(--header-h, 0px)), calc(100vw * var(--ar)));
-    height: min(calc(100svh - var(--header-h, 0px)), calc(100vw * var(--ar)));
-    overflow: hidden;
-    background: #0b0910;
-    color-scheme: dark;
-  }
-  /* Where the ad does not reach (portrait ads on a wide screen), the same
-     picture, enlarged and blurred, continues its colours to the edges. */
-  .bg {
-    position: absolute;
-    inset: -6%;
-    width: 112%;
-    height: 112%;
-    object-fit: cover;
-    filter: blur(28px) brightness(0.72) saturate(1.1);
-  }
-  .art {
-    position: relative;
     display: block;
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: 100%;
+    width: 100%;
+    background: #0b0910;
   }
-  /* On wide screens the ad's sides melt into the blurred picture instead of
-     ending on a hard edge. */
-  @media (min-width: 761px) {
-    .art {
-      -webkit-mask: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent);
-      mask: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent);
+  .adb img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (min-width: 761px) and (min-aspect-ratio: 5/4) {
+    .adb {
+      height: calc(100vh - var(--header-h, 0px));
+      height: calc(100svh - var(--header-h, 0px));
+      overflow: hidden;
     }
+    .adb picture,
+    .adb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  /* A feature that ends on a full-width band meets the ad directly. */
+  :global(.feature:has(+ .adb):has(> .feature-body > .bleed:last-child)) {
+    padding-bottom: 0;
   }
 </style>
