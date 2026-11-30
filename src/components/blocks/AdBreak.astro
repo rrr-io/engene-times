@@ -1,9 +1,9 @@
 ---
 /**
  * A full-screen ad page between features (data in src/data/ads.ts).
- * Phones get the ad whole, side to side, at its own height. Wide screens get a
- * 16:10 version made for them (cropped and re-arranged), filling the screen
- * below the header. No borders, no text over the ad: the fan-made note is in
+ * Always the whole ad, side to side, at its own height (nothing is cropped).
+ * Wide screens get a 2:1 version made for them (re-arranged), about the height
+ * of a desktop browser window. No borders, no text over the ad: the fan-made note is in
  * the issue credits. Works on the issue page or inside a feature body.
  */
 import { adById } from '../../data/ads';
@@ -22,7 +22,7 @@ if (!ad) throw new Error(`AdBreak: unknown ad "${Astro.props.id}"`);
       media="(min-width: 761px) and (min-aspect-ratio: 5/4)"
       srcset={url(ad.wide)}
       width="2400"
-      height="1500"
+      height="1200"
     />
     <img
       src={url(ad.src)}
@@ -45,20 +45,6 @@ if (!ad) throw new Error(`AdBreak: unknown ad "${Astro.props.id}"`);
     display: block;
     width: 100%;
     height: auto;
-  }
-  @media (min-width: 761px) and (min-aspect-ratio: 5/4) {
-    .adb {
-      height: calc(100vh - var(--header-h, 0px));
-      height: calc(100svh - var(--header-h, 0px));
-      overflow: hidden;
-    }
-    .adb picture,
-    .adb img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
   }
   /* A feature that ends on a full-width band meets the ad directly. */
   :global(.feature:has(+ .adb):has(> .feature-body > .bleed:last-child)) {

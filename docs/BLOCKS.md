@@ -167,7 +167,7 @@ folder>` (eye positions in `tools/years.json`). Optional `title`.
 A full-screen fan-made ad page (data and images in `src/data/ads.ts` and `public/ads/`).
 Ads with `before` are placed automatically on the issue page before that feature; the others
 go inside a feature body with this block. Phones show the ad whole at its own height; wide
-screens show its 16:10 `wide` version, filling the screen.
+screens show its 2:1 `wide` version. Nothing is ever cropped.
 
 ### Mentions
 

@@ -9,7 +9,7 @@ export interface Ad {
   id: string;
   issue: string;
   src: string;
-  /** Desktop version, 16:10, cropped and re-arranged to fill a wide screen. */
+  /** Desktop version, 2:1, re-arranged for a wide screen. */
   wide: string;
   width: number;
   height: number;
