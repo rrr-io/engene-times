@@ -110,7 +110,7 @@ const accents = Object.entries(VOICE_COLORS)
     justify-content: space-between;
     align-items: center;
     gap: 16px;
-    padding: 12px var(--gutter);
+    padding: calc(12px + env(safe-area-inset-top, 0px)) var(--gutter) 12px;
     background: inherit;
     border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
   }

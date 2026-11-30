@@ -55,7 +55,8 @@
 
   /* Layout */
   --max: 1240px;
-  --gutter: max(4vw, 16px);
+  /* Also clear the notch in landscape (env() is 0 elsewhere). */
+  --gutter: max(4vw, 16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --band: clamp(48px, 7vw, 104px);
   --header-h: 60px;
 }

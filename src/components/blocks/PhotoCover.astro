@@ -140,7 +140,9 @@ import Icon from '../ui/Icon.astro';
       '. .'
       'title lines';
     gap: 16px var(--pad);
-    padding: calc(var(--pad) * 0.6) var(--pad) calc(var(--pad) + 18px);
+    /* + the safe area: on iPhones the cover runs under the status bar. */
+    padding: calc(var(--pad) * 0.6 + env(safe-area-inset-top, 0px)) var(--pad)
+      calc(var(--pad) + 18px + env(safe-area-inset-bottom, 0px));
   }
   .photo,
   picture,
