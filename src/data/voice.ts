@@ -306,7 +306,12 @@ export const VOICE: VoiceInterview[] = [
     quote: 'Our journey as ENGENEs can be summed up in three words: a found family.',
     words: ['A found family'],
     mins: 1,
-    stamp: { variant: 'family', tilt: 0.8, postmark: true },
+    stamp: {
+      variant: 'plain',
+      tilt: 0.8,
+      postmark: true,
+      image: 'voice/stamps/about-enhypen.webp',
+    },
   },
   {
     id: 'iv-enhypen-asia',
@@ -319,7 +324,13 @@ export const VOICE: VoiceInterview[] = [
     quote: 'We started because we believed in you, and after everything, we still do.',
     words: ['Belief', 'Community', 'Choosing to stay'],
     mins: 18,
-    stamp: { variant: 'type', tilt: -1.8, wave: true, tint: '#1f6f78', text: 'Choosing to stay' },
+    stamp: {
+      variant: 'wide',
+      tilt: -1.8,
+      wave: true,
+      tint: '#1f6f78',
+      image: 'voice/stamps/enhypen-asia.webp',
+    },
   },
   {
     id: 'iv-encode-global',

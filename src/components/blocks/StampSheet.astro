@@ -120,6 +120,44 @@ const SIX = MEMBERS.join(' · ');
 </section>
 
 <script>
+  // While the sheet is on screen, each stamp drifts a few pixels up or down
+  // and turns slightly with the scroll, each by its own amount, as if loose
+  // on the page. Off with reduced motion.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('.ss').forEach((sheet) => {
+      const stamps = Array.from(sheet.querySelectorAll<HTMLElement>('.stamp'));
+      const amp = stamps.map((_, i) => ({
+        y: ((i * 37) % 9) - 4, // -4…4 → up to ±24px
+        r: (((i * 53) % 7) - 3) * 0.35, // up to ±1deg
+      }));
+      let on = false;
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const h = innerHeight;
+        stamps.forEach((s, i) => {
+          const r = s.getBoundingClientRect();
+          if (r.bottom < -100 || r.top > h + 100) return;
+          const p = (r.top + r.height / 2 - h / 2) / h; // -1 … 1 across the screen
+          s.style.setProperty('--py', `${(p * amp[i].y * 6).toFixed(1)}px`);
+          s.style.setProperty('--pr', `${(p * amp[i].r).toFixed(2)}deg`);
+        });
+      };
+      const schedule = () => {
+        if (on && !ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      };
+      new IntersectionObserver(([e]) => {
+        on = e.isIntersecting;
+        schedule();
+      }).observe(sheet);
+      addEventListener('scroll', schedule, { passive: true });
+      addEventListener('resize', schedule);
+    });
+  }
+
   document.querySelectorAll<HTMLElement>('.ss').forEach((sheet) => {
     const bar = sheet.querySelector<HTMLElement>('[data-ss-filters]');
     if (!bar) return;
@@ -235,16 +273,26 @@ const SIX = MEMBERS.join(' · ');
     transition:
       transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
       opacity 0.3s;
-    filter: drop-shadow(0 6px 10px rgb(40 30 10 / 0.14));
   }
+  /* The stamp itself drifts a little while the page scrolls (--py, --pr,
+     set by the script). It is its own layer, with the shadow, so phones do
+     not repaint the mask and the shadow on every frame (that flickered). */
   .stamp a {
     display: block;
     color: inherit;
     text-decoration: none;
+    transform: translate3d(0, var(--py, 0px), 0) rotate(var(--pr, 0deg));
+    will-change: transform;
+    filter: drop-shadow(0 6px 10px rgb(40 30 10 / 0.14));
   }
-  .stamp:hover,
+  /* Lift on hover only with a mouse: on phones a tap would leave it stuck. */
+  @media (hover: hover) {
+    .stamp:hover {
+      transform: rotate(0deg) translateY(-8px) scale(1.03);
+      z-index: 2;
+    }
+  }
   .stamp:focus-within {
-    transform: rotate(0deg) translateY(-8px) scale(1.03);
     z-index: 2;
   }
   .stamp:global(.dim) {
@@ -494,8 +542,7 @@ const SIX = MEMBERS.join(' · ');
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .stamp:hover,
-    .stamp:focus-within {
+    .stamp:hover {
       transform: rotate(var(--r, 0deg));
     }
   }
