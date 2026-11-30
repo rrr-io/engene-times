@@ -19,7 +19,7 @@ export const ADS: Ad[] = [
   {
     id: 'familiar',
     issue: '01-ily-enhypen',
-    before: 'editors-note',
+    before: 'voice-of-engenes',
     src: 'ads/familiar.webp',
     width: 1600,
     height: 2400,
