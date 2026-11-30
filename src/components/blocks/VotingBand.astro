@@ -170,9 +170,9 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 2px 9px 3px;
-    border: 1.5px solid var(--accent);
-    border-radius: 999px;
+    padding: 6px 10px;
+    clip-path: var(--ticket);
+    background: rgb(242 238 230 / 0.12);
     color: #fff;
     text-decoration: none;
     letter-spacing: 0.06em;
@@ -180,8 +180,7 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
   }
   .tag:hover,
   .tag:focus-visible {
-    background: var(--accent);
-    color: var(--band);
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
   }
   .btn {
     display: inline-flex;
@@ -189,12 +188,11 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     gap: 12px;
     margin-top: 30px;
     padding: 15px 22px;
-    border-radius: 999px;
-    background: #fff;
-    color: var(--band);
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+    clip-path: var(--ticket);
+    background: rgb(242 238 230 / 0.12);
+    color: var(--cream);
+    font: 600 12px/1 var(--font-body);
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     text-decoration: none;
     transition: gap 0.3s;
@@ -202,6 +200,7 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
   .btn:hover,
   .btn:focus-visible {
     gap: 20px;
+    background: color-mix(in srgb, var(--accent) 26%, transparent);
   }
   blockquote {
     margin: 0 0 34px;

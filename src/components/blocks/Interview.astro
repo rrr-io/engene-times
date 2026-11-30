@@ -302,12 +302,11 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 10px 4px;
-    border: 1.5px solid var(--red);
-    border-radius: 999px;
+    padding: 7px 11px;
+    clip-path: var(--ticket);
+    background: var(--tk-red);
     color: var(--red);
-    font-size: 14px;
-    font-weight: 600;
+    font: 600 13px/1 var(--font-body);
     text-decoration: none;
     vertical-align: 1px;
     transition:
@@ -316,8 +315,7 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
   }
   .tag:hover,
   .tag:focus-visible {
-    background: var(--red);
-    color: var(--paper);
+    background: var(--tk-red-hover);
   }
   .end .tag {
     margin-left: 10px;
@@ -333,15 +331,17 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
     margin: 24px 0 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 12px;
+    gap: 8px;
   }
+  /* The three words as tickets: upright small capitals on a red tint. */
   .words li {
-    font-size: clamp(24px, 2.8vw, 40px);
-    font-style: italic;
+    padding: 11px 16px;
+    clip-path: var(--ticket);
+    background: var(--tk-red);
     color: var(--red);
-    border: 1.5px solid var(--red);
-    border-radius: 999px;
-    padding: 2px 20px 6px;
+    font: 600 14px/1 var(--font-body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
   .col,
   .body {
@@ -393,7 +393,9 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
     opacity: 0.8;
   }
   .next .serif {
-    font-size: 22px;
+    font-size: 17px;
     font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
   }
 </style>

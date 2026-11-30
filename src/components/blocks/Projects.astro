@@ -877,9 +877,9 @@ const FONTS =
   .arrows button {
     width: 44px;
     height: 44px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: transparent;
+    border: 0;
+    clip-path: var(--ticket);
+    background: var(--tk-bg);
     color: var(--ink);
     font: 18px/1 var(--font-body);
     cursor: pointer;
@@ -889,8 +889,8 @@ const FONTS =
   }
   .arrows button:hover,
   .arrows button:focus-visible {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--tk-red);
+    color: var(--red);
   }
   /* The row: from the text column's left edge to the screen's right edge. */
   .scroller {

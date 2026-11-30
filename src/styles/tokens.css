@@ -37,6 +37,22 @@
   --font-type: 'Courier Prime', 'Courier New', ui-monospace, monospace;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
+  /* "Ticket" shape for buttons, tags and filters: a rectangle with the
+     corners cut, filled with a light tint (never solid black). */
+  --ticket: polygon(
+    6px 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+  --tk-bg: color-mix(in srgb, var(--ink) 8%, transparent);
+  --tk-red: color-mix(in srgb, var(--red) 14%, transparent);
+  --tk-red-hover: color-mix(in srgb, var(--red) 24%, transparent);
+
   /* Layout */
   --max: 1240px;
   --gutter: max(4vw, 16px);

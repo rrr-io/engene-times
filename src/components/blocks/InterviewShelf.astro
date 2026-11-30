@@ -95,6 +95,9 @@ const accents = Object.entries(VOICE_COLORS)
     background: var(--paper);
     color: var(--ink);
     animation: in 0.35s ease-out;
+    /* Fill the strip iPhone Safari leaves above the page in full screen
+       (see Header.astro), so the page does not show through it. */
+    box-shadow: 0 -240px 0 0 var(--paper);
   }
   .shelf[data-reading] .page {
     padding-bottom: clamp(64px, 9vw, 120px);
@@ -123,18 +126,17 @@ const accents = Object.entries(VOICE_COLORS)
     height: 42px;
     display: grid;
     place-items: center;
-    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-    border-radius: 50%;
-    background: transparent;
+    border: 0;
+    clip-path: var(--ticket);
+    background: var(--tk-bg);
     color: inherit;
     font-size: 16px;
     cursor: pointer;
   }
   .bar button:hover,
   .bar button:focus-visible {
-    background: var(--red);
-    border-color: var(--red);
-    color: var(--paper);
+    background: var(--tk-red-hover);
+    color: var(--red);
   }
   .prog {
     position: absolute;
@@ -159,6 +161,7 @@ const accents = Object.entries(VOICE_COLORS)
   }
   .shelf[data-theme='night'][data-reading] {
     background: var(--night);
+    box-shadow: 0 -240px 0 0 var(--night);
   }
 
   /* While a reader is open the page behind it does not scroll, and the

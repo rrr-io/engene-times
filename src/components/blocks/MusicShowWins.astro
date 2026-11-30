@@ -527,17 +527,18 @@ let n = 0;
     min-width: 44px;
     height: 44px;
     padding: 0 14px;
-    border: 1px solid rgb(242 238 230 / 0.35);
-    border-radius: 999px;
-    background: transparent;
+    border: 0;
+    clip-path: var(--ticket);
+    background: rgb(242 238 230 / 0.1);
     color: inherit;
-    font: 600 14px/1 var(--font-body);
+    font: 600 12px/1 var(--font-body);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     cursor: pointer;
   }
   .bar button:hover,
   .bar button:focus-visible {
-    background: var(--cream);
-    color: var(--night);
+    background: color-mix(in srgb, var(--rose) 28%, transparent);
   }
   @media (prefers-reduced-motion: reduce) {
     .frame img {

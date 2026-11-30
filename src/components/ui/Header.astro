@@ -56,6 +56,19 @@ const issueHref = current ? url(`issues/${current.id}`) : url();
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--line);
   }
+  /* iPhone Safari in full screen (iOS 26) keeps a strip above the page's top
+     where the page scrolls underneath the floating address bar, so a sticky
+     header seems to float with photos sliding above it. Paint the header's
+     colour upwards to fill that strip. */
+  .top::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 240px;
+    background: var(--paper);
+  }
   .top .wrap {
     display: flex;
     flex-wrap: wrap;

@@ -187,8 +187,8 @@ const part = VOICE_PARTS[1];
   .go {
     width: 44px;
     height: 44px;
-    border: 1px solid #3a3a3a;
-    border-radius: 50%;
+    clip-path: var(--ticket);
+    background: var(--tk-bg);
     display: grid;
     place-items: center;
     transition:
@@ -202,9 +202,8 @@ const part = VOICE_PARTS[1];
   }
   a.row:hover .go,
   a.row:focus-visible .go {
-    background: var(--rose);
-    border-color: var(--rose);
-    color: var(--night);
+    background: var(--tk-red-hover);
+    color: var(--rose);
   }
   /* Always moving, like equalizer bars (off with reduced motion). */
   .eq b {

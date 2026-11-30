@@ -86,30 +86,41 @@ svg {
 
 /* ---------- buttons ---------- */
 .btn {
+  /* Ticket: corners cut, a light tint, small capitals (tokens.css). */
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 24px;
-  border: 1.5px solid var(--ink);
-  background: transparent;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  clip-path: var(--ticket);
+  background: var(--tk-bg);
+  color: var(--ink);
   text-decoration: none;
-  font-weight: 600;
-  font-size: 15px;
+  font: 600 12px/1 var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
-.btn:hover {
-  border-color: var(--red);
+.btn:hover,
+.btn:focus-visible {
+  background: var(--tk-red);
+  color: var(--red);
 }
 .btn.solid {
-  background: var(--ink);
-  color: var(--paper);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 .btn.red {
-  background: var(--crimson);
-  border-color: var(--crimson);
-  color: #fff;
+  background: var(--tk-red);
+  color: var(--red);
+}
+.btn.red:hover,
+.btn.red:focus-visible {
+  background: var(--tk-red-hover);
 }
 .acts {
   display: flex;
