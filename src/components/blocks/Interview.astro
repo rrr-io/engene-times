@@ -126,11 +126,24 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
   const layoutChanged = () => window.dispatchEvent(new Event('engene-times:layout'));
 
   function setOpen(item: HTMLElement, open: boolean, scroll = false) {
+    if (open) {
+      item
+        .closest('[data-shelf]')
+        ?.querySelectorAll<HTMLElement>('[data-interview][data-state="open"]')
+        .forEach((o) => o !== item && setOpen(o, false));
+    }
     item.dataset.state = open ? 'open' : 'closed';
     item.querySelector('[data-iv-open]')?.setAttribute('aria-expanded', String(open));
     layoutChanged();
     if (scroll) {
-      const top = item.getBoundingClientRect().top + window.scrollY - 80;
+      // In a shelf a closed interview is hidden: go back to its envelopes.
+      const shelf = item.closest<HTMLElement>('[data-shelf]');
+      let index = shelf?.previousElementSibling as HTMLElement | null | undefined;
+      while (index && !index.matches('[data-iv-index]') && index.tagName === 'SCRIPT')
+        index = index.previousElementSibling as HTMLElement | null;
+      if (index && !index.matches('[data-iv-index]')) index = null;
+      const el = !open && index ? index : item;
+      const top = el.getBoundingClientRect().top + window.scrollY - 80;
       window.scrollTo({ top, behavior: 'smooth' });
     }
   }
@@ -158,10 +171,22 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
     setOpen(item, location.hash === `#${item.id}`);
   });
 
+  // A link to an interview that is already the current hash (picked before,
+  // then closed): no hashchange fires, so open it here.
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#iv-"]');
+    if (!a || a.hash !== location.hash) return;
+    const target = items.find((it) => `#${it.id}` === a.hash);
+    if (target) {
+      e.preventDefault();
+      setOpen(target, true, true);
+    }
+  });
+
   // Jumping from the interview index opens the target.
   window.addEventListener('hashchange', () => {
     const target = items.find((it) => `#${it.id}` === location.hash);
-    if (target && target.dataset.state !== 'open') setOpen(target, true);
+    if (target && target.dataset.state !== 'open') setOpen(target, true, true);
   });
 </script>
 

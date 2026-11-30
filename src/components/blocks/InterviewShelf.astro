@@ -1,0 +1,26 @@
+---
+/**
+ * InterviewShelf — holds the interviews of one part of Voice of ENGENEs and
+ * shows only the one being read, under that part's row of envelopes
+ * (InterviewIndex just before it). Closed interviews are hidden, so twenty
+ * interviews do not become one endless scroll; pick an envelope (or a link
+ * from the contents) to read one, "Close" puts it back.
+ *
+ *   <InterviewIndex items={[…]} />
+ *   <InterviewShelf>
+ *     <Interview …>…</Interview>
+ *   </InterviewShelf>
+ *
+ * Without JavaScript every interview is open and shown (nothing is hidden).
+ */
+---
+
+<div class="shelf" data-shelf>
+  <slot />
+</div>
+
+<style>
+  .shelf :global([data-interview][data-state='closed']) {
+    display: none;
+  }
+</style>

@@ -1,11 +1,16 @@
 ---
 /**
- * Contents for a set of interviews: each card is a letter (airmail envelope
- * with a numbered stamp, "To" the member, "From" the fan account) that jumps
- * to its <Interview> and opens it. Every interview stays on the page in order, so
- * readers can also just scroll through them one after another.
+ * InterviewIndex — the "letters" of one part of Voice of ENGENEs: one card
+ * per interview, linking to it (#iv-…). Used with InterviewShelf, which shows
+ * only the interview being read; the card of that interview is marked.
  *
- *   <InterviewIndex items={[{ member: 'Jay', handle: '@02byjay' }]} />
+ *   <InterviewIndex variant="seal" items={[{ member: 'Jay', handle: 'ENHYPEN Jay Global', id: 'iv-fb-jay' }]} />
+ *
+ * Each part has its own stationery, laid out as a grid (no sideways scroll):
+ * - "seal": envelopes closed with a wax seal (member fanbases, a few big cards);
+ * - "stamp": postage stamps with perforated edges (fan accounts, many small
+ *   cards, grouped by member in order);
+ * - "airmail": the striped airmail envelope (default).
  *
  * `id` points at an interview with its own id (more than one per member).
  */
@@ -19,36 +24,84 @@ interface Item {
 }
 interface Props {
   items: Item[];
+  variant?: 'airmail' | 'seal' | 'stamp';
 }
-const { items } = Astro.props;
+const { items, variant = 'airmail' } = Astro.props;
+const href = (it: Item) => `#${it.id ?? `iv-${memberSlug(it.member)}`}`;
+const initial = (m: string) =>
+  m
+    .replace(/[^A-Za-z]/g, '')
+    .charAt(0)
+    .toUpperCase();
 ---
 
-<nav class="index" aria-label="Interviews in this section">
-  <ol data-motion="up">
+<nav class:list={['index', variant]} aria-label="Interviews in this section" data-iv-index>
+  <ol>
     {items.map((it, i) => (
       <li>
-        <a href={`#${it.id ?? `iv-${memberSlug(it.member)}`}`} class="env">
-          <span class="stamp" aria-hidden="true">
-            <span>{String(i + 1).padStart(2, '0')}</span>
-          </span>
-          <span class="postmark" aria-hidden="true">
-            ENGENE TIMES · 6TH
-          </span>
-          <span class="to">
-            <span class="lbl">To</span>
-            <span class="m serif">{it.member}</span>
-          </span>
-          <span class="from">
-            <span class="lbl">From</span> {it.handle}
-          </span>
-          <span class="cta">
-            Open the letter <Icon name="right" />
-          </span>
-        </a>
+        {variant === 'seal' ? (
+          <a href={href(it)} class="card seal-card" data-ix-env>
+            <span class="flap" aria-hidden="true" />
+            <span class="wax" aria-hidden="true">
+              <span class="serif">{initial(it.member)}</span>
+            </span>
+            <span class="to">
+              <span class="lbl">To</span>
+              <span class="m serif">{it.member}</span>
+            </span>
+            <span class="from">
+              <span class="lbl">From</span> {it.handle}
+            </span>
+          </a>
+        ) : variant === 'stamp' ? (
+          <a href={href(it)} class="card stamp-card" data-ix-env>
+            <span class="face">
+              <span class="no">{String(i + 1).padStart(2, '0')}</span>
+              <span class="m serif">{it.member}</span>
+              <span class="h">{it.handle}</span>
+            </span>
+          </a>
+        ) : (
+          <a href={href(it)} class="card env" data-ix-env>
+            <span class="stamp" aria-hidden="true">
+              <span>{String(i + 1).padStart(2, '0')}</span>
+            </span>
+            <span class="postmark" aria-hidden="true">
+              ENGENE TIMES · 6TH
+            </span>
+            <span class="to">
+              <span class="lbl">To</span>
+              <span class="m serif">{it.member}</span>
+            </span>
+            <span class="from">
+              <span class="lbl">From</span> {it.handle}
+            </span>
+            <span class="cta">
+              Open the letter <Icon name="right" />
+            </span>
+          </a>
+        )}
       </li>
     ))}
   </ol>
 </nav>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-iv-index]').forEach((ix) => {
+    // Mark the card of the interview that is open.
+    const mark = () => {
+      ix.querySelectorAll<HTMLAnchorElement>('[data-ix-env]').forEach((a) => {
+        const iv = document.getElementById(a.hash.slice(1));
+        const on = iv?.dataset.state === 'open';
+        a.classList.toggle('on', on);
+        if (on) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    window.addEventListener('engene-times:layout', mark);
+    mark();
+  });
+</script>
 
 <style>
   .index {
@@ -59,17 +112,170 @@ const { items } = Astro.props;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  }
+  li {
+    display: grid;
+  }
+  .card {
+    color: var(--night);
+    text-decoration: none;
+    transition:
+      transform 0.25s,
+      box-shadow 0.25s;
+  }
+  .card:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 4px;
+  }
+  .lbl {
+    font: 700 11px/1 var(--font-body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--crimson);
+  }
+
+  /* ---- seal: a cream envelope, flap closed by a wax seal ---- */
+  .seal ol {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  }
+  .seal-card {
+    position: relative;
+    display: grid;
+    align-content: end;
+    gap: 6px;
+    min-height: 200px;
+    padding: 100px 24px 20px;
+    background: #f1e6cf;
+    border-radius: 4px;
+    box-shadow:
+      inset 0 0 0 1px rgb(120 80 30 / 0.18),
+      0 14px 28px -20px rgb(0 0 0 / 0.6);
+    overflow: hidden;
+  }
+  .flap {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 92px;
+    background: #e7d6b6;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    filter: drop-shadow(0 1px 0 rgb(120 80 30 / 0.25));
+  }
+  .wax {
+    position: absolute;
+    top: 62px;
+    left: 50%;
+    translate: -50% 0;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+    background: radial-gradient(circle at 35% 30%, #c8324a, var(--crimson) 60%, #6e0b1b);
+    box-shadow:
+      0 0 0 4px rgb(163 18 42 / 0.35),
+      0 3px 6px rgb(0 0 0 / 0.35);
+    color: rgb(255 235 235 / 0.9);
+    font-size: 26px;
+    transition: transform 0.3s;
+  }
+  .seal-card .to {
+    display: grid;
+    gap: 2px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgb(120 80 30 / 0.3);
+  }
+  .seal-card .m {
+    font-size: clamp(32px, 3vw, 42px);
+    line-height: 1;
+  }
+  .seal-card .from {
+    font-size: 15px;
+  }
+  .seal-card .from .lbl {
+    margin-right: 4px;
+  }
+  .seal-card:hover,
+  .seal-card:focus-visible {
+    transform: translateY(-4px);
+  }
+  .seal-card:hover .wax,
+  .seal-card:focus-visible .wax {
+    transform: rotate(-12deg) scale(1.06);
+  }
+  /* Being read: the seal is broken open. */
+  .seal-card.on .flap {
+    clip-path: polygon(0 0, 100% 0, 100% 18%, 0 18%);
+  }
+  .seal-card.on .wax {
+    opacity: 0.35;
+  }
+  .seal-card.on {
+    box-shadow:
+      0 0 0 3px var(--paper),
+      0 0 0 5px var(--crimson),
+      0 14px 28px -20px rgb(0 0 0 / 0.6);
+  }
+
+  /* ---- stamp: small perforated postage stamps ---- */
+  .stamp ol {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr));
     gap: 18px;
   }
-  /* Airmail envelope: striped red / ink border around a paper face. */
+  /* Perforated edge: a dotted outline in the stamp's own colour. */
+  .stamp-card {
+    display: grid;
+    padding: 6px;
+    background: var(--cream);
+    outline: 4px dotted var(--cream);
+    outline-offset: -1px;
+    box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.35);
+  }
+  .face {
+    display: grid;
+    align-content: space-between;
+    gap: 10px;
+    min-height: 128px;
+    padding: 12px;
+    border: 1.5px solid var(--crimson);
+    background: color-mix(in srgb, var(--crimson) 6%, var(--cream));
+  }
+  .no {
+    justify-self: end;
+    font: 600 11px/1 var(--font-mono);
+    color: var(--crimson);
+  }
+  .stamp-card .m {
+    font-size: 28px;
+    line-height: 1;
+  }
+  .h {
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    color: color-mix(in srgb, var(--night) 75%, transparent);
+  }
+  .stamp-card:hover,
+  .stamp-card:focus-visible {
+    transform: translateY(-3px) rotate(-1.5deg);
+  }
+  .stamp-card.on .face {
+    background: var(--crimson);
+    color: var(--cream);
+  }
+  .stamp-card.on .no,
+  .stamp-card.on .h {
+    color: var(--cream);
+  }
+
+  /* ---- airmail (default) ---- */
   .env {
     position: relative;
     display: grid;
     grid-template-rows: 1fr auto auto;
     gap: 4px;
     min-height: 210px;
-    /* Top padding keeps the name clear of the stamp and postmark. */
     padding: 84px 22px 18px;
     border: 9px solid transparent;
     background:
@@ -82,17 +288,18 @@ const { items } = Astro.props;
           var(--cream) 30px 36px
         )
         border-box;
-    color: var(--night);
-    text-decoration: none;
     box-shadow: 0 14px 28px -20px rgb(0 0 0 / 0.6);
-    transition: transform 0.25s;
   }
   .env:hover,
   .env:focus-visible {
     transform: translateY(-4px) rotate(-0.6deg);
   }
-  /* Postage stamp: perforated edge (dashed outline) and the interview number. */
-  .stamp {
+  .env.on {
+    box-shadow:
+      0 0 0 3px var(--paper),
+      0 0 0 5px var(--ink);
+  }
+  .env .stamp {
     position: absolute;
     top: 14px;
     right: 14px;
@@ -104,7 +311,7 @@ const { items } = Astro.props;
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
     transform: rotate(4deg);
   }
-  .stamp span {
+  .env .stamp span {
     display: grid;
     place-items: center;
     height: 100%;
@@ -113,7 +320,6 @@ const { items } = Astro.props;
     font-family: var(--font-display);
     font-size: 22px;
   }
-  /* Round postmark half over the stamp. */
   .postmark {
     position: absolute;
     top: 30px;
@@ -134,29 +340,22 @@ const { items } = Astro.props;
     transform: rotate(-14deg);
     pointer-events: none;
   }
-  .lbl {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--crimson);
-  }
-  .to {
+  .env .to {
     align-self: end;
     display: grid;
     gap: 2px;
     padding-bottom: 6px;
     border-bottom: 1px solid color-mix(in srgb, var(--night) 30%, transparent);
   }
-  .m {
+  .env .m {
     font-size: clamp(32px, 3.2vw, 44px);
     line-height: 1;
   }
-  .from {
+  .env .from {
     font-family: var(--font-hand);
     font-size: 21px;
   }
-  .from .lbl {
+  .env .from .lbl {
     font-family: var(--font-body);
     margin-right: 4px;
   }
@@ -166,9 +365,58 @@ const { items } = Astro.props;
     font-weight: 600;
     color: var(--crimson);
   }
-  .env:hover .cta span,
-  .env:focus-visible .cta span {
-    display: inline-block;
-    transform: translateX(4px);
+
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .wax {
+      transition: none;
+    }
+    .card:hover {
+      transform: none;
+    }
+  }
+  /* Phones: smaller cards (kept last so it wins over the rules above). */
+  @media (max-width: 560px) {
+    .stamp ol {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .stamp-card {
+      padding: 4px;
+    }
+    .face {
+      min-height: 92px;
+      gap: 6px;
+      padding: 8px;
+    }
+    .stamp-card .m {
+      font-size: 19px;
+    }
+    .h {
+      font-size: 10.5px;
+    }
+    .seal ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .seal-card {
+      min-height: 176px;
+      padding: 98px 14px 14px;
+    }
+    .flap {
+      height: 70px;
+    }
+    .wax {
+      top: 46px;
+      width: 44px;
+      height: 44px;
+      font-size: 21px;
+    }
+    .seal-card .m {
+      font-size: 26px;
+    }
+    .seal-card .from {
+      font-size: 12px;
+    }
   }
 </style>
