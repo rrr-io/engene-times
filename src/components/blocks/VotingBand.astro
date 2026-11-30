@@ -252,12 +252,6 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     color: rgb(255 255 255 / 0.08);
     text-transform: uppercase;
     pointer-events: none;
-    animation: tk 40s linear infinite;
-  }
-  @keyframes tk {
-    to {
-      transform: translateX(-50%);
-    }
   }
   @media (max-width: 760px) {
     .grid {

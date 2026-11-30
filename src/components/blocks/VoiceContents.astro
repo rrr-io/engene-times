@@ -19,7 +19,7 @@ const parts = ([1, 2, 3] as const).map((p) => ({
 }));
 ---
 
-<nav class="vc bleed" aria-label="Voice of ENGENEs: contents" data-motion="up">
+<nav class="vc bleed" aria-label="Voice of ENGENEs: contents">
   {parts.map((p) => (
     <section class="part" data-part={p.part}>
       <h3 class="ph">

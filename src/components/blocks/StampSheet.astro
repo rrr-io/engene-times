@@ -232,26 +232,13 @@ const SIX = MEMBERS.join(' · ');
     position: relative;
     min-width: 0;
     transform: rotate(var(--r, 0deg));
-    transition:
-      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
-      opacity 0.3s;
   }
-  /* The stamp is its own layer, with the shadow, so phones do not repaint
-     the mask and the shadow on every frame (that flickered). */
+  /* Completely static: no layers, shadows, hover lifts or transitions. On
+     iPhone the composited, filtered, tilted stamps made the page tremble. */
   .stamp a {
     display: block;
     color: inherit;
     text-decoration: none;
-    transform: translate3d(0, 0, 0);
-    will-change: transform;
-    filter: drop-shadow(0 6px 10px rgb(40 30 10 / 0.14));
-  }
-  /* Lift on hover only with a mouse: on phones a tap would leave it stuck. */
-  @media (hover: hover) {
-    .stamp:hover {
-      transform: rotate(0deg) translateY(-8px) scale(1.03);
-      z-index: 2;
-    }
   }
   .stamp:focus-within {
     z-index: 2;
@@ -283,9 +270,11 @@ const SIX = MEMBERS.join(' · ');
     padding: 10px 10px 8px;
     background: #fffdf8;
   }
+  /* isolation keeps the photo blend inside the stamp instead of the whole page. */
   .art {
     display: block;
     position: relative;
+    isolation: isolate;
     aspect-ratio: 4 / 5;
     overflow: hidden;
     background: var(--c);
@@ -528,11 +517,6 @@ const SIX = MEMBERS.join(' · ');
     .wave {
       left: -14px;
       width: 80px;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .stamp:hover {
-      transform: rotate(var(--r, 0deg));
     }
   }
 </style>
