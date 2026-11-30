@@ -1,6 +1,6 @@
 ---
 /**
- * Sign-off at the end of a text: the name in handwriting, the role under it
+ * Sign-off at the end of a text: the name typewritten, the role under it
  * in small capitals. Write it as "name · role"; the role is optional.
  *
  *   <Signature>miamorenha · Editor-in-Chief</Signature>
@@ -24,7 +24,8 @@ const role = rest.join(' · ');
     text-align: right;
   }
   .name {
-    font: 500 clamp(30px, 4vw, 40px) / 1 var(--font-hand);
+    font: 400 clamp(20px, 2.2vw, 24px) / 1.2 var(--font-type);
+    letter-spacing: 0.02em;
     color: var(--red);
   }
   .role {

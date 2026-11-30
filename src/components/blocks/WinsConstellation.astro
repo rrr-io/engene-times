@@ -4,7 +4,7 @@
  * small square, one row per year, oldest first; awards of the same night
  * sit together. (Music show wins have their own strip, MusicShowWins,
  * right before it.) The daesang (grand prizes)
- * are gold points of light with a slow glow (with reduced motion the glow
+ * are the brightest, white points of light with a slow glow (with reduced motion the glow
  * stays, still). The early rows are short, the recent ones dense.
  *
  *   <WinsConstellation />
@@ -301,11 +301,12 @@ let n = 0;
 
 <style>
   /* A night sky: awards are faint points of cream, bonsang brighter,
-     daesang gold and glowing. */
+     daesang the brightest stars, white and glowing (no yellow: it clashed
+     with the issue's palette). */
   .cst {
     --dim: rgb(242 238 230 / 0.2);
     --bon: rgb(242 238 230 / 0.62);
-    --gold: #f2c45c;
+    --gold: #fffaf0; /* named gold for history: a white, star-like light */
     color-scheme: dark;
     background: var(--night);
     color: var(--ink);
@@ -376,9 +377,9 @@ let n = 0;
   }
   .sw.gold {
     background: var(--gold);
-    color: #3a2a05;
+    color: #141414;
     font-size: 10px;
-    box-shadow: 0 0 8px 1px rgb(242 196 92 / 0.6);
+    box-shadow: 0 0 8px 1px rgb(255 244 222 / 0.6);
   }
 
   .years {
@@ -446,10 +447,10 @@ let n = 0;
   }
   .cell.gold {
     background: var(--gold);
-    color: #3a2a05;
+    color: #141414;
     box-shadow:
-      0 0 6px 1px rgb(242 196 92 / 0.75),
-      0 0 18px 4px rgb(242 196 92 / 0.35);
+      0 0 6px 1px rgb(255 244 222 / 0.75),
+      0 0 18px 4px rgb(255 244 222 / 0.35);
     animation: cst-glow 4.5s ease-in-out infinite;
   }
   .cell.gold.clip::after {
@@ -466,8 +467,8 @@ let n = 0;
   @keyframes cst-glow {
     50% {
       box-shadow:
-        0 0 10px 2px rgb(242 196 92 / 0.95),
-        0 0 30px 8px rgb(242 196 92 / 0.45);
+        0 0 10px 2px rgb(255 244 222 / 0.95),
+        0 0 30px 8px rgb(255 244 222 / 0.45);
     }
   }
 
@@ -489,9 +490,9 @@ let n = 0;
     display: none;
   }
   .card.gold {
-    border-color: rgb(242 196 92 / 0.6);
+    border-color: rgb(255 244 222 / 0.6);
     box-shadow:
-      0 0 24px -4px rgb(242 196 92 / 0.45),
+      0 0 24px -4px rgb(255 244 222 / 0.45),
       0 20px 50px -18px rgb(0 0 0 / 0.7);
   }
   .card p {

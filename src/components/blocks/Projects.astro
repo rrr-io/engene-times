@@ -36,9 +36,6 @@ const FONTS =
 
 <div class="projects bleed" data-projects>
   <div class="bar">
-    <p class="count">
-      <b data-pj-count></b> projects<span class="kinds"> · sites and games</span>
-    </p>
     <div class="arrows">
       <button type="button" data-pj-prev aria-label="Previous projects">
         <Icon name="left" />
@@ -716,8 +713,6 @@ const FONTS =
   document.querySelectorAll<HTMLElement>('[data-projects]').forEach((root) => {
     const sc = root.querySelector<HTMLElement>('[data-pj-scroller]')!;
     const cards = Array.from(sc.querySelectorAll<HTMLElement>('.track > a, .track > section > a'));
-    const count = root.querySelector('[data-pj-count]');
-    if (count) count.textContent = String(cards.length);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const step = () => (cards[0]?.getBoundingClientRect().width ?? 300) + 20;
     const max = () => sc.scrollWidth - sc.clientWidth;
@@ -826,27 +821,9 @@ const FONTS =
   .bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 16px;
     padding-inline: var(--edge);
-  }
-  .count {
-    margin: 0;
-    font: 600 12px/1.3 var(--font-body);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .count b {
-    font: 400 32px/1 var(--font-display);
-    letter-spacing: 0;
-    color: var(--red);
-    margin-right: 4px;
-  }
-  @media (max-width: 560px) {
-    .kinds {
-      display: none;
-    }
   }
   /* The link arrows inside the cards: SVG (ui/Icon), a little lighter than text. */
   .projects :global(.et-arrow .icon) {

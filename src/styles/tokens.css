@@ -33,7 +33,8 @@
   /* The masthead is always the cover's: Instrument Serif in capitals, tight.
      Use it through the .masthead class so every place signs the same way. */
   --font-mast: var(--font-display);
-  --font-hand: 'Caveat', cursive;
+  /* Typewriter: letters to the members and sign-offs. */
+  --font-type: 'Courier Prime', 'Courier New', ui-monospace, monospace;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   /* Layout */

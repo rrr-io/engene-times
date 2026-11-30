@@ -1,6 +1,6 @@
 ---
 /**
- * A handwritten letter card, slightly tilted. It stays still: in this issue
+ * A typewritten letter card on lined paper, slightly tilted. It stays still: in this issue
  * letters move only when the reader acts on them.
  * Used for messages addressed directly to a member.
  *
@@ -37,17 +37,21 @@ const { to, from } = Astro.props;
     transform: rotate(-0.8deg);
     box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.45);
     background-image: repeating-linear-gradient(
-      transparent 0 39px,
-      color-mix(in srgb, var(--red) 18%, transparent) 39px 40px
+      transparent 0 31px,
+      color-mix(in srgb, var(--red) 18%, transparent) 31px 32px
     );
+    /* Lines measured from the text, nudged up so each one sits just under
+       a typed line. */
+    background-origin: content-box;
+    background-position: 0 -6px;
   }
   .to,
   .txt :global(p),
   figcaption {
-    font-family: var(--font-hand);
-    font-size: clamp(24px, 2.6vw, 30px) !important;
-    line-height: 40px !important;
-    margin: 0 0 8px;
+    font-family: var(--font-type);
+    font-size: clamp(15px, 1.5vw, 17px) !important;
+    line-height: 32px !important;
+    margin: 0 0 32px;
   }
   .to {
     color: var(--red);
@@ -55,6 +59,6 @@ const { to, from } = Astro.props;
   figcaption {
     text-align: right;
     color: var(--red);
-    margin: 12px 0 0;
+    margin: 0;
   }
 </style>

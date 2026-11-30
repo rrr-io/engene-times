@@ -27,10 +27,7 @@ const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/short
 
 {(spotify || yt) && (
   <figure class="song" data-song>
-    <figcaption>
-      <span class="lbl">A song for {member}</span>
-      {entry.title && <span class="serif t">{entry.title}</span>}
-    </figcaption>
+    <figcaption>{entry.title && <span class="serif t">{entry.title}</span>}</figcaption>
     {spotify && (
       <iframe
         class="sp"
@@ -85,12 +82,6 @@ const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/short
   figcaption {
     display: grid;
     gap: 4px;
-  }
-  .lbl {
-    font: 600 11px/1 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--red);
   }
   .t {
     font-size: 22px;
