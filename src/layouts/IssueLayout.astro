@@ -27,9 +27,12 @@ const { title, description } = Astro.props;
 </script>
 
 <style>
+  /* Under the header, not at the very top: iPhone Safari takes the colour of
+     the topmost full-width fixed element for the area behind its address
+     bar, and a red bar there would tint it. */
   #progress {
     position: fixed;
-    inset: env(safe-area-inset-top, 0px) 0 auto;
+    inset: var(--header-h) 0 auto;
     height: 4px;
     background: var(--red);
     transform: scaleX(0);

@@ -53,8 +53,11 @@ const issueHref = current ? url(`issues/${current.id}`) : url();
     padding-top: env(safe-area-inset-top, 0px);
     z-index: 50;
     transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-    background: color-mix(in srgb, var(--paper) 92%, transparent);
-    backdrop-filter: blur(8px);
+    /* Opaque on purpose: iPhone Safari (iOS 26) paints the area behind its
+       floating address bar with the colour of a fixed or sticky element at
+       the top, but only if that colour is solid. A see-through header let
+       the page show above it. */
+    background: var(--paper);
     border-bottom: 1px solid var(--line);
   }
   /* iPhone Safari (iOS 26, compact address bar) lets the page run under the
