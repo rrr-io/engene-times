@@ -1,5 +1,5 @@
 /**
- * Voice of ENGENEs — the index of the twenty interviews, in reading order.
+ * Voice of ENGENEs — the index of the interviews, in reading order.
  *
  * Used by the contents at the top of the feature (blocks/VoiceContents), the
  * rows of Member Fanbases (blocks/FanbaseRows), the stamps of Fan Accounts
@@ -22,6 +22,7 @@
  *   family  black, wide, with "A found family" and the six names
  * `tilt` the rotation in degrees, `postmark` a round postmark with the three
  * words, `wave` the wavy cancellation lines.
+ * `tint` and `text` override the stamp's colour and its big words.
  * `image` is the photo of the stamp, a path in public/ (e.g.
  * 'voice/stamps/wonesthetics.webp'); without it the member's photocard is used.
  */
@@ -50,6 +51,10 @@ export interface VoiceInterview {
     postmark?: boolean;
     wave?: boolean;
     image?: string;
+    /** Colour of the stamp instead of the member's (e.g. for group accounts). */
+    tint?: string;
+    /** Big words of a 'type' stamp instead of the first of the three words. */
+    text?: string;
   };
 }
 
@@ -77,7 +82,7 @@ export const VOICE_COLORS: Record<string, { tint: string; ink: string }> = {
 export const memberPhoto = (member: string) =>
   INCLUSIONS.find((i) => i.id === `pc-${memberSlug(member)}`)?.image;
 
-/** Two-digit number of an interview in the whole section (01–20). */
+/** Two-digit number of an interview in the whole section. */
 export const voiceNumber = (id: string) =>
   String(VOICE.findIndex((v) => v.id === id) + 1).padStart(2, '0');
 
@@ -256,7 +261,7 @@ export const VOICE: VoiceInterview[] = [
       'Sunshine because Sunoo has a way of brightening everyone’s day with his smile and warm energy.',
     words: ['Sunshine', 'Love', 'Talent'],
     mins: 5,
-    stamp: { variant: 'wide', tilt: 1.4, postmark: true },
+    stamp: { variant: 'type', tilt: 1.4, postmark: true },
   },
   {
     id: 'iv-niki',
@@ -267,7 +272,7 @@ export const VOICE: VoiceInterview[] = [
     quote: 'I simply wanted to share the love and admiration I had for him with others.',
     words: ['Free-spirited', 'Goal-focused', 'Passionate'],
     mins: 5,
-    stamp: { variant: 'type', tilt: -1.2, wave: true },
+    stamp: { variant: 'plain', tilt: -1.2, wave: true },
   },
   {
     id: 'iv-niki-enhaonly01',
@@ -291,6 +296,18 @@ export const VOICE: VoiceInterview[] = [
     words: ['A found family'],
     mins: 1,
     stamp: { variant: 'family', tilt: 0.8, postmark: true },
+  },
+  {
+    id: 'iv-enhypen-asia',
+    part: 2,
+    member: 'ENHYPEN',
+    name: 'ENHYPEN ASIA',
+    handle: 'ENHYPEN ASIA',
+    title: 'The beginning of something beautiful',
+    quote: 'We started because we believed in you, and after everything, we still do.',
+    words: ['Belief', 'Community', 'Choosing to stay'],
+    mins: 18,
+    stamp: { variant: 'type', tilt: -1.8, wave: true, tint: '#1f6f78', text: 'Choosing to stay' },
   },
   {
     id: 'iv-encode-global',

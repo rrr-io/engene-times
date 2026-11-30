@@ -7,7 +7,7 @@
  * sheet fade out every member but one (no extra scrolling). Each stamp opens
  * its interview in the reader (the InterviewShelf right after this block).
  *
- *   <StampSheet>Thirteen accounts, thirteen stamps…</StampSheet>
+ *   <StampSheet>Fourteen accounts, fourteen stamps…</StampSheet>
  *
  * Stamps, designs and photos: src/data/voice.ts (part 2, `stamp`).
  */
@@ -60,12 +60,13 @@ const SIX = MEMBERS.join(' · ');
         const st = v.stamp ?? { variant: 'plain', tilt: 0 };
         const photo = st.image ?? memberPhoto(v.member);
         const isType = st.variant === 'type' || st.variant === 'family';
-        const big = st.variant === 'family' ? 'A found family' : v.words[0];
+        const big = st.variant === 'family' ? 'A found family' : (st.text ?? v.words[0]);
+        const tint = st.tint ?? VOICE_COLORS[v.member]?.tint;
         return (
           <li
             class:list={['stamp', `v-${st.variant}`]}
             data-m={memberSlug(v.member)}
-            style={`--c:${VOICE_COLORS[v.member]?.tint};--r:${st.tilt}deg`}
+            style={`--c:${tint};--r:${st.tilt}deg`}
           >
             <a href={`#${v.id}`} aria-label={`${v.handle}: ${v.title}`}>
               <span class="st">
@@ -140,8 +141,11 @@ const SIX = MEMBERS.join(' · ');
 </script>
 
 <style>
+  /* Postmarks and tilted stamps reach past the edge: keep them from widening
+     the page on phones (which would let it slide sideways). */
   .ss {
     position: relative;
+    overflow-x: clip;
   }
   .in {
     max-width: var(--max);

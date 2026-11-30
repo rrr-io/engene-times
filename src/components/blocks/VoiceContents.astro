@@ -36,7 +36,9 @@ const parts = ([1, 2, 3] as const).map((p) => ({
             <a
               href={`#${v.id}`}
               class="row"
-              style={p.part === 2 ? `--c:${VOICE_COLORS[v.member]?.ink}` : undefined}
+              style={
+                p.part === 2 ? `--c:${v.stamp?.tint ?? VOICE_COLORS[v.member]?.ink}` : undefined
+              }
             >
               <span class="l">
                 <span class="t serif">{v.title}</span>
@@ -44,7 +46,7 @@ const parts = ([1, 2, 3] as const).map((p) => ({
                   {p.part === 2 && (
                     <span
                       class="dot"
-                      style={`background:${VOICE_COLORS[v.member]?.tint}`}
+                      style={`background:${v.stamp?.tint ?? VOICE_COLORS[v.member]?.tint}`}
                       aria-hidden="true"
                     />
                   )}
