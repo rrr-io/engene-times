@@ -10,6 +10,8 @@ import FeatureSection from '../../components/FeatureSection.astro';
 import IssueCredits from '../../components/blocks/IssueCredits.astro';
 import IssueEnd from '../../components/blocks/IssueEnd.astro';
 import IssueNav from '../../components/ui/IssueNav.astro';
+import AdBreak from '../../components/blocks/AdBreak.astro';
+import { ADS, adsBefore } from '../../data/ads';
 import { getVisibleIssues, getFeatures } from '../../lib/issues';
 
 export async function getStaticPaths() {
@@ -36,9 +38,18 @@ const d = issue.data;
     <IssueCover number={d.number} title={d.title} subtitle={d.subtitle} edition={d.edition} />
   )}
   {features.map((entry) => (
-    <FeatureSection entry={entry} />
+    <>
+      {adsBefore(issue.id, entry.data.anchor).map((ad) => (
+        <AdBreak id={ad.id} />
+      ))}
+      <FeatureSection entry={entry} />
+    </>
   ))}
-  <IssueCredits features={features.map((f) => f.data)} coverBy={d.cover?.by} />
+  <IssueCredits
+    features={features.map((f) => f.data)}
+    coverBy={d.cover?.by}
+    ads={ADS.some((a) => a.issue === issue.id)}
+  />
   <IssueEnd inclusion={d.finale} />
   <IssueNav features={features.map((f) => f.data)} />
 </IssueLayout>

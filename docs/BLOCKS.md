@@ -162,6 +162,12 @@ right 2026). Member names switch the face. Photos come from
 `src/data/years.ts`, made with `node tools/years.mjs tools/years.json <photos
 folder>` (eye positions in `tools/years.json`). Optional `title`.
 
+### `<AdBreak id="shout-out" />`
+
+A full-screen fan-made ad page (data and images in `src/data/ads.ts` and `public/ads/`).
+Ads with `before` are placed automatically on the issue page before that feature; the others
+go inside a feature body with this block. The ad is shown whole, over a blurred copy of itself.
+
 ### Mentions
 
 Write `<span class="mention">@handle</span>` to highlight an account name in body text.

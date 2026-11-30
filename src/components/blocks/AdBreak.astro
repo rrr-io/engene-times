@@ -1,0 +1,62 @@
+---
+/**
+ * A full-screen ad page between features (data in src/data/ads.ts).
+ * The ad is shown whole. On a portrait phone a landscape ad takes exactly its own
+ * height; any space the ad does not cover is filled by a blurred, darkened copy of
+ * the same picture, so there are no unrelated borders.
+ * No text over the ad: the fan-made note is in the issue credits.
+ * Works on the issue page or inside a feature body (it bleeds side to side).
+ */
+import { adById } from '../../data/ads';
+import { url } from '../../lib/url';
+
+interface Props {
+  id: string;
+}
+const ad = adById(Astro.props.id);
+if (!ad) throw new Error(`AdBreak: unknown ad "${Astro.props.id}"`);
+const src = url(ad.src);
+---
+
+<aside class="adb bleed" aria-label="Advertisement" style={`--ar: ${ad.height / ad.width}`}>
+  <img class="bg" src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+  <img
+    class="art"
+    src={src}
+    alt={ad.alt}
+    width={ad.width}
+    height={ad.height}
+    loading="lazy"
+    decoding="async"
+  />
+</aside>
+
+<style>
+  .adb {
+    position: relative;
+    display: block;
+    width: 100%;
+    /* A full screen, unless the ad is wider than the screen: then exactly its height. */
+    height: min(100vh, calc(100vw * var(--ar) + var(--header-h, 0px)));
+    height: min(100svh, calc(100vw * var(--ar) + var(--header-h, 0px)));
+    padding-top: var(--header-h, 0px);
+    overflow: hidden;
+    background: #0b0910;
+    color-scheme: dark;
+  }
+  .bg {
+    position: absolute;
+    inset: -8%;
+    width: 116%;
+    height: 116%;
+    object-fit: cover;
+    filter: blur(40px) brightness(0.5) saturate(1.15);
+  }
+  .art {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+</style>

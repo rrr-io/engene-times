@@ -14,8 +14,10 @@ interface Props {
   features: Feature[];
   /** Who made the cover (issue yaml `cover.by`): the first line. */
   coverBy?: string;
+  /** The issue has fan-made parody ads (AdBreak): adds a note line. */
+  ads?: boolean;
 }
-const { features, coverBy } = Astro.props;
+const { features, coverBy, ads } = Astro.props;
 const withCredits = features.filter((f) => f.credits.length);
 /** The feature's full name: "Voice of" + "ENGENEs"; a title ending in ":" is a kicker, so only titleEm. */
 const name = (f: Feature) =>
@@ -41,6 +43,16 @@ const name = (f: Feature) =>
             <span class="c">{f.credits.map((c) => `${c.role} ${c.name}`).join(' · ')}</span>
           </li>
         ))}
+        {ads && (
+          <li>
+            <span class="n serif">Ad</span>
+            <span class="t serif">Advertisements</span>
+            <span class="c">
+              Fan-made parody ads for this issue: not real products or brands. Photos © BELIFT LAB
+              Inc.
+            </span>
+          </li>
+        )}
       </ul>
     </div>
   </section>
