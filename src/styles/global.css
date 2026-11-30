@@ -108,19 +108,19 @@ svg {
 }
 .btn:hover,
 .btn:focus-visible {
-  background: var(--tk-red);
+  background: var(--tk-strong);
   color: var(--red);
 }
 .btn.solid {
   background: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 .btn.red {
-  background: var(--tk-red);
+  background: var(--tk-strong);
   color: var(--red);
 }
 .btn.red:hover,
 .btn.red:focus-visible {
-  background: var(--tk-red-hover);
+  background: var(--tk-hover);
 }
 .acts {
   display: flex;

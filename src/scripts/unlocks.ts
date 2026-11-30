@@ -23,7 +23,8 @@ function showToast(message: string) {
 function reveal(id: string) {
   if (!unlock(id)) return;
   const item = INCLUSIONS.find((i) => i.id === id);
-  if (item) showToast(`Unlocked: ${item.label} ${item.kind.toLowerCase()}`);
+  // The card already says "Unlocked": the text is just what ("Sunghoon photocard").
+  if (item) showToast(`${item.label} ${item.kind.toLowerCase()}`);
 }
 
 // Other scripts (e.g. the spotlight reel in motion.ts) can request an unlock.
