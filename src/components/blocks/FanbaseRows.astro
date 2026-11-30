@@ -1,0 +1,306 @@
+---
+/**
+ * FanbaseRows — Part I of Voice of ENGENEs, on a night band.
+ *
+ * One big typographic row per member: the name, the fanbase, a line from the
+ * interview and the member's song. On a computer the member's photocard
+ * follows the pointer over the row. Each row opens its interview in the
+ * reader (the InterviewShelf right after this block).
+ *
+ *   <FanbaseRows>Six fanbases, one for every member…</FanbaseRows>
+ *
+ * Rows come from src/data/voice.ts (part 1), songs from src/data/covers.ts.
+ */
+import Icon from '../ui/Icon.astro';
+import { VOICE, VOICE_PARTS, memberPhoto, voiceNumber } from '../../data/voice';
+import { COVERS } from '../../data/covers';
+import { url } from '../../lib/url';
+
+const rows = VOICE.filter((v) => v.part === 1);
+const part = VOICE_PARTS[1];
+---
+
+<section class="fb bleed" data-iv-index aria-labelledby="voice-part-1">
+  <div class="in">
+    <header class="head">
+      <span class="num serif" aria-hidden="true">
+        {part.numeral}
+      </span>
+      <div>
+        <h3 class="serif" id="voice-part-1">
+          {part.title}
+        </h3>
+        <div class="intro">
+          <slot />
+        </div>
+      </div>
+    </header>
+    <ol class="list">
+      {rows.map((v) => {
+        const song = COVERS[v.member];
+        const inner = (
+          <>
+            <span class="no">{voiceNumber(v.id)}</span>
+            <span class="nm">
+              <span class="serif">{v.member}</span>
+              <small>{v.handle}</small>
+            </span>
+            <span class="tx">
+              <span class="qt">{v.soon ? 'Interview coming soon' : `“${v.quote}”`}</span>
+              {song?.url && (
+                <span class="song">
+                  <span class="eq" aria-hidden="true">
+                    <b />
+                    <b />
+                    <b />
+                  </span>
+                  {song.title}
+                </span>
+              )}
+            </span>
+            <span class="go" aria-hidden="true">
+              <Icon name="right" />
+            </span>
+          </>
+        );
+        return (
+          <li>
+            {v.soon ? (
+              <div class="row soon">{inner}</div>
+            ) : (
+              <a class="row" href={`#${v.id}`} data-pc={url(memberPhoto(v.member) ?? '')}>
+                {inner}
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+  <div class="pc" data-fb-pc aria-hidden="true">
+    <img alt="" />
+  </div>
+</section>
+
+<script>
+  // The photocard that follows the pointer (computers only).
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('.fb').forEach((band) => {
+      const pc = band.querySelector<HTMLElement>('[data-fb-pc]');
+      const img = pc?.querySelector('img');
+      if (!pc || !img) return;
+      band.querySelectorAll<HTMLAnchorElement>('a.row[data-pc]').forEach((row) => {
+        row.addEventListener('pointerenter', () => {
+          img.src = row.dataset.pc ?? '';
+          pc.classList.add('on');
+        });
+        row.addEventListener('pointerleave', () => pc.classList.remove('on'));
+        row.addEventListener('pointermove', (e) => {
+          pc.style.left = `${e.clientX + 150}px`;
+          pc.style.top = `${e.clientY}px`;
+        });
+      });
+    });
+  }
+</script>
+
+<style>
+  .fb {
+    color-scheme: dark;
+    background: var(--night);
+    color: var(--ink);
+    position: relative;
+    margin-top: clamp(24px, 4vw, 48px);
+  }
+  .in {
+    max-width: var(--max);
+    margin-inline: auto;
+    padding: clamp(56px, 7vw, 96px) var(--gutter) clamp(56px, 7vw, 96px);
+  }
+  .head {
+    display: flex;
+    align-items: baseline;
+    gap: 22px;
+    margin-bottom: 36px;
+  }
+  .num {
+    font-size: clamp(80px, 9vw, 124px);
+    line-height: 0.7;
+    color: var(--rose);
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 0.95;
+  }
+  .intro :global(p),
+  .intro {
+    margin: 10px 0 0;
+    font-family: var(--font-text);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 46ch;
+    color: var(--muted);
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid #2c2c2c;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.1fr) 44px;
+    align-items: center;
+    gap: 28px;
+    padding: 22px 0;
+    border-bottom: 1px solid #2c2c2c;
+    color: inherit;
+    text-decoration: none;
+  }
+  .no {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+  .nm .serif {
+    display: block;
+    font-size: clamp(52px, 7vw, 104px);
+    line-height: 0.85;
+    transition:
+      transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+      color 0.3s;
+  }
+  .nm small {
+    display: block;
+    margin-top: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .qt {
+    display: block;
+    font-family: var(--font-text);
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.55;
+    max-width: 44ch;
+  }
+  .song {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--rose);
+  }
+  .eq {
+    display: inline-flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 11px;
+  }
+  .eq b {
+    width: 2px;
+    height: 40%;
+    background: currentColor;
+  }
+  .go {
+    width: 44px;
+    height: 44px;
+    border: 1px solid #3a3a3a;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    transition:
+      background 0.3s,
+      border-color 0.3s,
+      color 0.3s;
+  }
+  a.row:hover .nm .serif,
+  a.row:focus-visible .nm .serif {
+    transform: translateX(18px);
+  }
+  a.row:hover .go,
+  a.row:focus-visible .go {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: var(--night);
+  }
+  a.row:hover .eq b {
+    animation: eq 0.9s ease-in-out infinite;
+  }
+  .eq b:nth-child(2) {
+    animation-delay: -0.3s;
+  }
+  .eq b:nth-child(3) {
+    animation-delay: -0.6s;
+  }
+  @keyframes eq {
+    0%,
+    100% {
+      height: 30%;
+    }
+    50% {
+      height: 100%;
+    }
+  }
+  .soon {
+    opacity: 0.5;
+  }
+  .soon .qt {
+    font-style: normal;
+  }
+  .pc {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 190px;
+    aspect-ratio: 2 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-6deg) scale(0.85);
+    transition:
+      opacity 0.25s,
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    z-index: 5;
+    box-shadow: 0 30px 60px rgb(0 0 0 / 0.5);
+  }
+  .pc:global(.on) {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-4deg) scale(1);
+  }
+  .pc img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 760px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) 36px;
+      gap: 10px 14px;
+    }
+    .no {
+      grid-column: 1 / -1;
+    }
+    .tx {
+      grid-column: 1 / -1;
+      grid-row: 3;
+    }
+    .go {
+      grid-row: 2;
+      grid-column: 2;
+      width: 36px;
+      height: 36px;
+    }
+    .pc {
+      display: none;
+    }
+  }
+</style>

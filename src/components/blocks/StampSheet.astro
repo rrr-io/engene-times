@@ -1,0 +1,465 @@
+---
+/**
+ * StampSheet — Part II of Voice of ENGENEs: one postage stamp per fan
+ * account, printed in its member's colour, on a sheet of four columns (two on
+ * phones). Stamps differ in design, size and tilt; some carry a postmark with
+ * the account's three words or wavy cancellation lines. Filters above the
+ * sheet fade out every member but one (no extra scrolling). Each stamp opens
+ * its interview in the reader (the InterviewShelf right after this block).
+ *
+ *   <StampSheet>Thirteen accounts, thirteen stamps…</StampSheet>
+ *
+ * Stamps, designs and photos: src/data/voice.ts (part 2, `stamp`).
+ */
+import { VOICE, VOICE_PARTS, VOICE_COLORS, memberPhoto, voiceNumber } from '../../data/voice';
+import { MEMBERS, memberSlug } from '../../data/members';
+import { url } from '../../lib/url';
+
+const stamps = VOICE.filter((v) => v.part === 2);
+const part = VOICE_PARTS[2];
+const members = [...new Set(stamps.map((s) => s.member))];
+const label = (m: string) => ((MEMBERS as readonly string[]).includes(m) ? m : 'ENHYPEN');
+const SIX = MEMBERS.join(' · ');
+---
+
+<section class="ss bleed" data-iv-index aria-labelledby="voice-part-2">
+  <div class="in">
+    <header class="head">
+      <span class="num serif" aria-hidden="true">
+        {part.numeral}
+      </span>
+      <div>
+        <h3 class="serif" id="voice-part-2">
+          {part.title}
+        </h3>
+        <div class="intro">
+          <slot />
+        </div>
+      </div>
+    </header>
+
+    <div class="filters" role="group" aria-label="Show the accounts of" data-ss-filters hidden>
+      <button type="button" class="on" data-m="all" aria-pressed="true">
+        All accounts
+      </button>
+      {members.map((m) => (
+        <button
+          type="button"
+          data-m={memberSlug(m)}
+          aria-pressed="false"
+          style={`--c:${VOICE_COLORS[m]?.tint}`}
+        >
+          <i aria-hidden="true" />
+          {label(m)}
+        </button>
+      ))}
+    </div>
+
+    <ol class="sheet">
+      {stamps.map((v) => {
+        const st = v.stamp ?? { variant: 'plain', tilt: 0 };
+        const photo = st.image ?? memberPhoto(v.member);
+        const isType = st.variant === 'type' || st.variant === 'family';
+        const big = st.variant === 'family' ? 'A found family' : v.words[0];
+        return (
+          <li
+            class:list={['stamp', `v-${st.variant}`]}
+            data-m={memberSlug(v.member)}
+            style={`--c:${VOICE_COLORS[v.member]?.tint};--r:${st.tilt}deg`}
+          >
+            <a href={`#${v.id}`} aria-label={`${v.handle}: ${v.title}`}>
+              <span class="st">
+                <span class="face">
+                  <span class="art">
+                    {photo && st.variant !== 'family' && (
+                      <img src={url(photo)} alt="" loading="lazy" decoding="async" />
+                    )}
+                    {isType ? (
+                      <span class="big serif">
+                        {big}
+                        {st.variant === 'family' && <small>{SIX}</small>}
+                      </span>
+                    ) : (
+                      <span class="den serif">{voiceNumber(v.id)}</span>
+                    )}
+                    <span class="cty">{label(v.member)} · ENGENE post</span>
+                  </span>
+                  <span class="cap">
+                    <b>{v.handle}</b>
+                    <span>{v.mins} min</span>
+                  </span>
+                </span>
+              </span>
+              {st.postmark && (
+                <span class="pm" aria-hidden="true">
+                  <span>
+                    {v.words.slice(0, 3).map((w) => (
+                      <span>{w}</span>
+                    ))}
+                  </span>
+                </span>
+              )}
+              {st.wave && (
+                <svg class="wave" viewBox="0 0 120 34" aria-hidden="true">
+                  <path
+                    d="M0 5q10-5 20 0t20 0 20 0 20 0 20 0 20 0M0 17q10-5 20 0t20 0 20 0 20 0 20 0 20 0M0 29q10-5 20 0t20 0 20 0 20 0 20 0 20 0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                  />
+                </svg>
+              )}
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.ss').forEach((sheet) => {
+    const bar = sheet.querySelector<HTMLElement>('[data-ss-filters]');
+    if (!bar) return;
+    bar.hidden = false;
+    bar.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!b) return;
+      bar.querySelectorAll('button').forEach((x) => {
+        x.classList.toggle('on', x === b);
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      const m = b.dataset.m;
+      sheet.querySelectorAll<HTMLElement>('.stamp').forEach((s) => {
+        const off = m !== 'all' && s.dataset.m !== m;
+        s.classList.toggle('dim', off);
+        s.querySelector('a')?.setAttribute('tabindex', off ? '-1' : '0');
+      });
+    });
+  });
+</script>
+
+<style>
+  .ss {
+    position: relative;
+  }
+  .in {
+    max-width: var(--max);
+    margin-inline: auto;
+    padding: clamp(56px, 7vw, 96px) var(--gutter) clamp(72px, 9vw, 120px);
+  }
+  .head {
+    display: flex;
+    align-items: baseline;
+    gap: 22px;
+    margin-bottom: 30px;
+  }
+  .num {
+    font-size: clamp(80px, 9vw, 124px);
+    line-height: 0.7;
+    color: #3a5ba0;
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 0.95;
+  }
+  .intro :global(p),
+  .intro {
+    margin: 10px 0 0;
+    font-family: var(--font-text);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 46ch;
+    color: var(--muted);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 40px;
+  }
+  .filters[hidden] {
+    display: none;
+  }
+  .filters button {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 14px;
+    border: 1px solid color-mix(in srgb, var(--line) 30%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: 600 12px var(--font-body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .filters i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  .filters button.on {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .sheet {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 48px 34px;
+  }
+  .stamp {
+    position: relative;
+    min-width: 0;
+    transform: rotate(var(--r, 0deg));
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.3s;
+    filter: drop-shadow(0 6px 10px rgb(40 30 10 / 0.14));
+  }
+  .stamp a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+  .stamp:hover,
+  .stamp:focus-within {
+    transform: rotate(0deg) translateY(-8px) scale(1.03);
+    z-index: 2;
+  }
+  .stamp:global(.dim) {
+    opacity: 0.15;
+    pointer-events: none;
+  }
+  .stamp a:focus-visible {
+    outline: 3px solid var(--c);
+    outline-offset: 6px;
+  }
+  /* The perforated edge: dots of the page colour on the white margin. */
+  .st {
+    display: block;
+    padding: 7px;
+    background:
+      radial-gradient(circle, var(--sand) 3.4px, transparent 3.9px) -6px -6px / 12px 12px round,
+      #fffdf8;
+  }
+  .face {
+    display: block;
+    padding: 10px 10px 8px;
+    background: #fffdf8;
+  }
+  .art {
+    display: block;
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--c);
+  }
+  .art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: multiply;
+    filter: grayscale(1) contrast(1.15);
+    opacity: 0.92;
+  }
+  .den {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-size: 34px;
+    line-height: 1;
+    color: #fff;
+  }
+  .cty {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #fff;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+  .cap {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 10px 2px 2px;
+    color: #141414;
+  }
+  .cap b {
+    font-family: var(--font-text);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cap span {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #6f6a62;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Designs */
+  .v-duo .art {
+    background: linear-gradient(160deg, var(--c), #141414);
+  }
+  .v-duo .art img {
+    mix-blend-mode: screen;
+    filter: grayscale(1) contrast(1.3);
+    opacity: 0.85;
+  }
+  .v-frame .art {
+    background: #f3ecdf;
+    outline: 2px solid var(--c);
+    outline-offset: -10px;
+  }
+  .v-frame .art img {
+    mix-blend-mode: normal;
+    filter: sepia(0.2) contrast(1.05);
+    opacity: 1;
+    padding: 14px;
+  }
+  .v-frame .den,
+  .v-frame .cty {
+    color: var(--c);
+  }
+  .v-type .art img {
+    opacity: 0.28;
+  }
+  .big {
+    position: absolute;
+    left: 12px;
+    right: 28px;
+    bottom: 10px;
+    font-size: clamp(36px, 4.2vw, 56px);
+    line-height: 0.85;
+    color: #fff;
+  }
+  .v-tall .art {
+    aspect-ratio: 3 / 5;
+  }
+  .v-wide,
+  .v-family {
+    grid-column: span 2;
+  }
+  .v-wide .art,
+  .v-family .art {
+    aspect-ratio: 16 / 10;
+  }
+  .v-family .art {
+    background: radial-gradient(120% 90% at 20% 10%, #3a3a3a, #141414);
+  }
+  .v-family .big {
+    font-style: italic;
+    font-size: clamp(44px, 5.6vw, 78px);
+  }
+  .big small {
+    display: block;
+    margin-top: 14px;
+    font: 600 10px/1.4 var(--font-body);
+    font-style: normal;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  /* Postmark and cancellation lines */
+  .pm {
+    position: absolute;
+    right: -24px;
+    top: -22px;
+    width: 96px;
+    height: 96px;
+    border: 1.5px solid var(--c);
+    border-radius: 50%;
+    color: var(--c);
+    display: grid;
+    place-items: center;
+    transform: rotate(-14deg);
+    opacity: 0.85;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+  .pm::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+  .pm > span {
+    display: grid;
+    text-align: center;
+    font-size: 8.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .wave {
+    position: absolute;
+    left: -30px;
+    top: 30%;
+    width: 120px;
+    height: 34px;
+    color: var(--c);
+    opacity: 0.6;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+
+  @media (max-width: 760px) {
+    .sheet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 34px 22px;
+    }
+    .den {
+      font-size: 26px;
+    }
+    .big {
+      font-size: 34px;
+    }
+    .v-family .big {
+      font-size: 42px;
+    }
+    .pm {
+      width: 72px;
+      height: 72px;
+      right: -10px;
+      top: -16px;
+    }
+    .pm > span {
+      font-size: 7px;
+    }
+    .wave {
+      left: -14px;
+      width: 80px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stamp:hover,
+    .stamp:focus-within {
+      transform: rotate(var(--r, 0deg));
+    }
+  }
+</style>

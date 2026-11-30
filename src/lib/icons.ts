@@ -10,6 +10,8 @@ export const ICONS = {
   /** A four-point star (daesang). */
   star: { d: 'M8 1.2l1.7 5.1L14.8 8l-5.1 1.7L8 14.8l-1.7-5.1L1.2 8l5.1-1.7z', fill: true },
   /** Turn over (flip a card). */
+  /** Close (a reader, a panel). */
+  close: { d: 'M3.5 3.5l9 9M12.5 3.5l-9 9', fill: false },
   turn: { d: 'M13 8a5 5 0 1 1-1.6-3.7M13.2 2.6v3h-3', fill: false },
 } as const;
 export type IconName = keyof typeof ICONS;

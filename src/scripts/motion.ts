@@ -105,6 +105,9 @@ document.querySelectorAll<HTMLElement>('[data-motion~="scrub"]').forEach(splitWo
 const all = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<T>(sel));
 
+/** Interviews open in a fixed, scrolling reader (InterviewShelf): no scroll-triggered entrances there. */
+const outsideReader = (el: Element) => !el.closest('[data-shelf]');
+
 /** Pinned sections stop just below the sticky header instead of hiding under it. */
 const pinStart = () =>
   `top ${document.querySelector<HTMLElement>('header.top')?.offsetHeight ?? 0}px`;
@@ -158,18 +161,20 @@ function init() {
   });
 
   // Running text stays readable; only the emphasised words get an accent.
-  all('[data-motion~="scrub"]').forEach((el) => {
-    const accent = all('em .wd, strong .wd', el);
-    if (!accent.length) return;
-    gsap.from(accent, {
-      opacity: 0.35,
-      y: '0.18em',
-      stagger: 0.05,
-      duration: 0.5,
-      ease: 'power2.out',
-      scrollTrigger: { trigger: el, start: 'top 75%', toggleActions: 'play none none none' },
+  all('[data-motion~="scrub"]')
+    .filter(outsideReader)
+    .forEach((el) => {
+      const accent = all('em .wd, strong .wd', el);
+      if (!accent.length) return;
+      gsap.from(accent, {
+        opacity: 0.35,
+        y: '0.18em',
+        stagger: 0.05,
+        duration: 0.5,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 75%', toggleActions: 'play none none none' },
+      });
     });
-  });
 
   // Big letters rising, once (story and ILY headings, finale).
   all('[data-motion~="chars"]').forEach((el) => {
@@ -184,16 +189,18 @@ function init() {
   });
 
   // Letters rising once on enter (interview names).
-  all('[data-motion~="rise"]').forEach((el) => {
-    gsap.from(all('.c', el), {
-      yPercent: 100,
-      opacity: 0,
-      stagger: 0.035,
-      duration: 0.6,
-      ease: 'power3.out',
-      scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none none' },
+  all('[data-motion~="rise"]')
+    .filter(outsideReader)
+    .forEach((el) => {
+      gsap.from(all('.c', el), {
+        yPercent: 100,
+        opacity: 0,
+        stagger: 0.035,
+        duration: 0.6,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none none' },
+      });
     });
-  });
 
   // Simple staggered entrances.
   all('[data-motion~="up"]').forEach((el) => {
@@ -206,17 +213,19 @@ function init() {
       scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
     });
   });
-  all('[data-motion~="pop"]').forEach((el) => {
-    gsap.from(el.children, {
-      y: 60,
-      opacity: 0,
-      rotate: () => gsap.utils.random(-6, 6),
-      stagger: 0.07,
-      duration: 0.7,
-      ease: 'back.out(1.6)',
-      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
+  all('[data-motion~="pop"]')
+    .filter(outsideReader)
+    .forEach((el) => {
+      gsap.from(el.children, {
+        y: 60,
+        opacity: 0,
+        rotate: () => gsap.utils.random(-6, 6),
+        stagger: 0.07,
+        duration: 0.7,
+        ease: 'back.out(1.6)',
+        scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
+      });
     });
-  });
 
   // Pinned horizontal reel (Member Fanbases in Voice of ENGENEs).
   all('[data-motion~="hreel"]').forEach((section) => {

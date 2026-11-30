@@ -1,0 +1,238 @@
+---
+/**
+ * VoiceContents — the contents page that opens Voice of ENGENEs, in the
+ * manner of a printed magazine: a rule down the middle, the headline of each
+ * interview right-aligned on the left (with "member · kind" under it), the
+ * number and the account in italic on the right, grouped by part.
+ * Each row is a link to its interview, which opens in the reader.
+ *
+ *   <VoiceContents />
+ *
+ * Titles, numbers and reading times come from src/data/voice.ts.
+ */
+import { VOICE, VOICE_PARTS, VOICE_COLORS, voiceNumber } from '../../data/voice';
+
+const parts = ([1, 2, 3] as const).map((p) => ({
+  ...VOICE_PARTS[p],
+  part: p,
+  items: VOICE.filter((v) => v.part === p),
+}));
+---
+
+<nav class="vc bleed" aria-label="Voice of ENGENEs: contents" data-motion="up">
+  {parts.map((p) => (
+    <section class="part" data-part={p.part}>
+      <h3 class="ph">
+        <span>
+          Part {p.numeral} · {p.title}
+        </span>
+        <i>
+          {p.items.length} {p.items.length > 1 ? 'interviews' : 'interview'}
+        </i>
+      </h3>
+      <ol>
+        {p.items.map((v) => (
+          <li>
+            <a
+              href={`#${v.id}`}
+              class="row"
+              style={p.part === 2 ? `--c:${VOICE_COLORS[v.member]?.ink}` : undefined}
+            >
+              <span class="l">
+                <span class="t serif">{v.title}</span>
+                <span class="s">
+                  {p.part === 2 && (
+                    <span
+                      class="dot"
+                      style={`background:${VOICE_COLORS[v.member]?.tint}`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  {v.name ?? v.member} · {p.kind}
+                </span>
+              </span>
+              <span class="r">
+                <span class="n serif">{voiceNumber(v.id)}</span>
+                <span class="h">{v.handle}</span>
+                {!v.soon && <span class="m">{v.mins} min read</span>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</nav>
+
+<style>
+  .vc {
+    --gap: clamp(32px, 6vw, 88px);
+    position: relative;
+    max-width: var(--max);
+    margin: clamp(24px, 4vw, 48px) auto clamp(64px, 8vw, 112px);
+    padding-inline: var(--gutter);
+  }
+  /* The rule down the middle. */
+  .vc::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: color-mix(in srgb, var(--line) 30%, transparent);
+  }
+  .part + .part {
+    margin-top: 44px;
+  }
+  .ph,
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 var(--gap);
+  }
+  .ph {
+    margin: 0 0 12px;
+    font: inherit;
+  }
+  .ph span {
+    text-align: right;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .ph i {
+    font-family: var(--font-text);
+    font-size: 15px;
+    color: var(--muted);
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .row {
+    position: relative;
+    padding: 12px 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .l {
+    text-align: right;
+  }
+  .t {
+    display: block;
+    font-size: clamp(21px, 2.3vw, 31px);
+    line-height: 1.04;
+    text-transform: uppercase;
+    transition: color 0.25s;
+  }
+  .s {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 8px;
+    vertical-align: 1px;
+  }
+  .r {
+    display: flex;
+    gap: 18px;
+    align-items: baseline;
+  }
+  .n {
+    font-size: clamp(21px, 2.3vw, 31px);
+    line-height: 1;
+    min-width: 2ch;
+  }
+  .h {
+    font-family: var(--font-text);
+    font-style: italic;
+    font-size: 15px;
+  }
+  .m {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  /* The bead on the rule. */
+  .row::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 4.5px);
+    top: 22px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--sand);
+    border: 1px solid color-mix(in srgb, var(--line) 35%, transparent);
+    transition:
+      background 0.25s,
+      border-color 0.25s;
+  }
+  .row:hover .t,
+  .row:focus-visible .t {
+    color: var(--c, var(--red));
+  }
+  .row:hover::after,
+  .row:focus-visible::after {
+    background: var(--c, var(--red));
+    border-color: var(--c, var(--red));
+  }
+  .row:hover .m,
+  .row:focus-visible .m {
+    opacity: 1;
+  }
+  [data-part='1'] .row {
+    --c: var(--ink);
+  }
+
+  /* Phones: one column, the numbers on the rule at the left. */
+  @media (max-width: 760px) {
+    .vc::before {
+      left: calc(var(--gutter) + 44px);
+    }
+    .ph {
+      grid-template-columns: 1fr;
+      padding-left: 62px;
+    }
+    .ph span {
+      text-align: left;
+    }
+    .row {
+      grid-template-columns: 1fr;
+      padding: 12px 0 12px 62px;
+    }
+    .l {
+      text-align: left;
+    }
+    .n {
+      position: absolute;
+      left: 0;
+      top: 13px;
+      font-size: 22px;
+    }
+    .r {
+      margin-top: 4px;
+    }
+    .m {
+      display: none;
+    }
+    .row::after {
+      left: 40px;
+      top: 20px;
+    }
+  }
+</style>

@@ -117,6 +117,25 @@ Cover-story opening: the `from` phrase is struck through on scroll, `to` is the 
 
 Full-width closing statement lit word by word; `<em>` words turn red.
 
+### `<VoiceContents />`
+
+The contents page that opens Voice of ENGENEs: a rule down the middle, each interview's
+headline on the left, number and account on the right, grouped by part. Data:
+`src/data/voice.ts`.
+
+### `<FanbaseRows>intro</FanbaseRows>`, `<StampSheet>intro</StampSheet>`, `<VotingBand headline em? facts? />`
+
+The three parts of Voice of ENGENEs, each with its own look: big typographic rows on a night
+band (photocard following the pointer, the member's song), postage stamps in the members'
+colours with filters, and a crimson band for the voting team. Rows, stamps (design, tilt,
+postmark, photo) and quotes come from `src/data/voice.ts`. Each is followed by an
+`<InterviewShelf>` holding the interviews.
+
+### `<InterviewShelf theme label>…</InterviewShelf>`
+
+Holds the interviews of one part and is their full-screen reader (`theme`: `night`, `paper`
+or `crimson`). Only the interview being read is shown; Close puts the reader away.
+
 ### `<InterviewIndex items={[{ member, handle }]} />`
 
 Numbered cards that jump to each `<Interview>`.

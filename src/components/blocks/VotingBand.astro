@@ -1,0 +1,232 @@
+---
+/**
+ * VotingBand — Part III of Voice of ENGENEs, on a crimson band: the voting
+ * team's headline set big, a line from the interview, a few facts and the
+ * button that opens the interview in the reader (the InterviewShelf right
+ * after this block).
+ *
+ *   <VotingBand
+ *     headline={['The beginning', 'of']}
+ *     em="CODE7"
+ *     facts={[{ value: '2021', label: 'CODE7 established, July 26' }]}
+ *   />
+ *
+ * `headline` is a line or a list of lines; `em` (italic, pink) closes the last.
+ * The interview (link, account, quote, three words, reading time) comes from
+ * src/data/voice.ts (part 3).
+ */
+import Icon from '../ui/Icon.astro';
+import { VOICE, VOICE_PARTS } from '../../data/voice';
+
+interface Props {
+  headline: string | string[];
+  em?: string;
+  facts?: { value: string; label: string }[];
+}
+const { headline, em, facts = [] } = Astro.props;
+const lines = Array.isArray(headline) ? headline : [headline];
+const v = VOICE.find((x) => x.part === 3);
+const part = VOICE_PARTS[3];
+const allFacts = v
+  ? [
+      ...facts,
+      { value: `${v.mins} min`, label: 'Reading time' },
+      { value: v.words[0] ?? '', label: 'First of three words' },
+      { value: v.words.slice(1).join(' · '), label: 'And the other two' },
+    ].slice(0, 4)
+  : facts;
+const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} · `).join('');
+---
+
+{v && (
+  <section class="vb bleed" data-iv-index aria-labelledby="voice-part-3">
+    <div class="in">
+      <header class="head">
+        <span class="num serif" aria-hidden="true">
+          {part.numeral}
+        </span>
+        <h3 class="serif" id="voice-part-3">
+          {part.title}
+        </h3>
+      </header>
+      <div class="grid">
+        <div>
+          <p class="big serif">
+            {lines.map((line, i) => (
+              <span class="line">
+                {line}
+                {em && i === lines.length - 1 && (
+                  <>
+                    {' '}
+                    <em>{em}</em>
+                  </>
+                )}
+              </span>
+            ))}
+          </p>
+          <p class="who">
+            {v.name ?? v.member} · {v.handle} · {part.kind}
+          </p>
+          <a class="btn" href={`#${v.id}`}>
+            Read the interview <Icon name="right" />
+          </a>
+        </div>
+        <div>
+          <blockquote class="serif">“{v.quote}”</blockquote>
+          <dl class="facts">
+            {allFacts.map((f) => (
+              <div>
+                <dt class="serif">{f.value}</dt>
+                <dd>{f.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </div>
+    <div class="ticker serif" aria-hidden="true">
+      {ticker}
+      {ticker}
+    </div>
+  </section>
+)}
+
+<style>
+  .vb {
+    color-scheme: dark;
+    position: relative;
+    overflow: hidden;
+    background: var(--crimson);
+    color: #fff;
+  }
+  .in {
+    position: relative;
+    z-index: 1;
+    max-width: var(--max);
+    margin-inline: auto;
+    padding: clamp(56px, 7vw, 96px) var(--gutter) clamp(120px, 14vw, 180px);
+  }
+  .head {
+    display: flex;
+    align-items: baseline;
+    gap: 22px;
+    margin-bottom: 36px;
+  }
+  .num {
+    font-size: clamp(80px, 9vw, 124px);
+    line-height: 0.7;
+    opacity: 0.35;
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 0.95;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 64px);
+    align-items: start;
+  }
+  .big {
+    margin: 0;
+    font-size: clamp(52px, 7.2vw, 108px);
+    line-height: 0.84;
+  }
+  .line {
+    display: block;
+  }
+  .big em {
+    color: #ffd6dc;
+  }
+  .who {
+    margin: 26px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 30px;
+    padding: 15px 22px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--crimson);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: gap 0.3s;
+  }
+  .btn:hover,
+  .btn:focus-visible {
+    gap: 20px;
+  }
+  blockquote {
+    margin: 0 0 34px;
+    padding-left: 20px;
+    border-left: 2px solid #fff;
+    font-family: var(--font-text);
+    font-style: italic;
+    font-size: clamp(18px, 1.8vw, 21px);
+    line-height: 1.45;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.35);
+  }
+  .facts div {
+    padding: 16px 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.35);
+    min-width: 0;
+  }
+  .facts div:nth-child(odd) {
+    padding-right: 16px;
+    border-right: 1px solid rgb(255 255 255 / 0.35);
+  }
+  .facts div:nth-child(even) {
+    padding-left: 16px;
+  }
+  dt {
+    font-size: clamp(26px, 2.7vw, 38px);
+    line-height: 1;
+    overflow-wrap: break-word;
+  }
+  dd {
+    margin: 6px 0 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+  .ticker {
+    position: absolute;
+    left: 0;
+    bottom: 18px;
+    white-space: nowrap;
+    font-size: clamp(72px, 9vw, 120px);
+    line-height: 1;
+    color: rgb(255 255 255 / 0.08);
+    text-transform: uppercase;
+    pointer-events: none;
+    animation: tk 40s linear infinite;
+  }
+  @keyframes tk {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

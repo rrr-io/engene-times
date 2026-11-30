@@ -70,6 +70,7 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
   data-interview
   data-member={name}
   data-handle={handle}
+  data-number={number}
   aria-labelledby={`iv-${slug}-name`}
 >
   <div class="iv">
@@ -125,28 +126,74 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
   const items = Array.from(document.querySelectorAll<HTMLElement>('[data-interview]'));
   const layoutChanged = () => window.dispatchEvent(new Event('engene-times:layout'));
 
+  // An interview inside a shelf opens in that shelf's full-screen reader
+  // (InterviewShelf.astro); the page behind it stays where it was.
+  function setReading(shelf: HTMLElement, item: HTMLElement | null) {
+    const reading = !!item;
+    shelf.toggleAttribute('data-reading', reading);
+    if (reading) {
+      shelf.setAttribute('role', 'dialog');
+      shelf.setAttribute('aria-modal', 'true');
+      const label = shelf.querySelector('[data-reader-label]');
+      if (label)
+        label.textContent = `${item.dataset.number ?? ''} / ${String(items.length).padStart(2, '0')} · ${shelf.dataset.label ?? ''}`;
+    } else {
+      shelf.removeAttribute('role');
+      shelf.removeAttribute('aria-modal');
+    }
+    document.documentElement.classList.toggle(
+      'iv-reading',
+      !!document.querySelector('[data-shelf][data-reading]'),
+    );
+  }
+
+  let opener: HTMLElement | null = null;
+
   function setOpen(item: HTMLElement, open: boolean, scroll = false) {
+    const shelf = item.closest<HTMLElement>('[data-shelf]');
     if (open) {
-      item
-        .closest('[data-shelf]')
-        ?.querySelectorAll<HTMLElement>('[data-interview][data-state="open"]')
+      document
+        .querySelectorAll<HTMLElement>('[data-shelf] [data-interview][data-state="open"]')
         .forEach((o) => o !== item && setOpen(o, false));
     }
     item.dataset.state = open ? 'open' : 'closed';
     item.querySelector('[data-iv-open]')?.setAttribute('aria-expanded', String(open));
+    if (shelf) {
+      setReading(shelf, open ? item : null);
+      if (open) {
+        shelf.scrollTop = 0;
+        shelf.querySelector<HTMLElement>('[data-reader-close]')?.focus({ preventScroll: true });
+      } else if (scroll) {
+        // Back on the page: return to the rows / stamps of this part if they
+        // are off screen, and give the focus back to what opened the reader.
+        let index = shelf.previousElementSibling as HTMLElement | null;
+        while (index && index.tagName === 'SCRIPT')
+          index = index.previousElementSibling as HTMLElement | null;
+        if (index?.matches('[data-iv-index]')) {
+          const r = index.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > innerHeight)
+            window.scrollTo({ top: r.top + window.scrollY - 80, behavior: 'instant' });
+        }
+        opener?.focus({ preventScroll: true });
+        opener = null;
+        if (location.hash === `#${item.id}`)
+          history.replaceState(null, '', location.pathname + location.search);
+      }
+      layoutChanged();
+      return;
+    }
     layoutChanged();
     if (scroll) {
-      // In a shelf a closed interview is hidden: go back to its envelopes.
-      const shelf = item.closest<HTMLElement>('[data-shelf]');
-      let index = shelf?.previousElementSibling as HTMLElement | null | undefined;
-      while (index && !index.matches('[data-iv-index]') && index.tagName === 'SCRIPT')
-        index = index.previousElementSibling as HTMLElement | null;
-      if (index && !index.matches('[data-iv-index]')) index = null;
-      const el = !open && index ? index : item;
-      const top = el.getBoundingClientRect().top + window.scrollY - 80;
+      const top = item.getBoundingClientRect().top + window.scrollY - 80;
       window.scrollTo({ top, behavior: 'smooth' });
     }
   }
+
+  // Remember the link that opened a reader, to give it the focus back.
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLElement>('a[href^="#iv-"]');
+    if (a && !a.closest('[data-shelf]')) opener = a;
+  });
 
   items.forEach((item, i) => {
     const actions = item.querySelector<HTMLElement>('[data-iv-actions]');

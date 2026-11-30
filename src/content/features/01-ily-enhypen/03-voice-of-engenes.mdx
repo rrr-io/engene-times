@@ -1,8 +1,10 @@
 ---
 # Feature 03 — Voice of ENGENEs
-# Three parts: Member Fanbases (with a song for each member, src/data/covers.ts),
-# Fan Accounts, Voting Team. Each interview opens as a preview and expands in
-# place; reading one about a member to the end unlocks that member's photocard.
+# Contents, then three parts, each with its own look: Member Fanbases (night
+# rows, a song for each member, src/data/covers.ts), Fan Accounts (stamps),
+# Voting Team (crimson band). Titles, quotes and stamps: src/data/voice.ts.
+# Each interview opens in a full-screen reader; reading one about a member to
+# the end unlocks that member's photocard.
 issue: 01-ily-enhypen
 order: 3
 number: '03'
@@ -22,25 +24,14 @@ credits:
     name: '@EN_CODEGLOBAL'
 ---
 
-<Part number="3.1" title="Member Fanbases">
-  Every fanbase has a story to tell. Six members, six stories, one shared love.
-</Part>
+<VoiceContents />
 
-The global fanbases that have stood by each member since I-LAND, in their own words.
+<FanbaseRows>
+  Six fanbases, one for every member, that have stood by them since I-LAND. Each story comes with
+  his song.
+</FanbaseRows>
 
-<InterviewIndex
-  variant="seal"
-  items={[
-    { member: 'Jungwon', handle: 'Jungwon Global', id: 'iv-fb-jungwon' },
-    { member: 'Jay', handle: 'ENHYPEN Jay Global', id: 'iv-fb-jay' },
-    { member: 'Jake', handle: 'Team Jake', id: 'iv-fb-jake' },
-    { member: 'Sunghoon', handle: 'Sunghoon fanbase', id: 'iv-fb-sunghoon' },
-    { member: 'Sunoo', handle: 'Sunoo fanbase', id: 'iv-fb-sunoo' },
-    { member: 'Ni-ki', handle: 'Ni-ki fanbase', id: 'iv-fb-niki' },
-  ]}
-/>
-
-<InterviewShelf>
+<InterviewShelf theme="night" label="Member Fanbases">
 
 <Interview
   id="iv-fb-jungwon"
@@ -534,35 +525,15 @@ _Love you always. :)_
 
 </InterviewShelf>
 
-<Part number="3.2" title="Fan Accounts">
-  Every account has a story to tell. Thirteen voices, one fandom, six years of memories.
-</Part>
+<StampSheet>
+  Thirteen accounts, thirteen stamps, each printed in its member's colour and franked with the
+  account's own words.
+</StampSheet>
 
-Personal stories, shared memories, and the many ways ENGENEs make a home in this fandom.
-
-<InterviewIndex
-  variant="stamp"
-  items={[
-    { member: 'Jungwon', handle: '@wonesthetics' },
-    { member: 'Jungwon', handle: '@woncattos', id: 'iv-jungwon-woncattos' },
-    { member: 'Jay', handle: '@02byjay' },
-    { member: 'Jay', handle: '@jayjonggalaxy', id: 'iv-jay-jayjonggalaxy' },
-    { member: 'Jake', handle: '@jakeyclub', id: 'iv-jake-jakeyclub' },
-    { member: 'Jake', handle: '@simjaeuni', id: 'iv-jake-simjaeuni' },
-    { member: 'Sunghoon', handle: '@prodshn', id: 'iv-sunghoon-prodshn' },
-    { member: 'Sunghoon', handle: '@hoonikiz', id: 'iv-sunghoon-hoonikiz' },
-    { member: 'Sunoo', handle: '@silentstarsnoo' },
-    { member: 'Sunoo', handle: '@goldenksunoo', id: 'iv-sunoo-goldenksunoo' },
-    { member: 'Ni-ki', handle: '@Puma24Girl' },
-    { member: 'Ni-ki', handle: '@enhaonly01', id: 'iv-niki-enhaonly01' },
-    { member: 'About Enhypen', handle: '@About___Enhypen', id: 'iv-about-enhypen' },
-  ]}
-/>
-
-<InterviewShelf>
+<InterviewShelf theme="paper" label="Fan Accounts">
 
 <Interview
-  number="01"
+  number="07"
   member="Jungwon"
   handle="@wonesthetics"
   words={['Blue', 'Home', 'Resilience']}
@@ -649,7 +620,7 @@ I want to continue walking alongside them, celebrating every milestone and suppo
 
 <Interview
   id="iv-jungwon-woncattos"
-  number="02"
+  number="08"
   member="Jungwon"
   handle="@woncattos"
   words={['Devoted', 'Magnetic', 'Principled']}
@@ -715,7 +686,7 @@ My wish for ENHYPEN is for them to achieve everything their hearts desire.
 
 </Interview>
 
-<Interview number="03" member="Jay" handle="@02byjay" words={['Warmth', 'Sincerity', 'Inspiration']}>
+<Interview number="09" member="Jay" handle="@02byjay" words={['Warmth', 'Sincerity', 'Inspiration']}>
 
 <Q>Warmth, sincerity, and inspiration</Q>
 
@@ -796,7 +767,7 @@ And for Jay, I hope I get to witness many more of his dreams coming true. I will
 
 <Interview
   id="iv-jay-jayjonggalaxy"
-  number="04"
+  number="10"
   member="Jay"
   handle="@jayjonggalaxy"
   words={['Dare', 'to dream']}
@@ -850,7 +821,7 @@ For ENHYPEN’s future, I wish for them to receive all the love, happiness, and 
 
 <Interview
   id="iv-jake-jakeyclub"
-  number="05"
+  number="11"
   member="Jake"
   handle="@jakeyclub"
   words={['Stars', 'Love', 'Growth']}
@@ -922,7 +893,7 @@ For ENHYPEN’s future, I hope all six members are always blessed with good phys
 
 <Interview
   id="iv-jake-simjaeuni"
-  number="06"
+  number="12"
   member="Jake"
   handle="@simjaeuni"
   words={['All-rounder', 'Brave', 'Genuine']}
@@ -1018,7 +989,7 @@ I wish for them to keep making memories together, reach places they’ve only dr
 
 <Interview
   id="iv-sunghoon-prodshn"
-  number="07"
+  number="13"
   member="Sunghoon"
   handle="@prodshn"
   words={['Warm', 'Driven', 'Hardworking']}
@@ -1060,7 +1031,7 @@ I think of collecting votes for Sunghoon, making small donations, and starting a
 
 <Interview
   id="iv-sunghoon-hoonikiz"
-  number="08"
+  number="14"
   member="Sunghoon"
   handle="@hoonikiz"
   words={['Comfort', 'Perfection', 'Genuine']}
@@ -1146,7 +1117,7 @@ More than anything, I wish them good health, happiness, and brighter days ahead.
 
 </Interview>
 
-<Interview number="09" member="Sunoo" handle="@silentstarsnoo" words={['Warm', 'Resilient', 'Radiant']}>
+<Interview number="15" member="Sunoo" handle="@silentstarsnoo" words={['Warm', 'Resilient', 'Radiant']}>
 
 <Q>Warm, resilient, and radiant</Q>
 
@@ -1192,7 +1163,7 @@ Of course, achievements and everything are important too, but above all, I just 
 
 <Interview
   id="iv-sunoo-goldenksunoo"
-  number="10"
+  number="16"
   member="Sunoo"
   handle="@goldenksunoo"
   words={['Sunshine', 'Love', 'Talent']}
@@ -1252,7 +1223,7 @@ I hope they continue to grow, explore new possibilities, and receive all the rec
 
 </Interview>
 
-<Interview number="11" member="Ni-ki" handle="@Puma24Girl" words={['Free-spirited', 'Goal-focused', 'Passionate']}>
+<Interview number="17" member="Ni-ki" handle="@Puma24Girl" words={['Free-spirited', 'Goal-focused', 'Passionate']}>
 
 <Q>Free-spirited, goal-focused, and passionate</Q>
 
@@ -1310,7 +1281,7 @@ My wish for them is to continue growing and exploring their individual colors. I
 
 <Interview
   id="iv-niki-enhaonly01"
-  number="12"
+  number="18"
   member="Ni-ki"
   handle="@enhaonly01"
   words={['Cool', 'Cute', 'Ambitious']}
@@ -1362,7 +1333,7 @@ I wish for ENHYPEN to always be happy and fulfilled in their work and to stay to
 
 <Interview
   id="iv-about-enhypen"
-  number="13"
+  number="19"
   member="ENHYPEN"
   name="About Enhypen"
   handle="@About___Enhypen"
@@ -1411,13 +1382,20 @@ We just wish for many, many happy years ahead.
 
 </InterviewShelf>
 
-<Part number="3.3" title="Voting Team">
-  The voices behind the fandom: six years of collecting, counting and never giving up on a vote.
-</Part>
+<VotingBand
+  headline={['The beginning', 'of']}
+  em="CODE7"
+  facts={[
+    { value: '2021', label: 'CODE7 established, July 26' },
+    { value: 'Global', label: 'Voting team' },
+  ]}
+/>
+
+<InterviewShelf theme="crimson" label="Voting Team">
 
 <Interview
   id="iv-encode-global"
-  number="01"
+  number="20"
   member="ENHYPEN"
   name="EN-CODE Global"
   handle="@EN_CODEGLOBAL"
@@ -1524,3 +1502,5 @@ As a voting team, we've been through so much alongside ENHYPEN, and the memories
 As for our hopes and wishes for ENHYPEN's future, they are quite simple: as long as they're happy, we'll be right there beside them, no matter how high they dream of reaching. We know it's been a difficult year for both ENHYPEN and ENGENEs, but we hope the members know that we're not going anywhere. We want them to find comfort in knowing that they will always have us behind them, cheering them on and supporting them every step of the way, so they can focus on chasing their dreams and reaching for the stars.
 
 </Interview>
+
+</InterviewShelf>

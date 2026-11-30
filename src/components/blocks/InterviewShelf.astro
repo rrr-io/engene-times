@@ -1,26 +1,184 @@
 ---
 /**
  * InterviewShelf — holds the interviews of one part of Voice of ENGENEs and
- * shows only the one being read, under that part's row of envelopes
- * (InterviewIndex just before it). Closed interviews are hidden, so twenty
- * interviews do not become one endless scroll; pick an envelope (or a link
- * from the contents) to read one, "Close" puts it back.
+ * is their reader. Closed interviews are hidden; opening one (a row, a stamp,
+ * a link from the contents or the issue menu) turns the shelf into a
+ * full-screen reader in the part's colours, with a bar on top (number, part,
+ * close) and a progress line. "Close" puts the reader away and leaves the
+ * page where it was; "Next interview" moves on, into the next part's reader
+ * when this one is over.
  *
- *   <InterviewIndex items={[…]} />
- *   <InterviewShelf>
+ *   <FanbaseRows … />
+ *   <InterviewShelf theme="night" label="Member Fanbases">
  *     <Interview …>…</Interview>
  *   </InterviewShelf>
  *
- * Without JavaScript every interview is open and shown (nothing is hidden).
+ * theme: 'night' (Member Fanbases), 'paper' (Fan Accounts: the accent is the
+ * member's colour from src/data/voice.ts), 'crimson' (Voting Team).
+ * Opening and closing are handled by Interview.astro.
+ * Without JavaScript every interview is shown open, in the page.
  */
+import Icon from '../ui/Icon.astro';
+import { VOICE_COLORS } from '../../data/voice';
+
+interface Props {
+  theme?: 'night' | 'paper' | 'crimson';
+  label: string;
+}
+const { theme = 'paper', label } = Astro.props;
+// Per-member accents for the paper reader, as CSS rules on [data-member].
+const accents = Object.entries(VOICE_COLORS)
+  .map(([m, c]) => `.shelf[data-theme="paper"] [data-member="${m}"]{--red:${c.ink}}`)
+  .join('');
 ---
 
-<div class="shelf" data-shelf>
-  <slot />
+<div class="shelf bleed" data-shelf data-theme={theme} data-label={label} aria-label={label}>
+  <div class="bar" data-reader-bar>
+    <span data-reader-label>{label}</span>
+    <button type="button" data-reader-close aria-label="Close the interview">
+      <Icon name="close" />
+    </button>
+    <i class="prog" data-reader-prog></i>
+  </div>
+  <div class="page">
+    <slot />
+  </div>
+  {theme === 'paper' && <Fragment set:html={`<style>${accents}</style>`} />}
 </div>
 
+<script>
+  // The bar of each reader: close button, Escape, progress line.
+  document.querySelectorAll<HTMLElement>('[data-shelf]').forEach((shelf) => {
+    const close = () =>
+      shelf
+        .querySelector<HTMLButtonElement>('[data-interview][data-state="open"] [data-iv-close]')
+        ?.click();
+    shelf.querySelector('[data-reader-close]')?.addEventListener('click', close);
+    shelf.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+    });
+    const prog = shelf.querySelector<HTMLElement>('[data-reader-prog]');
+    shelf.addEventListener(
+      'scroll',
+      () => {
+        if (!prog) return;
+        const max = shelf.scrollHeight - shelf.clientHeight;
+        prog.style.transform = `scaleX(${max > 0 ? shelf.scrollTop / max : 0})`;
+      },
+      { passive: true },
+    );
+  });
+</script>
+
 <style>
+  /* In the page (no JavaScript, or nothing open): only open interviews show. */
   .shelf :global([data-interview][data-state='closed']) {
     display: none;
+  }
+  .page {
+    max-width: var(--max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .bar {
+    display: none;
+  }
+
+  /* Reading: the shelf fills the screen. */
+  .shelf[data-reading] {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--paper);
+    color: var(--ink);
+    animation: in 0.35s ease-out;
+  }
+  .shelf[data-reading] .page {
+    padding-bottom: clamp(64px, 9vw, 120px);
+  }
+  .shelf[data-reading] .bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 12px var(--gutter);
+    background: inherit;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  }
+  .bar span {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+  .bar button {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .bar button:hover,
+  .bar button:focus-visible {
+    background: var(--red);
+    border-color: var(--red);
+    color: var(--paper);
+  }
+  .prog {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  /* The interview's rail sticks under the bar, not under the site header. */
+  .shelf[data-reading][data-shelf] :global(.rail-in) {
+    top: 96px;
+  }
+  .shelf[data-reading] :global(.iv-wrap) {
+    margin-top: clamp(28px, 4vw, 56px);
+  }
+
+  .shelf[data-theme='night'],
+  .shelf[data-theme='crimson'] {
+    color-scheme: dark;
+  }
+  .shelf[data-theme='night'][data-reading] {
+    background: var(--night);
+  }
+  .shelf[data-theme='crimson'] {
+    --red: #ffd6dc;
+  }
+  .shelf[data-theme='crimson'][data-reading] {
+    background: #7d0d20;
+    color: #fff;
+  }
+
+  /* While a reader is open the page behind it does not scroll, and the
+     issue menu stays out of the way. */
+  :global(html.iv-reading) {
+    overflow: hidden;
+  }
+  :global(html.iv-reading .inav) {
+    visibility: hidden;
+  }
+  @keyframes in {
+    from {
+      opacity: 0;
+    }
   }
 </style>

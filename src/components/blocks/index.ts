@@ -37,3 +37,7 @@ export { default as MusicShowWins } from './MusicShowWins.astro';
 export { default as WinsConstellation } from './WinsConstellation.astro';
 export { default as CoverSong } from './CoverSong.astro';
 export { default as InterviewShelf } from './InterviewShelf.astro';
+export { default as VoiceContents } from './VoiceContents.astro';
+export { default as FanbaseRows } from './FanbaseRows.astro';
+export { default as StampSheet } from './StampSheet.astro';
+export { default as VotingBand } from './VotingBand.astro';
