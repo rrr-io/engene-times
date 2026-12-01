@@ -85,9 +85,11 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
         </div>
       </div>
     </div>
-    <div class="ticker serif" aria-hidden="true">
-      <span>{ticker}</span>
-      <span>{ticker}</span>
+    <div class="ticker-band" aria-hidden="true">
+      <div class="ticker serif">
+        <span>{ticker}</span>
+        <span>{ticker}</span>
+      </div>
     </div>
   </section>
 )}
@@ -113,7 +115,7 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     z-index: 1;
     max-width: var(--max);
     margin-inline: auto;
-    padding: clamp(56px, 7vw, 96px) var(--gutter) clamp(120px, 14vw, 180px);
+    padding: clamp(56px, 7vw, 96px) var(--gutter) clamp(32px, 4vw, 56px);
   }
   .head {
     display: flex;
@@ -239,6 +241,11 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
       transform: translateX(-50%);
     }
   }
+  .ticker-band {
+    overflow: hidden;
+    padding-block: clamp(20px, 3vw, 36px);
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
   .ticker span {
     flex: 0 0 auto;
     padding-right: 0.25em;
@@ -247,13 +254,10 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     display: flex;
     width: max-content;
     animation: encode-drift 50s linear infinite;
-    position: absolute;
-    left: 0;
-    bottom: 18px;
     white-space: nowrap;
     font-size: clamp(72px, 9vw, 120px);
     line-height: 1;
-    color: rgb(255 255 255 / 0.08);
+    color: rgb(255 255 255 / 0.16);
     text-transform: uppercase;
     pointer-events: none;
   }
