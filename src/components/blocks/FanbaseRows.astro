@@ -15,19 +15,18 @@ import { VOICE, VOICE_PARTS, voiceNumber } from '../../data/voice';
 import { COVERS } from '../../data/covers';
 
 const rows = VOICE.filter((v) => v.part === 1);
-const part = VOICE_PARTS[1];
+interface Props { title?: string; titleEm?: string; }
+const { title = VOICE_PARTS[1].title, titleEm } = Astro.props;
 ---
 
 <section class="fb bleed" data-iv-index aria-labelledby="voice-part-1">
   <div class="in">
     <header class="head">
-      <span class="num serif" aria-hidden="true">
-        {part.numeral}.
-      </span>
       <div>
-        <h3 class="serif" id="voice-part-1">
-          {part.title}
-        </h3>
+        <h2 class="serif" id="voice-part-1">
+          {title}
+          {titleEm && <em>{titleEm}</em>}
+        </h2>
         <div class="intro">
           <slot />
         </div>
@@ -97,17 +96,12 @@ const part = VOICE_PARTS[1];
     font-size: clamp(40px, 5vw, 64px);
     margin-bottom: 36px;
   }
-  /* The numeral is set at the size of the title: "I. Member Fanbases". */
-  .num {
-    font-size: clamp(40px, 5vw, 64px);
-    line-height: 0.95;
-    color: var(--rose);
-  }
-  h3 {
+  h2 {
     margin: 0;
     font-size: clamp(40px, 5vw, 64px);
     line-height: 0.95;
   }
+  h2 em { display: block; color: var(--rose); margin-top: 0.12em; }
   .intro :global(p),
   .intro {
     margin: 10px 0 0;
