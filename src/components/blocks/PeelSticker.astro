@@ -3,82 +3,46 @@
  * PeelSticker: an easter egg on an ad (Blood Pop's "Sweet Venom" sticker).
  *
  * The sticker sits on the ad, apart from the picture. When the ad comes on
- * screen its edge lifts a little, as if it were coming unstuck. Nothing else
- * happens unless someone actually tries to peel it: dragging it (or tapping /
- * pressing it) pulls it off, the stamp under it shows, an urgent recall notice opens, and the sticker is
- * unlocked in the Collection (inclusion id in src/data/ads.ts).
+ * screen one edge curls up a little, as if it were coming unstuck. Nothing
+ * else happens unless someone tries to peel it: dragging pulls the edge back
+ * over the sticker like real paper (the fold follows the finger), a tap or
+ * Enter peels it off by itself. Under it there is a red RECALLED stamp, an
+ * urgent recall notice opens and the sticker is unlocked in the Collection
+ * (inclusion id in src/data/ads.ts).
  *
- * Under the sticker there is a red RECALLED rubber stamp. Once peeled it
- * stays peeled on this device (localStorage): the stamp reopens the notice. Without JS it is a plain sticker.
+ * Scroll away and back and the sticker is slapped on again, covering the stamp
+ * once more, as if someone kept hiding it. Without JS it is a plain sticker.
+ *
+ * How the curl works: in a frame turned towards the pull, the part of the
+ * sticker past the fold line stays stuck (clipped), the part before it is
+ * mirrored across the fold and shown from its back (the paper liner).
  */
 import { url } from '../../lib/url';
 
 interface Props {
   sticker: string;
+  stamp: string;
   alt: string;
   inclusion: string;
   tall: [number, number, number];
   wide: [number, number, number];
 }
-const { sticker, alt, inclusion, tall, wide } = Astro.props;
+const { sticker, stamp, alt, inclusion, tall, wide } = Astro.props;
 const place = `--tx:${tall[0]}%;--ty:${tall[1]}%;--ts:${tall[2]}%;--wx:${wide[0]}%;--wy:${wide[1]}%;--ws:${wide[2]}%`;
 ---
 
 <div class="peel" data-peel data-inclusion={inclusion} style={place}>
-  <button class="mark" type="button" data-glue aria-label="Open the Blood Pop recall notice">
-    <svg viewBox="0 0 200 200" aria-hidden="true">
-      <defs>
-        <filter id={`${inclusion}-ink`} x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" />
-          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.85 1.4" />
-          <feComposite in="SourceGraphic" operator="in" />
-        </filter>
-        <path id={`${inclusion}-arc-t`} d="M30 100a70 70 0 0 1 140 0" />
-        <path id={`${inclusion}-arc-b`} d="M24 100a76 76 0 0 0 152 0" />
-      </defs>
-      <g filter={`url(#${inclusion}-ink)`} fill="none" stroke="currentColor">
-        <circle cx="100" cy="100" r="94" stroke-width="5" />
-        <circle cx="100" cy="100" r="84" stroke-width="1.6" />
-        <rect x="20" y="76" width="160" height="48" fill="currentColor" stroke="none" />
-        <text
-          class="big"
-          x="100"
-          y="111"
-          text-anchor="middle"
-          textLength="140"
-          lengthAdjust="spacingAndGlyphs"
-          fill="#fff"
-          stroke="none"
-        >
-          RECALLED
-        </text>
-        <text class="arc" fill="currentColor" stroke="none">
-          <textPath
-            href={`#${inclusion}-arc-t`}
-            startOffset="50%"
-            text-anchor="middle"
-            textLength="140"
-            lengthAdjust="spacingAndGlyphs"
-          >
-            BLOOD POP · QUALITY CONTROL
-          </textPath>
-        </text>
-        <text class="arc" fill="currentColor" stroke="none">
-          <textPath
-            href={`#${inclusion}-arc-b`}
-            startOffset="50%"
-            text-anchor="middle"
-            textLength="150"
-            lengthAdjust="spacingAndGlyphs"
-          >
-            DO NOT CONSUME · BATCH SV
-          </textPath>
-        </text>
-      </g>
-    </svg>
+  <button class="mark" type="button" data-mark aria-label="Open the Blood Pop recall notice">
+    <img src={url(stamp)} alt="" width="600" height="600" draggable="false" />
   </button>
   <button class="sticker" type="button" data-sticker aria-label={`${alt}. Peel it off`}>
-    <img src={url(sticker)} alt="" width="600" height="600" draggable="false" />
+    <span class="rot">
+      <span class="stuck">
+        <img src={url(sticker)} alt="" width="600" height="600" draggable="false" />
+        <span class="shade"></span>
+      </span>
+      <span class="flap"></span>
+    </span>
   </button>
 
   <dialog class="recall" data-recall aria-labelledby={`${inclusion}-title`}>
@@ -109,7 +73,12 @@ const place = `--tx:${tall[0]}%;--ty:${tall[1]}%;--ts:${tall[2]}%;--wx:${wide[0]
       Blood Pop has found that some Sweet Venom pops contain <strong>actual venom</strong>. Side
       effects include sharper senses, a sudden dislike of sunlight and eternal life.
     </p>
-    <p class="calm">If your neck feels tingly, do not panic: you are now one of us.</p>
+    <div class="calm">
+      <p>
+        If your neck feels <em>tingly</em>, <span>do not panic.</span>
+        <strong>You are now one of us.</strong>
+      </p>
+    </div>
     <div class="todo">
       <p class="h">Immediate action required</p>
       <ol>
@@ -132,81 +101,113 @@ const place = `--tx:${tall[0]}%;--ty:${tall[1]}%;--ts:${tall[2]}%;--wx:${wide[0]
 </div>
 
 <script>
-  const KEY = 'engene-times:sweet-venom-peeled';
-  const remember = () => {
-    try {
-      localStorage.setItem(KEY, '1');
-    } catch {
-      /* Still works for this visit. */
-    }
-  };
-  const recalled = () => {
-    try {
-      return localStorage.getItem(KEY) === '1';
-    } catch {
-      return false;
-    }
-  };
+  type Root = HTMLElement & { dataset: DOMStringMap };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-  document.querySelectorAll<HTMLElement>('[data-peel]').forEach((root) => {
+  document.querySelectorAll<Root>('[data-peel]').forEach((root) => {
     const sticker = root.querySelector<HTMLButtonElement>('[data-sticker]')!;
-    const glue = root.querySelector<HTMLButtonElement>('[data-glue]')!;
+    const mark = root.querySelector<HTMLButtonElement>('[data-mark]')!;
     const dialog = root.querySelector<HTMLDialogElement>('[data-recall]')!;
     const id = root.dataset.inclusion;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // The curl: angle of the pull (deg, 0 = to the right) and how far the
+    // fold has travelled from the trailing edge, as a share of the size.
+    let th = -135; // pulled up and to the left: the lower-right edge lifts
+    let fold = 0;
+    const HINT = 0.11;
+    const draw = () => {
+      sticker.style.setProperty('--th', `${th}deg`);
+      sticker.style.setProperty('--f', String(fold));
+    };
+    let anim = 0;
+    const tween = (to: number, ms: number, done?: () => void) => {
+      cancelAnimationFrame(anim);
+      const from = fold;
+      if (reduce || ms === 0) {
+        fold = to;
+        draw();
+        done?.();
+        return;
+      }
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / ms);
+        fold = from + (to - from) * ease(t);
+        draw();
+        if (t < 1) anim = requestAnimationFrame(step);
+        else done?.();
+      };
+      anim = requestAnimationFrame(step);
+    };
 
     const openNotice = () => {
       if (!dialog.open) dialog.showModal();
     };
     dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
-    // A click on the dimmed backdrop (outside the notice) closes it too.
     dialog.addEventListener('click', (e) => {
       if (e.target === dialog) dialog.close();
     });
-    glue.addEventListener('click', openNotice);
+    mark.addEventListener('click', openNotice);
 
-    if (recalled()) {
-      root.dataset.state = 'gone';
-      return;
-    }
+    // Fully folded, the sticker comes away and flies off; then the notice.
+    const peelOff = () => {
+      root.dataset.state = 'peeling';
+      tween(1, 520, () => {
+        root.dataset.state = 'off';
+        if (id) {
+          window.dispatchEvent(new CustomEvent('engene-times:unlock-request', { detail: { id } }));
+        }
+        window.setTimeout(openNotice, reduce ? 0 : 420);
+      });
+    };
 
-    // The edge lifts a little when the ad is well on screen: a hint, no more.
+    // On screen: a small curl. Off screen after a peel: stuck back on, so the
+    // next time it comes into view it is slapped down again.
+    let rearmed = false;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (!e.isIntersecting) return;
-        root.dataset.state = 'lift';
-        io.disconnect();
+        const state = root.dataset.state;
+        if (e.isIntersecting && e.intersectionRatio >= 0.5) {
+          if (state) return;
+          // Seen again after a peel: slapped back down first.
+          root.dataset.state = rearmed ? 'slap' : 'lift';
+          rearmed = false;
+          window.setTimeout(
+            () => {
+              root.dataset.state = 'lift';
+              if (!start) tween(HINT, 700);
+            },
+            root.dataset.state === 'slap' ? 380 : 500,
+          );
+        } else if (!e.isIntersecting && (state === 'off' || state === 'lift')) {
+          if (dialog.open) return;
+          rearmed = state === 'off';
+          th = -135;
+          tween(0, 0);
+          delete root.dataset.state;
+        }
       },
-      { threshold: 0.5 },
+      { threshold: [0, 0.5] },
     );
     io.observe(root.parentElement ?? root);
 
-    const peelOff = () => {
-      if (root.dataset.state === 'off' || root.dataset.state === 'gone') return;
-      root.dataset.state = 'off';
-      sticker.style.removeProperty('--dx');
-      sticker.style.removeProperty('--dy');
-      sticker.style.removeProperty('--p');
-      remember();
-      if (id)
-        window.dispatchEvent(new CustomEvent('engene-times:unlock-request', { detail: { id } }));
-      window.setTimeout(
-        () => {
-          root.dataset.state = 'gone';
-          openNotice();
-        },
-        reduce ? 0 : 650,
-      );
-    };
+    // Hover (mouse): the curl lifts a bit more, inviting a pull.
+    sticker.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse' && root.dataset.state === 'lift' && !start) tween(0.18, 300);
+    });
+    sticker.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse' && root.dataset.state === 'lift' && !start) tween(HINT, 300);
+    });
 
-    // Dragging: the sticker follows the finger and curls up; let go past
-    // halfway and it comes off, otherwise it sticks back down.
+    // Dragging: the trailing edge follows the finger, the fold sits halfway.
     let start: { x: number; y: number } | null = null;
-    let progress = 0;
+    let moved = false;
     sticker.addEventListener('pointerdown', (e) => {
-      if (root.dataset.state === 'off') return;
+      if (root.dataset.state === 'peeling' || root.dataset.state === 'off') return;
       start = { x: e.clientX, y: e.clientY };
-      progress = 0;
+      moved = false;
+      cancelAnimationFrame(anim);
       sticker.setPointerCapture(e.pointerId);
       root.dataset.drag = '';
     });
@@ -214,27 +215,36 @@ const place = `--tx:${tall[0]}%;--ty:${tall[1]}%;--ts:${tall[2]}%;--wx:${wide[0]
       if (!start) return;
       const dx = e.clientX - start.x;
       const dy = e.clientY - start.y;
-      progress = Math.min(1, Math.hypot(dx, dy) / (sticker.offsetWidth * 0.8));
-      sticker.style.setProperty('--dx', `${dx * 0.55}px`);
-      sticker.style.setProperty('--dy', `${dy * 0.55}px`);
-      sticker.style.setProperty('--p', String(progress));
+      const dist = Math.hypot(dx, dy);
+      if (dist < 6) return;
+      moved = true;
+      // The sticker is tilted by -12deg: measure the pull in its own frame.
+      const a = (12 * Math.PI) / 180;
+      const lx = dx * Math.cos(a) - dy * Math.sin(a);
+      const ly = dx * Math.sin(a) + dy * Math.cos(a);
+      th = (Math.atan2(ly, lx) * 180) / Math.PI;
+      fold = Math.min(1, HINT + dist / 2 / sticker.offsetWidth);
+      root.dataset.state = 'peeling';
+      draw();
     });
     const release = () => {
       if (!start) return;
       start = null;
       delete root.dataset.drag;
-      if (progress > 0.45) peelOff();
+      if (!moved) return;
+      if (fold > 0.5) peelOff();
       else {
-        sticker.style.removeProperty('--dx');
-        sticker.style.removeProperty('--dy');
-        sticker.style.removeProperty('--p');
+        root.dataset.state = 'lift';
+        tween(HINT, 380);
       }
     };
     sticker.addEventListener('pointerup', release);
     sticker.addEventListener('pointercancel', release);
-    // A tap, a click or Enter/Space is an attempt too.
+    // A tap, a click or Enter/Space: it peels off by itself, from the curl.
     sticker.addEventListener('click', () => {
-      if (progress < 0.08) peelOff();
+      if (moved || root.dataset.state === 'peeling' || root.dataset.state === 'off') return;
+      th = -135;
+      peelOff();
     });
   });
 </script>
@@ -264,118 +274,128 @@ const place = `--tx:${tall[0]}%;--ty:${tall[1]}%;--ts:${tall[2]}%;--wx:${wide[0]
     aspect-ratio: 1;
     padding: 0;
     border: 0;
-    border-radius: 50%;
     background: none;
     pointer-events: auto;
-    cursor: grab;
   }
   .sticker {
     z-index: 1;
+    transform: rotate(-12deg);
+    /* On the whole sticker (not inside the turned frame) so it always falls down. */
+    filter: drop-shadow(0 6px 9px rgb(0 0 0 / 0.28));
+    cursor: grab;
     touch-action: none;
     -webkit-tap-highlight-color: transparent;
-    transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(-12deg + var(--p, 0) * 22deg))
-      perspective(500px) rotateX(calc(var(--p, 0) * 28deg)) rotateY(calc(var(--p, 0) * -34deg));
-    transform-origin: 30% 30%;
-    filter: drop-shadow(
-      0 calc(8px + var(--p, 0) * 18px) calc(14px + var(--p, 0) * 18px) rgb(0 0 0 / 0.32)
-    );
-    transition:
-      transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
-      filter 0.45s ease;
+    --th: -135deg;
+    --f: 0;
   }
   [data-drag] .sticker {
     cursor: grabbing;
-    transition: none;
   }
-  .sticker img {
+  .sticker img,
+  .mark img {
     display: block;
     width: 100%;
     height: 100%;
-    border-radius: 50%;
     pointer-events: none;
     user-select: none;
   }
-  /* The hint: the lower-right edge comes slightly unstuck and catches the light. */
-  [data-state='lift'] .sticker:not([style*='--p']) {
-    transform: rotate(-12deg) perspective(500px) rotateX(-9deg) rotateY(12deg) translateZ(4px);
-    filter: drop-shadow(5px 12px 14px rgb(0 0 0 / 0.36));
-  }
-  .sticker::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: linear-gradient(
-      135deg,
-      transparent 58%,
-      rgb(255 255 255 / 0.32) 74%,
-      transparent 86%
-    );
-    opacity: 0;
-    transition: opacity 0.6s ease;
-    pointer-events: none;
-  }
-  [data-state='lift'] .sticker::after,
-  [data-drag] .sticker::after {
-    opacity: 1;
-  }
-  .sticker:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 4px;
-  }
-
-  /* Off it comes, up and away. */
-  [data-state='off'] .sticker {
-    pointer-events: none;
-    transform: translate(40%, -140%) rotate(28deg) perspective(500px) rotateX(40deg) rotateY(-50deg)
-      scale(0.9);
-    opacity: 0;
-    transition:
-      transform 0.65s cubic-bezier(0.4, 0, 0.6, 1),
-      opacity 0.65s ease;
-  }
-  [data-state='gone'] .sticker {
-    display: none;
-  }
-
-  /* What is left: a red rubber stamp, a little bigger than the sticker and
-     printed slightly askew. It reopens the notice. */
-  .mark {
-    z-index: 0;
-    visibility: hidden;
-    cursor: pointer;
-    color: #d8102c;
-    transform: translate(-6%, -6%) rotate(-9deg) scale(1.12);
-  }
-  .mark svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    filter: drop-shadow(0 0 1.2px rgb(255 255 255 / 0.9))
-      drop-shadow(0 0 1.2px rgb(255 255 255 / 0.6)) drop-shadow(0 2px 6px rgb(0 0 0 / 0.25));
-  }
-  .mark .big {
-    font: 800 33px/1 var(--font-body);
-    letter-spacing: 0.04em;
-  }
-  .mark .arc {
-    font: 800 12.5px/1 var(--font-body);
-    letter-spacing: 0.14em;
-  }
-  [data-state='off'] .mark,
-  [data-state='gone'] .mark {
-    visibility: visible;
-  }
+  .sticker:focus-visible,
   .mark:focus-visible {
     outline: 2px solid #fff;
     outline-offset: 4px;
     border-radius: 50%;
   }
 
+  /* The frame turned towards the pull. Inside it the fold line is vertical,
+     at --f of the width from the left (trailing) edge. */
+  .rot,
+  .stuck,
+  .flap,
+  .shade {
+    position: absolute;
+    inset: 0;
+  }
+  .rot {
+    transform: rotate(var(--th));
+  }
+  /* Still stuck: everything right of the fold, the artwork turned back upright. */
+  .stuck {
+    clip-path: inset(0 0 0 calc(var(--f) * 100%));
+  }
+  .stuck img {
+    transform: rotate(calc(var(--th) * -1));
+  }
+  /* The shadow the lifted flap casts on the stuck part, just past the fold. */
+  .shade {
+    border-radius: 50%;
+    background: linear-gradient(
+      90deg,
+      transparent calc(var(--f) * 100%),
+      rgb(0 0 0 / 0.34) calc(var(--f) * 100%),
+      rgb(0 0 0 / 0.1) calc(var(--f) * 100% + 9%),
+      transparent calc(var(--f) * 100% + 22%)
+    );
+  }
+  /* The lifted part, seen from the back (a white liner), mirrored across the
+     fold: brighter at the fold where it catches the light, greyer at the tip. */
+  .flap {
+    border-radius: 50%;
+    clip-path: inset(0 calc(100% - var(--f) * 100%) 0 0);
+    transform-origin: calc(var(--f) * 100%) 50%;
+    transform: scaleX(-1);
+    background: linear-gradient(
+      90deg,
+      #bdb6ac 0,
+      #e2ddd5 calc(var(--f) * 55%),
+      #fbf9f5 calc(var(--f) * 92%),
+      #d9d3ca calc(var(--f) * 100%)
+    );
+    filter: drop-shadow(0 0 4px rgb(0 0 0 / 0.22));
+  }
+
+  /* Off: the folded sticker comes away, up and out. */
+  [data-state='off'] .sticker {
+    pointer-events: none;
+    opacity: 0;
+    transform: rotate(-12deg) translate(30%, -120%) rotate(30deg) scale(0.9);
+    transition:
+      transform 0.5s cubic-bezier(0.4, 0, 0.7, 1),
+      opacity 0.5s ease 0.1s;
+  }
+  /* Slapped back on when it comes into view again. */
+  [data-state='slap'] .sticker {
+    animation: slap 0.34s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  @keyframes slap {
+    from {
+      transform: rotate(-18deg) scale(1.22);
+      opacity: 0;
+    }
+  }
+
+  /* Under it: the red rubber stamp, a little bigger and askew. Only while the
+     sticker is coming off or gone, so its edges never peek out. */
+  .mark {
+    z-index: 0;
+    visibility: hidden;
+    cursor: pointer;
+    transform: rotate(-9deg) scale(1.12);
+  }
+  .mark img {
+    filter: drop-shadow(0 0 1.2px rgb(255 255 255 / 0.9))
+      drop-shadow(0 0 1.2px rgb(255 255 255 / 0.6)) drop-shadow(0 2px 6px rgb(0 0 0 / 0.25));
+  }
+  [data-state='peeling'] .mark,
+  [data-state='off'] .mark {
+    visibility: visible;
+  }
+  [data-state='peeling'] .mark {
+    pointer-events: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .sticker,
-    [data-state='off'] .sticker {
+    [data-state] .sticker {
+      animation: none;
       transition: none;
     }
   }
@@ -420,6 +440,9 @@ const place = `--tx:${tall[0]}%;--ty:${tall[1]}%;--ts:${tall[2]}%;--wx:${wide[0]
     background: none;
     color: #1a1614;
     cursor: pointer;
+  }
+  .x:focus:not(:focus-visible) {
+    outline: none;
   }
   .x svg {
     width: 16px;
@@ -482,9 +505,40 @@ const place = `--tx:${tall[0]}%;--ty:${tall[1]}%;--ts:${tall[2]}%;--wx:${wide[0]
     font-size: 15.5px;
     line-height: 1.5;
   }
+  /* The punch line: big, square type (Anton), set apart by space only. */
   .calm {
-    margin-top: 0;
-    font: italic 400 15.5px/1.45 var(--font-display, serif);
+    margin-block: 22px 20px;
+    text-align: center;
+  }
+  .calm p {
+    margin: 0;
+    font:
+      400 34px/1.02 'Anton',
+      'Oswald',
+      'Impact',
+      sans-serif;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: #1a1614;
+  }
+  .calm em {
+    font-style: normal;
+    color: #c4122f;
+  }
+  .calm span {
+    display: block;
+    font-size: 0.62em;
+    letter-spacing: 0.04em;
+    color: #6b625c;
+    margin-top: 4px;
+  }
+  .calm strong {
+    display: block;
+    margin-top: 8px;
+    font-weight: 400;
+    font-size: 1.12em;
+    color: #c4122f;
   }
   .todo {
     padding: 12px 16px 14px;

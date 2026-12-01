@@ -24,6 +24,8 @@ export interface Ad {
    */
   peel?: {
     sticker: string;
+    /** What is printed under the sticker, shown once it is peeled. */
+    stamp: string;
     alt: string;
     inclusion: string;
     tall: [number, number, number];
@@ -73,6 +75,7 @@ export const ADS: Ad[] = [
     alt: 'Ice lolly ad for Blood Pop: the vampire’s favourite trend, no matter the season.',
     peel: {
       sticker: 'ads/sweet-venom-sticker.webp',
+      stamp: 'ads/sweet-venom-recalled-stamp.webp',
       alt: 'Sticker: new Sweet Venom flavour',
       inclusion: 'sticker-sweet-venom',
       tall: [75.5, 70, 18.75],
