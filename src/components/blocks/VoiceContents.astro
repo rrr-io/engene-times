@@ -28,7 +28,8 @@ const parts = selectedParts.map((p) => ({
     <section class="part" data-part={p.part}>
       <h3 class="ph">
         <span>
-          Part {p.numeral} · {p.title}
+          {p.part !== 4 && <>Part {p.numeral} · </>}
+          {p.title}
         </span>
         <i>
           {p.items.length} {p.items.length > 1 ? 'interviews' : 'interview'}
