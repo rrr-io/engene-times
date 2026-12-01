@@ -74,18 +74,26 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
         </div>
         <div>
           <blockquote class="serif">“{v.quote}”</blockquote>
-          <dl class="facts">
-            {allFacts.map((f) => (
-              <div>
-                <dt class="serif">{f.value}</dt>
-                <dd>{f.label}</dd>
+          <div class="facts-wrap">
+            <div class="ticker-band mobile-ticker" aria-hidden="true">
+              <div class="ticker serif">
+                <span>{ticker}</span>
+                <span>{ticker}</span>
               </div>
-            ))}
-          </dl>
+            </div>
+            <dl class="facts">
+              {allFacts.map((f) => (
+                <div>
+                  <dt class="serif">{f.value}</dt>
+                  <dd>{f.label}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </div>
     </div>
-    <div class="ticker-band" aria-hidden="true">
+    <div class="ticker-band section-ticker" aria-hidden="true">
       <div class="ticker serif">
         <span>{ticker}</span>
         <span>{ticker}</span>
@@ -206,7 +214,16 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     font-size: clamp(18px, 1.8vw, 21px);
     line-height: 1.45;
   }
+  .facts-wrap {
+    position: relative;
+    isolation: isolate;
+  }
+  .mobile-ticker {
+    display: none;
+  }
   .facts {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: 1fr 1fr;
     margin: 0;
@@ -274,6 +291,19 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     }
   }
   @media (max-width: 760px) {
+    .section-ticker {
+      display: none;
+    }
+    .mobile-ticker {
+      display: flex;
+      left: 50%;
+      right: auto;
+      width: 100vw;
+      transform: translateX(-50%);
+    }
+    .ticker {
+      font-size: clamp(180px, 48vw, 300px);
+    }
     .grid {
       grid-template-columns: 1fr;
     }

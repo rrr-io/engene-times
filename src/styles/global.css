@@ -14,6 +14,7 @@
   display: none !important;
 }
 html {
+  overflow-x: clip;
   scroll-padding-top: calc(var(--header-h) + 12px);
 }
 body {
@@ -272,4 +273,15 @@ select {
 }
 .feature#encode {
   border-top: 0;
+}
+
+/* Clip decorative rotations at the page boundary without making a scroll container. */
+.feature-body {
+  overflow-x: clip;
+}
+@supports not (overflow: clip) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
 }

@@ -241,7 +241,7 @@ export const VOICE: VoiceInterview[] = [
     quote: 'As long as I still have that love for them, I will always have a reason to continue.',
     words: ['Dare', 'to dream'],
     mins: 4,
-    stamp: { variant: 'type', tilt: 2.6, postmark: true },
+    stamp: { variant: 'type', tilt: 2.6, postmark: true, image: 'voice/stamps/jayjonggalaxy.jpeg' },
   },
   {
     id: 'iv-jake-jakeyclub',
@@ -263,7 +263,7 @@ export const VOICE: VoiceInterview[] = [
     quote: 'I think these three words capture so many things I love about Jake!',
     words: ['All-rounder', 'Brave', 'Genuine'],
     mins: 10,
-    stamp: { variant: 'tall', tilt: 1 },
+    stamp: { variant: 'tall', tilt: 1, image: 'voice/stamps/simjaeuni.jpeg' },
   },
   {
     id: 'iv-sunghoon-prodshn',
@@ -320,7 +320,7 @@ export const VOICE: VoiceInterview[] = [
     quote: 'I simply wanted to share the love and admiration I had for him with others.',
     words: ['Free-spirited', 'Goal-focused', 'Passionate'],
     mins: 5,
-    stamp: { variant: 'plain', tilt: -1.2, wave: true },
+    stamp: { variant: 'plain', tilt: -1.2, wave: true, image: 'voice/stamps/puma24girl.jpeg' },
   },
   {
     id: 'iv-niki-enhaonly01',

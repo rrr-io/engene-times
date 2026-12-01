@@ -111,13 +111,16 @@ const { title = VOICE_PARTS[1].title, titleEm } = Astro.props;
   }
   h2 {
     margin: 0;
-    font-size: clamp(40px, 5vw, 64px);
+    font-size: clamp(48px, 7vw, 94px);
     line-height: 0.95;
+    text-wrap: balance;
   }
   h2 em {
     display: block;
     color: var(--rose);
-    margin-top: 0.12em;
+    margin-top: 0.5em;
+    font-size: clamp(25px, 3vw, 40px);
+    line-height: 1.15;
   }
   .intro :global(p),
   .intro {

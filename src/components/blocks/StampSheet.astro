@@ -39,9 +39,9 @@ const SIX = MEMBERS.join(' · ');
   <div class="in">
     {editorial ? (
       <header class="dispatch">
-        <div class="dispatch-meta">
-          <span>05</span>
-        </div>
+        <span class="chapter-watermark serif" aria-hidden="true">
+          5
+        </span>
         <div class="dispatch-grid">
           <h2 class="serif" id="fan-accounts-title">
             Voice of ENGENEs <em>— Fan Accounts</em>
@@ -192,25 +192,30 @@ const SIX = MEMBERS.join(' · ');
     padding-top: clamp(36px, 5vw, 64px);
   }
   .dispatch {
+    position: relative;
+    isolation: isolate;
     margin-bottom: 32px;
+    padding-block: 24px;
   }
-  .dispatch-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding-block: 12px;
-    border-block: 1px solid var(--ink);
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
+  .chapter-watermark {
+    position: absolute;
+    z-index: -1;
+    left: -0.035em;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: clamp(320px, 42vw, 560px);
+    line-height: 0.8;
+    color: var(--red);
+    opacity: 0.09;
+    pointer-events: none;
+    user-select: none;
   }
   .dispatch-grid {
     display: grid;
     grid-template-columns: 1.4fr 1fr;
     align-items: center;
     gap: 32px;
-    padding-top: 30px;
+    padding-top: 0;
   }
   .dispatch h2 {
     font-size: clamp(42px, 5.2vw, 76px);
@@ -249,9 +254,6 @@ const SIX = MEMBERS.join(' · ');
     .dispatch-grid {
       grid-template-columns: 1fr;
       gap: 22px;
-    }
-    .dispatch-meta {
-      flex-wrap: wrap;
     }
     .dispatch-note {
       padding-block: 0;
@@ -538,6 +540,10 @@ const SIX = MEMBERS.join(' · ');
   .v-wide,
   .v-family {
     grid-column: span 2;
+  }
+  /* Equal column spans keep all twelve accounts in complete rows (4 / 2). */
+  .editorial .stamp {
+    grid-column: span 1;
   }
   .v-wide .art,
   .v-family .art {
