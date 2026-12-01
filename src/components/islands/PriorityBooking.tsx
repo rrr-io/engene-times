@@ -230,7 +230,8 @@ export default function PriorityBooking() {
           setPhase('result');
         }
       },
-      step === 3 ? 1800 : 1100,
+      // Leave time to read the heartbeat finding and the following checks.
+      step === 3 ? 3500 : step > 3 ? 1800 : 1100,
     );
     return () => clearTimeout(timer);
   }, [open, phase, step]);

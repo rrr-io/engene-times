@@ -322,3 +322,33 @@
     background: #d5c6a130;
   }
 }
+
+/* A quiet gold glow draws attention without moving the booking strip. */
+.pb-ticket > span,
+.pb-ticket > small {
+  animation: pb-booking-glow 4s ease-in-out infinite;
+}
+@keyframes pb-booking-glow {
+  0%,
+  100% {
+    text-shadow: 0 0 4px rgb(213 198 161 / 8%);
+  }
+  50% {
+    text-shadow:
+      0 0 8px rgb(213 198 161 / 38%),
+      0 0 18px rgb(213 198 161 / 16%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-ticket > span,
+  .pb-ticket > small {
+    animation: none;
+    text-shadow: 0 0 5px rgb(213 198 161 / 12%);
+  }
+}
+
+/* Headings receive focus for screen-reader context, not as interactive controls. */
+.pb-dialog [data-pb-focus]:focus,
+.pb-dialog [data-pb-focus]:focus-visible {
+  outline: none;
+}
