@@ -105,6 +105,7 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     --band: var(--night);
     --accent: var(--rose);
     color-scheme: dark;
+    isolation: isolate;
     position: relative;
     overflow: hidden;
     background: var(--band);
@@ -115,7 +116,7 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     z-index: 1;
     max-width: var(--max);
     margin-inline: auto;
-    padding: clamp(56px, 7vw, 96px) var(--gutter) clamp(32px, 4vw, 56px);
+    padding: clamp(56px, 7vw, 96px) var(--gutter);
   }
   .head {
     display: flex;
@@ -241,10 +242,16 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
       transform: translateX(-50%);
     }
   }
+  /* Background layer: contained by .vb, behind .in and outside layout flow. */
   .ticker-band {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: flex;
+    align-items: center;
     overflow: hidden;
-    padding-block: clamp(20px, 3vw, 36px);
-    border-top: 1px solid rgb(255 255 255 / 0.1);
+    pointer-events: none;
+    user-select: none;
   }
   .ticker span {
     flex: 0 0 auto;
@@ -255,9 +262,9 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     width: max-content;
     animation: encode-drift 50s linear infinite;
     white-space: nowrap;
-    font-size: clamp(72px, 9vw, 120px);
+    font-size: clamp(100px, 16vw, 240px);
     line-height: 1;
-    color: rgb(255 255 255 / 0.16);
+    color: rgb(255 255 255 / 0.06);
     text-transform: uppercase;
     pointer-events: none;
   }
