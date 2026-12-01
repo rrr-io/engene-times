@@ -3,9 +3,10 @@
  * A full-screen ad page between features (data in src/data/ads.ts).
  * Always the whole ad, side to side, at its own height (nothing is cropped).
  * Wide screens get a 2:1 version made for them (re-arranged), about the height
- * of a desktop browser window. No borders, no text over the ad: the fan-made note is in
- * the issue credits. Works on the issue page or inside a feature body.
+ * of a desktop browser window. Moonstruck reveals a priority-booking easter egg
+ * on a repeat viewing; the fan-made note is in the issue credits. Works on the issue page or inside a feature body.
  */
+import PriorityBooking from '../islands/PriorityBooking';
 import { adById } from '../../data/ads';
 import { url } from '../../lib/url';
 
@@ -33,6 +34,7 @@ if (!ad) throw new Error(`AdBreak: unknown ad "${Astro.props.id}"`);
       decoding="async"
     />
   </picture>
+  {ad.id === 'moonstruck' && <PriorityBooking client:load />}
   {ad.drip && <div class="drip" aria-hidden="true" style={`--drip: ${ad.drip}`} />}
 </aside>
 
