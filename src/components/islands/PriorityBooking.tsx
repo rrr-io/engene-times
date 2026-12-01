@@ -11,7 +11,6 @@ const STEPS = [
   'HEARTBEAT DETECTED.',
   'Recalibrating…',
   'Body temperature · SUSPICIOUSLY WARM',
-  'Reflection · PRESENT',
   'Mortality status · CONFIRMED',
 ];
 function remember(key: string) {
@@ -30,6 +29,116 @@ function recalled(key: string) {
 }
 
 type Phase = 'form' | 'hold' | 'scan' | 'result' | 'return';
+
+/** Decorative, synthetic ECG: no sensor input. Animation stops on unmount. */
+function PulseMonitor({ acquired, incompatible }: { acquired: boolean; incompatible: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const sweepStart = useRef<number | null>(null);
+  const [bpm, setBpm] = useState(72);
+  useEffect(() => {
+    if (!acquired) return;
+    const values = [72, 73, 72, 71];
+    let index = 0;
+    setBpm(72);
+    const timer = setInterval(() => setBpm(values[++index % values.length]), 1600);
+    return () => clearInterval(timer);
+  }, [acquired]);
+
+  useEffect(() => {
+    const element = canvas.current;
+    const ctx = element?.getContext('2d');
+    if (!element || !ctx) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const width = 720,
+      height = 180,
+      sweep = 6000;
+    const color = incompatible ? '243,161,152' : '213,198,161';
+    let frame = 0;
+    const start = (sweepStart.current ??= performance.now());
+    // Smooth P and T waves around a narrow QRS complex, repeated at ~72 bpm.
+    const wave = (time: number) => {
+      if (!acquired) return 90 + Math.sin(time / 37) * 0.6;
+      const p = (((time / (60000 / 72)) % 1) + 1) % 1;
+      const bump = (center: number, spread: number, amplitude: number) =>
+        amplitude * Math.exp(-Math.pow((p - center) / spread, 2));
+      return (
+        90 -
+        bump(0.18, 0.035, 7) +
+        bump(0.32, 0.012, 9) -
+        bump(0.35, 0.009, 58) +
+        bump(0.38, 0.014, 20) -
+        bump(0.59, 0.065, 15)
+      );
+    };
+    function draw(time: number, still: boolean) {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, width, height);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(${color},0.09)`;
+      ctx.beginPath();
+      for (let x = 0; x <= width; x += 18) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+      }
+      for (let y = 0; y <= height; y += 18) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+      }
+      ctx.stroke();
+      const elapsed = still ? sweep : time - start;
+      const trail = still ? sweep : Math.min(elapsed, 4200);
+      const xAt = (t: number) => ((t % sweep) / sweep) * width;
+      ctx.lineWidth = 1.8;
+      for (let age = trail; age >= 12; age -= 12) {
+        const t = elapsed - age;
+        const x1 = xAt(t),
+          x2 = xAt(t + 12);
+        if (x2 < x1) continue;
+        ctx.strokeStyle = `rgba(${color},${still ? 0.85 : Math.pow(1 - age / 4300, 1.5)})`;
+        ctx.beginPath();
+        ctx.moveTo(x1, wave(t));
+        ctx.lineTo(x2, wave(t + 12));
+        ctx.stroke();
+      }
+      if (!still) {
+        ctx.fillStyle = `rgb(${color})`;
+        ctx.shadowColor = `rgb(${color})`;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(xAt(elapsed), wave(elapsed), 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+    const animate = (time: number) => {
+      draw(time, false);
+      frame = requestAnimationFrame(animate);
+    };
+    const updateMotion = () => {
+      cancelAnimationFrame(frame);
+      if (motion.matches) draw(performance.now(), true);
+      else frame = requestAnimationFrame(animate);
+    };
+    updateMotion();
+    motion.addEventListener('change', updateMotion);
+    return () => {
+      cancelAnimationFrame(frame);
+      motion.removeEventListener('change', updateMotion);
+    };
+  }, [acquired, incompatible]);
+
+  return (
+    <div className={`pb-monitor${incompatible ? ' pb-alert' : ''}`} aria-hidden="true">
+      <div className="pb-monitor-head">
+        <span>{acquired ? 'VITAL SIGNS DETECTED' : 'ACQUIRING SIGNAL'}</span>
+        <span className="pb-bpm">
+          <strong>{acquired ? bpm : '--'}</strong> BPM
+        </span>
+      </div>
+      <canvas ref={canvas} width={720} height={180} />
+    </div>
+  );
+}
 
 export default function PriorityBooking() {
   const root = useRef<HTMLDivElement>(null);
@@ -239,8 +348,25 @@ export default function PriorityBooking() {
                       }}
                       aria-label="Hold to verify. Hold for two seconds, or use the start scan button below."
                     >
-                      <span aria-hidden="true">◎</span>
-                      {holding ? 'Verifying…' : 'Hold to verify'}
+                      <svg className="pb-target" viewBox="0 0 200 200" aria-hidden="true">
+                        <circle cx="100" cy="100" r="92" />
+                        <circle cx="100" cy="100" r="76" />
+                        <circle cx="100" cy="100" r="56" />
+                        <path d="M100 34v12 M100 154v12 M34 100h12 M154 100h12" />
+                        <circle
+                          className="pb-contact-progress"
+                          cx="100"
+                          cy="100"
+                          r="92"
+                          pathLength="100"
+                        />
+                      </svg>
+                      <span className="pb-contact-label">
+                        {holding ? 'Maintain contact' : 'Hold to verify'}
+                      </span>
+                      <span className="pb-contact-status">
+                        {holding ? 'Acquiring signal…' : 'Maintain contact'}
+                      </span>
                     </button>
                     <button
                       className="pb-alternative"
@@ -255,19 +381,7 @@ export default function PriorityBooking() {
                   </>
                 ) : (
                   <>
-                    <div className={`pb-monitor${step >= 3 ? ' pb-alert' : ''}`} aria-hidden="true">
-                      <div className="pb-scanline" />
-                      <svg viewBox="0 0 400 100">
-                        <path
-                          d={
-                            step >= 3
-                              ? 'M0 50 H80 L95 40 L110 55 L125 10 L145 90 L160 50 H230 L245 40 L260 55 L275 10 L295 90 L310 50 H400'
-                              : 'M0 50 H400'
-                          }
-                        />
-                      </svg>
-                      <span>{step >= 3 ? 'VITAL SIGNS DETECTED' : 'ACQUIRING SIGNAL'}</span>
-                    </div>
+                    <PulseMonitor acquired={step >= 3} incompatible={step === STEPS.length - 1} />
                     <p className="pb-current" role="status">
                       {STEPS[step]}
                     </p>
@@ -283,7 +397,9 @@ export default function PriorityBooking() {
               <>
                 <p className="pb-eyebrow pb-failed">Verification failed / Code M-001</p>
                 <h2 id="pb-title" tabIndex={-1} data-pb-focus>
-                  {phase === 'return' ? 'Still alive, then?' : 'You appear to be alive.'}
+                  {phase === 'return'
+                    ? "Seems like you're still alive…"
+                    : 'You appear to be alive.'}
                 </h2>
                 {phase === 'return' ? (
                   <p>Your heartbeat has already been noted.</p>
@@ -296,9 +412,14 @@ export default function PriorityBooking() {
                 </button>
               </>
             )}
-            <p className="pb-footnote">
-              Fictional screening. No biometric data is collected. Your alias is not saved.
-            </p>
+            <footer className="pb-footer">
+              <p className="pb-sponsor">
+                Sponsored by <strong>ENGENE TIMES</strong>
+              </p>
+              <p className="pb-footnote">
+                Fictional screening. No biometric data is collected. Your alias is not saved.
+              </p>
+            </footer>
           </div>
         </dialog>
       )}
