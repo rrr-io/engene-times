@@ -121,6 +121,17 @@ export const INCLUSIONS: Inclusion[] = [
     art: `inclusions/${ISSUE_01}/sticker-moonstruck.webp`,
   },
   {
+    id: 'sticker-familiar',
+    issue: ISSUE_01,
+    kind: 'Sticker',
+    label: 'Familiar',
+    face: 'F',
+    from: 'Familiar · Advertisement',
+    anchor: 'ad-familiar',
+    light: true,
+    art: `inclusions/${ISSUE_01}/sticker-familiar.webp`,
+  },
+  {
     id: 'pc-anniversary',
     issue: ISSUE_01,
     kind: 'Photocard',

@@ -37,6 +37,16 @@ export interface Ad {
     tallPos: string;
     widePos: string;
   };
+  /** The full-moon easter egg (FullMoon.astro): positions in % of each picture. */
+  fullMoon?: {
+    inclusion: string;
+    moon: { tall: [number, number]; wide: [number, number] };
+    eyes: {
+      tall: [[number, number], [number, number]];
+      wide: [[number, number], [number, number]];
+    };
+    eye: { tall: number; wide: number };
+  };
   peel?: {
     sticker: string;
     /** What is printed under the sticker, shown once it is peeled. */
@@ -59,6 +69,21 @@ export const ADS: Ad[] = [
     width: 1600,
     height: 2400,
     alt: 'Perfume ad for Familiar by Maison Minuit: a member holds a black cat. Every vampire needs one.',
+    fullMoon: {
+      inclusion: 'sticker-familiar',
+      moon: { tall: [48.75, 92.42], wide: [49.17, 84.17] },
+      eyes: {
+        tall: [
+          [69.25, 48.46],
+          [77.19, 48.13],
+        ],
+        wide: [
+          [69.17, 71.9],
+          [77.17, 70.67],
+        ],
+      },
+      eye: { tall: 4.4, wide: 4.2 },
+    },
   },
   {
     id: 'moonstruck',

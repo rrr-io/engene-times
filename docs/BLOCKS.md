@@ -182,6 +182,9 @@ and unlocks the sticker in the Collection. Blood Pop's Sweet Venom sticker works
 An ad can also come alive (`motion`, drawn by `AdMotion.astro`): after a few seconds on screen a
 short muted clip, aligned to the photo, fades in under the ad's lettering (Highway 1009).
 
+Familiar hides a third one (`fullMoon`, drawn by `FullMoon.astro`): touch the full moon among
+the five phases and the page goes dark, the cat's eyes glow and the ad answers "We told you."
+
 ### Mentions
 
 Write `<span class="mention">@handle</span>` to highlight an account name in body text.
