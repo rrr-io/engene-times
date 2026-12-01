@@ -88,6 +88,17 @@ export const INCLUSIONS: Inclusion[] = [
     art: `inclusions/${ISSUE_01}/sticker-dev.webp`,
   },
   {
+    id: 'sticker-sweet-venom',
+    issue: ISSUE_01,
+    kind: 'Sticker',
+    label: 'Sweet Venom',
+    face: 'SV',
+    from: 'Blood Pop · Advertisement',
+    anchor: 'ad-blood-pop',
+    light: true,
+    art: `inclusions/${ISSUE_01}/sticker-sweet-venom.webp`,
+  },
+  {
     id: 'pc-anniversary',
     issue: ISSUE_01,
     kind: 'Photocard',

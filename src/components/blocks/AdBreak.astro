@@ -4,9 +4,10 @@
  * Always the whole ad, side to side, at its own height (nothing is cropped).
  * Wide screens get a 2:1 version made for them (re-arranged), about the height
  * of a desktop browser window. Moonstruck reveals a priority-booking easter egg
- * on a repeat viewing; the fan-made note is in the issue credits. Works on the issue page or inside a feature body.
+ * on a repeat viewing; Blood Pop has a sticker that peels off (PeelSticker); the fan-made note is in the issue credits. Works on the issue page or inside a feature body.
  */
 import PriorityBooking from '../islands/PriorityBooking';
+import PeelSticker from './PeelSticker.astro';
 import { adById } from '../../data/ads';
 import { url } from '../../lib/url';
 
@@ -17,7 +18,7 @@ const ad = adById(Astro.props.id);
 if (!ad) throw new Error(`AdBreak: unknown ad "${Astro.props.id}"`);
 ---
 
-<aside class="adb bleed" aria-label="Advertisement">
+<aside class="adb bleed" id={`ad-${ad.id}`} aria-label="Advertisement">
   <picture>
     <source
       media="(min-width: 761px) and (min-aspect-ratio: 5/4)"
@@ -35,6 +36,7 @@ if (!ad) throw new Error(`AdBreak: unknown ad "${Astro.props.id}"`);
     />
   </picture>
   {ad.id === 'moonstruck' && <PriorityBooking client:load />}
+  {ad.peel && <PeelSticker {...ad.peel} />}
   {ad.drip && <div class="drip" aria-hidden="true" style={`--drip: ${ad.drip}`} />}
 </aside>
 

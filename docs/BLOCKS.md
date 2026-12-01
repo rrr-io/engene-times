@@ -175,6 +175,10 @@ Ads with `before` are placed automatically on the issue page before that feature
 go inside a feature body with this block. Phones show the ad whole at its own height; wide
 screens show its 2:1 `wide` version. Nothing is ever cropped.
 
+An ad can carry a sticker that peels off (`peel` in `src/data/ads.ts`, drawn by
+`PeelSticker.astro`): its edge lifts when the ad is on screen; peeling it opens a recall notice
+and unlocks the sticker in the Collection. Blood Pop's Sweet Venom sticker works this way.
+
 ### Mentions
 
 Write `<span class="mention">@handle</span>` to highlight an account name in body text.

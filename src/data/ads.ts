@@ -17,6 +17,18 @@ export interface Ad {
   before?: string;
   /** The ad's darkest edge colour: it fades evenly into the section below. */
   drip?: string;
+  /**
+   * A sticker printed apart from the picture so it can be peeled off (an easter
+   * egg, see PeelSticker.astro). `src`/`wide` above are then the pictures
+   * without it, `at` its place in % of each picture: [left, top, width].
+   */
+  peel?: {
+    sticker: string;
+    alt: string;
+    inclusion: string;
+    tall: [number, number, number];
+    wide: [number, number, number];
+  };
 }
 
 export const ADS: Ad[] = [
@@ -54,11 +66,18 @@ export const ADS: Ad[] = [
     id: 'blood-pop',
     issue: '01-ily-enhypen',
     before: 'ily-enhypen',
-    src: 'ads/blood-pop.webp',
-    wide: 'ads/blood-pop-wide.webp',
+    src: 'ads/blood-pop-bare.webp',
+    wide: 'ads/blood-pop-wide-bare.webp',
     width: 1600,
     height: 2000,
     alt: 'Ice lolly ad for Blood Pop: the vampire’s favourite trend, no matter the season.',
+    peel: {
+      sticker: 'ads/sweet-venom-sticker.webp',
+      alt: 'Sticker: new Sweet Venom flavour',
+      inclusion: 'sticker-sweet-venom',
+      tall: [75.5, 70, 18.75],
+      wide: [81.667, 8.333, 12.5],
+    },
   },
   {
     id: 'highway-1009',
