@@ -1,0 +1,78 @@
+---
+/** The two Beyond Borders articles, with a direct link to each existing reader. */
+import { VOICE } from '../../data/voice';
+import { url } from '../../lib/url';
+const interviews = VOICE.filter((interview) => interview.part === 4 && !interview.soon);
+---
+
+<section class="group-previews" data-iv-index aria-label="Beyond Borders: article previews">
+  {interviews.map((interview) => (
+    <a class="preview" href={`#${interview.id}`}>
+      {interview.stamp?.image && <img src={url(interview.stamp.image)} alt="" loading="lazy" />}
+      <div class="copy">
+        <p class="account">{interview.name ?? interview.handle}</p>
+        <h3 class="serif">{interview.title}</h3>
+        <p class="quote">“{interview.quote}”</p>
+        <span class="read">Read the interview · {interview.mins} min</span>
+      </div>
+    </a>
+  ))}
+</section>
+<style>
+  .group-previews {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-block: 36px 64px;
+  }
+  .preview {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+    background: var(--paper);
+  }
+  .preview img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+  }
+  .copy {
+    padding: clamp(20px, 3vw, 32px);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .account {
+    margin: 0 0 14px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  h3 {
+    font-size: clamp(28px, 3vw, 42px);
+    line-height: 1.1;
+    margin: 0 0 18px;
+  }
+  .quote {
+    font-size: 16px;
+    line-height: 1.65;
+    margin: 0 0 24px;
+  }
+  .read {
+    margin-top: auto;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .preview:hover h3 {
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+  @media (max-width: 640px) {
+    .group-previews {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

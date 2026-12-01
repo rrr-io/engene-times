@@ -42,17 +42,9 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
 {v && (
   <section class="vb bleed" data-iv-index aria-labelledby="voice-part-3">
     <div class="in">
-      <header class="head">
-        <span class="num serif" aria-hidden="true">
-          {part.numeral}.
-        </span>
-        <h3 class="serif" id="voice-part-3">
-          {part.title}
-        </h3>
-      </header>
       <div class="grid">
         <div>
-          <p class="big serif">
+          <h2 class="big serif" id="voice-part-3">
             {lines.map((line, i) => (
               <span class="line">
                 {line}
@@ -64,7 +56,7 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
                 )}
               </span>
             ))}
-          </p>
+          </h2>
           <p class="who">
             {v.name ?? v.member} ·{' '}
             {v.x ? (

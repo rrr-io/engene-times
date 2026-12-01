@@ -17,8 +17,9 @@ import { url } from '../../lib/url';
 
 interface Props {
   partNumber?: 2 | 4;
+  showHeading?: boolean;
 }
-const { partNumber = 2 } = Astro.props;
+const { partNumber = 2, showHeading = true } = Astro.props;
 const stamps = VOICE.filter((v) => v.part === partNumber);
 const part = VOICE_PARTS[partNumber];
 const members = [...new Set(stamps.map((s) => s.member))];
@@ -26,21 +27,32 @@ const label = (m: string) => ((MEMBERS as readonly string[]).includes(m) ? m : '
 const SIX = MEMBERS.join(' · ');
 ---
 
-<section class="ss bleed" data-iv-index aria-labelledby={`voice-part-${partNumber}`}>
+<section
+  class="ss bleed"
+  data-iv-index
+  aria-labelledby={showHeading ? `voice-part-${partNumber}` : undefined}
+  aria-label={showHeading ? undefined : part.title}
+>
   <div class="in">
-    <header class="head">
-      <span class="num serif" aria-hidden="true">
-        {part.numeral}.
-      </span>
-      <div>
-        <h3 class="serif" id={`voice-part-${partNumber}`}>
-          {part.title}
-        </h3>
-        <div class="intro">
-          <slot />
+    {showHeading ? (
+      <header class="head">
+        <span class="num serif" aria-hidden="true">
+          {part.numeral}.
+        </span>
+        <div>
+          <h3 class="serif" id={`voice-part-${partNumber}`}>
+            {part.title}
+          </h3>
+          <div class="intro">
+            <slot />
+          </div>
         </div>
+      </header>
+    ) : (
+      <div class="intro">
+        <slot />
       </div>
-    </header>
+    )}
 
     <div class="filters" role="group" aria-label="Show the accounts of" data-ss-filters hidden>
       <button type="button" class="on" data-m="all" aria-pressed="true">

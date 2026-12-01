@@ -43,3 +43,5 @@ export { default as StampSheet } from './StampSheet.astro';
 export { default as VotingBand } from './VotingBand.astro';
 export { default as AdBreak } from './AdBreak.astro';
 export { default as MemberStrips } from './MemberStrips.astro';
+
+export { default as GroupInterviewPreviews } from './GroupInterviewPreviews.astro';
