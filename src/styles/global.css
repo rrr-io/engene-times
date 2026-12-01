@@ -285,3 +285,26 @@ select {
     overflow-x: hidden;
   }
 }
+
+/* Inset editorial rules frame Beyond Borders without adding a blank band. */
+.feature#beyond-borders {
+  position: relative;
+  border-block: 0;
+}
+.feature#beyond-borders::before,
+.feature#beyond-borders::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 2 * var(--gutter)), calc(var(--max) - 2 * var(--gutter)));
+  height: 1px;
+  background: color-mix(in srgb, var(--red) 38%, transparent);
+  pointer-events: none;
+}
+.feature#beyond-borders::before {
+  top: 24px;
+}
+.feature#beyond-borders::after {
+  bottom: 24px;
+}

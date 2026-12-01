@@ -47,15 +47,17 @@ const { number, title, titleEm, watermark = false } = Astro.props;
   .watermark {
     position: relative;
     isolation: isolate;
-    padding-block: clamp(44px, 7vw, 88px);
+    min-height: clamp(300px, 38vw, 500px);
+    align-content: center;
+    padding-block: 36px;
   }
   .chapter-watermark {
     position: absolute;
     z-index: -1;
-    left: -0.035em;
+    left: clamp(24px, 6vw, 88px);
     top: 50%;
     transform: translateY(-50%);
-    font-size: clamp(280px, 38vw, 500px);
+    font-size: clamp(350px, 48vw, 640px);
     line-height: 0.8;
     color: var(--red);
     opacity: 0.09;
