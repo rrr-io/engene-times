@@ -67,7 +67,7 @@ export const INCLUSIONS: Inclusion[] = [
     label: m,
     face: m[0],
     from: 'Voice of ENGENEs',
-    anchor: 'voice-of-engenes',
+    anchor: `iv-${memberSlug(m) === 'jake' ? 'jake-jakeyclub' : memberSlug(m) === 'sunghoon' ? 'sunghoon-prodshn' : memberSlug(m)}`,
     image: `inclusions/${ISSUE_01}/pc-${memberSlug(m)}.webp`,
     number: `${String(i + 1).padStart(2, '0')} / ${String(MEMBERS.length).padStart(2, '0')}`,
     back: 'mama-2026',

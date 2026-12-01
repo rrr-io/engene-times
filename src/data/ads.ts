@@ -35,7 +35,7 @@ export const ADS: Ad[] = [
   {
     id: 'familiar',
     issue: '01-ily-enhypen',
-    before: 'voice-of-engenes',
+    before: 'individual-fanbases',
     drip: '#190d21',
     src: 'ads/familiar.webp',
     wide: 'ads/familiar-wide.webp',

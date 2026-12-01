@@ -15,21 +15,25 @@ import { VOICE, VOICE_PARTS, VOICE_COLORS, memberPhoto, voiceNumber } from '../.
 import { MEMBERS, memberSlug } from '../../data/members';
 import { url } from '../../lib/url';
 
-const stamps = VOICE.filter((v) => v.part === 2);
-const part = VOICE_PARTS[2];
+interface Props {
+  partNumber?: 2 | 4;
+}
+const { partNumber = 2 } = Astro.props;
+const stamps = VOICE.filter((v) => v.part === partNumber);
+const part = VOICE_PARTS[partNumber];
 const members = [...new Set(stamps.map((s) => s.member))];
 const label = (m: string) => ((MEMBERS as readonly string[]).includes(m) ? m : 'ENHYPEN');
 const SIX = MEMBERS.join(' · ');
 ---
 
-<section class="ss bleed" data-iv-index aria-labelledby="voice-part-2">
+<section class="ss bleed" data-iv-index aria-labelledby={`voice-part-${partNumber}`}>
   <div class="in">
     <header class="head">
       <span class="num serif" aria-hidden="true">
         {part.numeral}.
       </span>
       <div>
-        <h3 class="serif" id="voice-part-2">
+        <h3 class="serif" id={`voice-part-${partNumber}`}>
           {part.title}
         </h3>
         <div class="intro">

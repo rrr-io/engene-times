@@ -34,7 +34,7 @@ export type StampVariant = 'plain' | 'duo' | 'frame' | 'type' | 'tall' | 'wide' 
 
 export interface VoiceInterview {
   id: string;
-  part: 1 | 2 | 3;
+  part: 1 | 2 | 3 | 4;
   member: string;
   /** Shown instead of the member when the interview is not about one member. */
   name?: string;
@@ -64,9 +64,10 @@ export interface VoiceInterview {
 }
 
 export const VOICE_PARTS = {
-  1: { numeral: 'I', title: 'Member Fanbases', kind: 'Member fanbase interview' },
-  2: { numeral: 'II', title: 'Fan Accounts', kind: 'Fan account interview' },
-  3: { numeral: 'III', title: 'Voting Team', kind: 'Voting team interview' },
+  4: { numeral: 'II', title: 'Beyond Borders', kind: 'Group fanbase interview' },
+  1: { numeral: 'I', title: 'Individual Fanbases', kind: 'Member fanbase interview' },
+  2: { numeral: 'III', title: 'Fan Accounts', kind: 'Fan account interview' },
+  3: { numeral: 'IV', title: 'Voting Team', kind: 'Voting team interview' },
 } as const;
 
 /**
@@ -154,6 +155,43 @@ export const VOICE: VoiceInterview[] = [
     quote: 'Keep chasing after your dreams. Continue doing what you love.',
     words: ['Determination', 'Growth', 'Community'],
     mins: 3,
+  },
+  {
+    id: 'iv-about-enhypen',
+    part: 4,
+    member: 'ENHYPEN',
+    name: 'About Enhypen',
+    handle: '@About___Enhypen',
+    x: 'About___Enhypen',
+    title: 'Why we created this account',
+    quote: 'Our journey as ENGENEs can be summed up in three words: a found family.',
+    words: ['A found family'],
+    mins: 1,
+    stamp: {
+      variant: 'plain',
+      tilt: 0.8,
+      postmark: true,
+      image: 'voice/stamps/about-enhypen.webp',
+    },
+  },
+  {
+    id: 'iv-enhypen-asia',
+    part: 4,
+    member: 'ENHYPEN',
+    name: 'ENHYPEN ASIA',
+    handle: '@Enasiabackup',
+    x: 'Enasiabackup',
+    title: 'The beginning of something beautiful',
+    quote: 'We started because we believed in you, and after everything, we still do.',
+    words: ['Belief', 'Community', 'Choosing to stay'],
+    mins: 18,
+    stamp: {
+      variant: 'wide',
+      tilt: -1.8,
+      wave: true,
+      tint: '#1f6f78',
+      image: 'voice/stamps/enhypen-asia.webp',
+    },
   },
   {
     id: 'iv-jungwon',
@@ -296,50 +334,13 @@ export const VOICE: VoiceInterview[] = [
     stamp: { variant: 'tall', tilt: 2.8, image: 'voice/stamps/enhaonly01.webp' },
   },
   {
-    id: 'iv-about-enhypen',
-    part: 2,
-    member: 'ENHYPEN',
-    name: 'About Enhypen',
-    handle: '@About___Enhypen',
-    x: 'About___Enhypen',
-    title: 'Why we created this account',
-    quote: 'Our journey as ENGENEs can be summed up in three words: a found family.',
-    words: ['A found family'],
-    mins: 1,
-    stamp: {
-      variant: 'plain',
-      tilt: 0.8,
-      postmark: true,
-      image: 'voice/stamps/about-enhypen.webp',
-    },
-  },
-  {
-    id: 'iv-enhypen-asia',
-    part: 2,
-    member: 'ENHYPEN',
-    name: 'ENHYPEN ASIA',
-    handle: '@Enasiabackup',
-    x: 'Enasiabackup',
-    title: 'The beginning of something beautiful',
-    quote: 'We started because we believed in you, and after everything, we still do.',
-    words: ['Belief', 'Community', 'Choosing to stay'],
-    mins: 18,
-    stamp: {
-      variant: 'wide',
-      tilt: -1.8,
-      wave: true,
-      tint: '#1f6f78',
-      image: 'voice/stamps/enhypen-asia.webp',
-    },
-  },
-  {
     id: 'iv-encode-global',
     part: 3,
     member: 'ENHYPEN',
     name: 'EN:CODE GLOBAL',
     handle: '@En_codeglobal',
     x: 'En_codeglobal',
-    title: 'The beginning of CODE7',
+    title: 'The beginning of ENCODE',
     quote: 'That mission has remained at the heart of our team throughout the years.',
     words: ['Collaboration', 'Dedication', 'Support'],
     mins: 10,

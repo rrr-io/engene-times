@@ -12,14 +12,18 @@
  */
 import { VOICE, VOICE_PARTS, VOICE_COLORS, voiceNumber } from '../../data/voice';
 
-const parts = ([1, 2, 3] as const).map((p) => ({
+interface Props {
+  parts?: (keyof typeof VOICE_PARTS)[];
+}
+const selectedParts = Astro.props.parts ?? [1, 4, 2, 3];
+const parts = selectedParts.map((p) => ({
   ...VOICE_PARTS[p],
   part: p,
   items: VOICE.filter((v) => v.part === p),
 }));
 ---
 
-<nav class="vc bleed" aria-label="Voice of ENGENEs: contents">
+<nav class="vc bleed" aria-label="Interview contents">
   {parts.map((p) => (
     <section class="part" data-part={p.part}>
       <h3 class="ph">
@@ -37,13 +41,15 @@ const parts = ([1, 2, 3] as const).map((p) => ({
               href={`#${v.id}`}
               class="row"
               style={
-                p.part === 2 ? `--c:${v.stamp?.tint ?? VOICE_COLORS[v.member]?.ink}` : undefined
+                p.part === 2 || p.part === 4
+                  ? `--c:${v.stamp?.tint ?? VOICE_COLORS[v.member]?.ink}`
+                  : undefined
               }
             >
               <span class="l">
                 <span class="t serif">{v.title}</span>
                 <span class="s">
-                  {p.part === 2 && (
+                  {(p.part === 2 || p.part === 4) && (
                     <span
                       class="dot"
                       style={`background:${v.stamp?.tint ?? VOICE_COLORS[v.member]?.tint}`}
