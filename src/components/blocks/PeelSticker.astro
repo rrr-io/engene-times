@@ -75,7 +75,10 @@ const place = `--tx:${tall[0]}%;--ty:${tall[1]}%;--ts:${tall[2]}%;--wx:${wide[0]
     </p>
     <div class="calm">
       <p>
-        If your neck feels <em>tingly</em>, <span>do not panic.</span>
+        <b class="l1">
+          If your neck feels <em>tingly</em>,
+        </b>{' '}
+        <span>do not panic.</span>
         <strong>You are now one of us.</strong>
       </p>
     </div>
@@ -521,6 +524,13 @@ const place = `--tx:${tall[0]}%;--ty:${tall[1]}%;--ts:${tall[2]}%;--wx:${wide[0]
     text-transform: uppercase;
     text-wrap: balance;
     color: #1a1614;
+  }
+  /* The first line always on one line: the size follows the sheet's width. */
+  .calm .l1 {
+    display: block;
+    font-weight: 400;
+    white-space: nowrap;
+    font-size: min(1em, calc((min(92vw, 460px) - 56px) / 11.3));
   }
   .calm em {
     font-style: normal;
