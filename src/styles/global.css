@@ -259,3 +259,17 @@ select {
   letter-spacing: -0.02em;
   line-height: 0.85;
 }
+
+/* These chapters supply their own full-bleed opening and closing blocks. */
+.feature#individual-fanbases {
+  padding-block: 0;
+  border: 0;
+  background: var(--night);
+}
+.feature#voice-of-engenes {
+  padding-block: 0;
+  border-bottom: 0;
+}
+.feature#encode {
+  border-top: 0;
+}

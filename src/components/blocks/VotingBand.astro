@@ -86,8 +86,8 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
       </div>
     </div>
     <div class="ticker serif" aria-hidden="true">
-      {ticker}
-      {ticker}
+      <span>{ticker}</span>
+      <span>{ticker}</span>
     </div>
   </section>
 )}
@@ -234,7 +234,19 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     text-transform: uppercase;
     opacity: 0.8;
   }
+  @keyframes encode-drift {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .ticker span {
+    flex: 0 0 auto;
+    padding-right: 0.25em;
+  }
   .ticker {
+    display: flex;
+    width: max-content;
+    animation: encode-drift 50s linear infinite;
     position: absolute;
     left: 0;
     bottom: 18px;
@@ -244,6 +256,11 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     color: rgb(255 255 255 / 0.08);
     text-transform: uppercase;
     pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker {
+      animation: none;
+    }
   }
   @media (max-width: 760px) {
     .grid {

@@ -15,7 +15,10 @@ import { VOICE, VOICE_PARTS, voiceNumber } from '../../data/voice';
 import { COVERS } from '../../data/covers';
 
 const rows = VOICE.filter((v) => v.part === 1);
-interface Props { title?: string; titleEm?: string; }
+interface Props {
+  title?: string;
+  titleEm?: string;
+}
 const { title = VOICE_PARTS[1].title, titleEm } = Astro.props;
 ---
 
@@ -23,6 +26,7 @@ const { title = VOICE_PARTS[1].title, titleEm } = Astro.props;
   <div class="in">
     <header class="head">
       <div>
+        <span class="chapter serif">03</span>
         <h2 class="serif" id="voice-part-1">
           {title}
           {titleEm && <em>{titleEm}</em>}
@@ -82,12 +86,21 @@ const { title = VOICE_PARTS[1].title, titleEm } = Astro.props;
     background: var(--night);
     color: var(--ink);
     position: relative;
-    margin-top: clamp(24px, 4vw, 48px);
+    margin-top: 0;
   }
   .in {
+    position: relative;
+    z-index: 3;
     max-width: var(--max);
     margin-inline: auto;
     padding: clamp(56px, 7vw, 96px) var(--gutter) clamp(56px, 7vw, 96px);
+  }
+  .chapter {
+    display: block;
+    color: var(--rose);
+    font-size: clamp(56px, 7vw, 88px);
+    line-height: 1;
+    margin-bottom: 20px;
   }
   .head {
     display: flex;
@@ -101,7 +114,11 @@ const { title = VOICE_PARTS[1].title, titleEm } = Astro.props;
     font-size: clamp(40px, 5vw, 64px);
     line-height: 0.95;
   }
-  h2 em { display: block; color: var(--rose); margin-top: 0.12em; }
+  h2 em {
+    display: block;
+    color: var(--rose);
+    margin-top: 0.12em;
+  }
   .intro :global(p),
   .intro {
     margin: 10px 0 0;

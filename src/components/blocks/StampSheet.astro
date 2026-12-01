@@ -18,8 +18,9 @@ import { url } from '../../lib/url';
 interface Props {
   partNumber?: 2 | 4;
   showHeading?: boolean;
+  editorial?: boolean;
 }
-const { partNumber = 2, showHeading = true } = Astro.props;
+const { partNumber = 2, showHeading = true, editorial = false } = Astro.props;
 const stamps = VOICE.filter((v) => v.part === partNumber);
 const part = VOICE_PARTS[partNumber];
 const members = [...new Set(stamps.map((s) => s.member))];
@@ -28,13 +29,34 @@ const SIX = MEMBERS.join(' · ');
 ---
 
 <section
-  class="ss bleed"
+  class:list={['ss', 'bleed', { editorial }]}
   data-iv-index
-  aria-labelledby={showHeading ? `voice-part-${partNumber}` : undefined}
-  aria-label={showHeading ? undefined : part.title}
+  aria-labelledby={
+    editorial ? 'fan-accounts-title' : showHeading ? `voice-part-${partNumber}` : undefined
+  }
+  aria-label={editorial || showHeading ? undefined : part.title}
 >
   <div class="in">
-    {showHeading ? (
+    {editorial ? (
+      <header class="dispatch">
+        <div class="dispatch-meta">
+          <span>05 / Voice of ENGENEs</span>
+          <span>From the fandom, with love</span>
+        </div>
+        <div class="dispatch-grid">
+          <h2 class="serif" id="fan-accounts-title">
+            Fan <em>accounts.</em>
+            <small>Real voices. Shared obsession.</small>
+          </h2>
+          <div class="dispatch-note">
+            <span class="post-label">Special delivery / 12 stories</span>
+            <div class="intro">
+              <slot />
+            </div>
+          </div>
+        </div>
+      </header>
+    ) : showHeading ? (
       <header class="head">
         <span class="num serif" aria-hidden="true">
           {part.numeral}.
@@ -168,6 +190,75 @@ const SIX = MEMBERS.join(' · ');
     max-width: var(--max);
     margin-inline: auto;
     padding: clamp(56px, 7vw, 96px) var(--gutter) clamp(72px, 9vw, 120px);
+  }
+  .editorial .in {
+    padding-top: clamp(36px, 5vw, 64px);
+  }
+  .dispatch {
+    margin-bottom: 32px;
+  }
+  .dispatch-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 12px;
+    border-block: 1px solid var(--ink);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .dispatch-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    align-items: center;
+    gap: 32px;
+    padding-top: 30px;
+  }
+  .dispatch h2 {
+    font-size: clamp(60px, 8vw, 112px);
+    line-height: 0.88;
+    margin: 0;
+  }
+  .dispatch h2 em {
+    display: block;
+    color: var(--red);
+    margin-left: 0.35em;
+  }
+  .dispatch h2 small {
+    display: block;
+    margin-top: 22px;
+    font: italic clamp(18px, 2vw, 26px)/1.3 var(--font-text);
+  }
+  .dispatch-note {
+    border-left: 1px dashed var(--muted);
+    padding: 16px 0 16px 28px;
+  }
+  .post-label {
+    display: inline-block;
+    border: 1px solid var(--red);
+    color: var(--red);
+    padding: 8px 12px;
+    transform: rotate(-3deg);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .dispatch-note .intro {
+    margin-top: 20px;
+  }
+  @media (max-width: 640px) {
+    .dispatch-grid {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .dispatch-meta {
+      flex-wrap: wrap;
+    }
+    .dispatch-note {
+      padding-block: 0;
+    }
   }
   .head {
     display: flex;
