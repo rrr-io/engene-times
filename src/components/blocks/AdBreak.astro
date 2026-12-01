@@ -14,10 +14,6 @@ interface Props {
 }
 const ad = adById(Astro.props.id);
 if (!ad) throw new Error(`AdBreak: unknown ad "${Astro.props.id}"`);
-const gid = `drip-${ad.id}`;
-// Hand-drawn drips: a band along the top edge, then drops of different lengths.
-const DRIP =
-  'M0 0H1200V26L1154 26C1151 125 1159 204 1148 218C1140 231 1121 225 1124 210C1127 134 1124 85 1122 26L1075 26C1072 43 1080 40 1069 55C1060 68 1041 62 1044 47C1047 45 1044 36 1042 26L981 26C978 114 986 185 975 199C968 210 950 204 953 191C956 123 953 79 952 26L916 26C914 73 919 107 912 116C907 124 895 120 897 111C899 77 897 54 896 26L809 26C806 58 814 70 803 85C794 99 774 92 777 77C781 61 777 45 775 26L723 26C721 51 727 62 718 73C712 82 698 78 700 67C703 54 700 41 699 26L618 26C616 52 621 65 613 75C608 84 594 80 596 70C599 55 596 42 595 26L528 26C526 53 531 70 524 78C520 85 509 81 511 73C513 56 511 42 510 26L475 26C474 91 478 145 472 153C468 160 457 156 459 148C461 97 459 65 458 26L379 26C376 55 384 63 372 78C364 92 344 85 347 70C350 58 347 43 345 26L312 26C311 55 314 75 309 83C305 89 295 86 297 79C299 58 297 44 296 26L242 26C239 45 246 47 237 59C230 70 214 65 217 53C219 47 217 37 215 26L144 26C142 46 148 52 140 63C134 73 119 68 122 57C124 48 122 38 120 26L53 26C51 60 57 79 48 90C43 99 29 94 31 84C33 63 31 46 30 26L0 26Z';
 ---
 
 <aside class="adb bleed" aria-label="Advertisement">
@@ -37,21 +33,7 @@ const DRIP =
       decoding="async"
     />
   </picture>
-  {ad.drip && (
-    <div class="drip" aria-hidden="true">
-      <svg viewBox="0 0 1200 240" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color={ad.drip} />
-            <stop offset="0.14" stop-color={ad.drip} stop-opacity="0.92" />
-            <stop offset="0.6" stop-color={ad.drip} stop-opacity="0.32" />
-            <stop offset="1" stop-color={ad.drip} stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <path d={DRIP} fill={`url(#${gid})`} />
-      </svg>
-    </div>
-  )}
+  {ad.drip && <div class="drip" aria-hidden="true" style={`--drip: ${ad.drip}`} />}
 </aside>
 
 <style>
@@ -67,23 +49,26 @@ const DRIP =
     width: 100%;
     height: auto;
   }
-  /* The ad's dark colour drips into the next section and fades out
-     (static: no animation). */
+  /* The ad's dark colour spreads evenly into the next section and fades
+     out, like a cross-fade between the two (static: no animation). The stops
+     follow an ease-out curve so there is no visible edge where it ends. */
   .drip {
     position: absolute;
     left: 0;
     top: calc(100% - 1px);
     width: 100%;
-    height: clamp(100px, 18vw, 260px);
-    overflow: hidden;
+    height: clamp(160px, 24vw, 340px);
     pointer-events: none;
-  }
-  /* Never narrower than 1000px, so on phones the drops keep their shape
-     instead of being squeezed into needles (the rest is cut off). */
-  .drip svg {
-    display: block;
-    width: max(100%, 1000px);
-    height: 100%;
+    background: linear-gradient(
+      to bottom,
+      var(--drip),
+      color-mix(in srgb, var(--drip) 82%, transparent) 14%,
+      color-mix(in srgb, var(--drip) 60%, transparent) 30%,
+      color-mix(in srgb, var(--drip) 38%, transparent) 48%,
+      color-mix(in srgb, var(--drip) 18%, transparent) 68%,
+      color-mix(in srgb, var(--drip) 6%, transparent) 85%,
+      transparent
+    );
   }
   /* A feature that ends on a full-width band meets the ad directly. */
   :global(.feature:has(+ .adb):has(> .feature-body > .bleed:last-child)) {

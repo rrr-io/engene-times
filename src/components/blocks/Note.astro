@@ -3,6 +3,9 @@
  * Two-column editorial layout: a short aside on the left, the main text on the
  * right with a red rule. Used by the Editorial Note and About Us.
  *
+ * With `display` the aside becomes a big serif opener (last word in red
+ * italic) that stays in view beside the text on wide screens.
+ *
  *   <Note aside="A message from the team.">
  *     <Lead>Big opening line…</Lead>
  *     Regular paragraphs…
@@ -10,12 +13,21 @@
  */
 interface Props {
   aside?: string;
+  display?: boolean;
 }
-const { aside } = Astro.props;
+const { aside, display } = Astro.props;
+const words = (aside ?? '').trim().split(' ');
+const last = words.pop();
 ---
 
-<div class="note">
-  <p class="aside">{aside}</p>
+<div class:list={['note', { display }]}>
+  {display ? (
+    <p class="aside serif">
+      {words.join(' ')} <em>{last}</em>
+    </p>
+  ) : (
+    <p class="aside">{aside}</p>
+  )}
   <div class="body">
     <slot />
   </div>
@@ -42,9 +54,29 @@ const { aside } = Astro.props;
     font-size: 18px;
     max-width: 64ch;
   }
+  .display .aside {
+    font-size: clamp(64px, 8.4vw, 132px);
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .display .aside em {
+    display: block;
+    color: var(--red);
+  }
+  @media (min-width: 701px) {
+    .display .aside {
+      position: sticky;
+      top: calc(var(--header-h, 0px) + 40px);
+      align-self: start;
+    }
+  }
   @media (max-width: 700px) {
     .body {
       grid-column: auto;
+    }
+    .display {
+      gap: 28px;
     }
   }
 </style>

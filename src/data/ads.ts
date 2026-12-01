@@ -15,7 +15,7 @@ export interface Ad {
   height: number;
   alt: string;
   before?: string;
-  /** The ad's darkest edge colour: it drips and fades into the section below. */
+  /** The ad's darkest edge colour: it fades evenly into the section below. */
   drip?: string;
 }
 
