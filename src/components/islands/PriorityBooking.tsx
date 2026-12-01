@@ -20,6 +20,12 @@ function remember(key: string) {
     /* Still works for this visit. */
   }
 }
+/** Completing the screening earns the Moonstruck sticker (see unlocks.ts). */
+function earnSticker() {
+  window.dispatchEvent(
+    new CustomEvent('engene-times:unlock-request', { detail: { id: 'sticker-moonstruck' } }),
+  );
+}
 function recalled(key: string) {
   try {
     return localStorage.getItem(key) === '1';
@@ -228,6 +234,7 @@ export default function PriorityBooking() {
           remember(MORTAL);
           setMortal(true);
           setPhase('result');
+          earnSticker();
         }
       },
       // Leave time to read the heartbeat finding and the following checks.
@@ -252,6 +259,8 @@ export default function PriorityBooking() {
     setHolding(false);
     setPhase(mortal ? 'return' : 'form');
     setOpen(true);
+    // Screened on an earlier visit: the sticker is theirs too.
+    if (mortal) earnSticker();
   }
 
   const screening = phase === 'hold' || phase === 'scan';

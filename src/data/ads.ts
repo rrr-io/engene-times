@@ -30,6 +30,9 @@ export interface Ad {
     video: string;
     type: string;
     wideType: string;
+    photo: string;
+    pieces: { dir: string; names: string[] };
+    inclusion?: string;
     after: number;
     tallPos: string;
     widePos: string;
@@ -99,11 +102,14 @@ export const ADS: Ad[] = [
     issue: '01-ily-enhypen',
     before: 'creative-corner',
     src: 'ads/highway-1009.webp',
-    wide: 'ads/highway-1009-wide.webp',
+    wide: 'ads/highway-1009-wide-v2.webp',
     motion: {
       video: 'ads/highway-1009-motion.mp4',
       type: 'ads/highway-1009-type.webp',
-      wideType: 'ads/highway-1009-wide-type.webp',
+      wideType: 'ads/highway-1009-wide-type-v2.webp',
+      photo: 'ads/highway-1009-photo.webp',
+      pieces: { dir: 'ads/highway-1009', names: ['top', 'lock', 'head', 'tag', 'fine'] },
+      inclusion: 'sticker-highway-1009',
       after: 5,
       tallPos: '50% 40%',
       widePos: '50% 45%',

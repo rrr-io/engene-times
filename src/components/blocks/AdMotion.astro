@@ -4,7 +4,9 @@
  * seconds and the still photo comes alive: a short clip, aligned frame by
  * frame to the photo and colour-matched to it, fades in where the photo is,
  * with the ad's lettering kept on top in exactly the same place. When the
- * clip ends it fades back to the photo; scroll away and back to see it again.
+ * clip ends it dissolves into the bare photo, then the lettering comes back
+ * one piece at a time. Watching it to the end unlocks the ad's sticker.
+ * Scroll away and back to see it again.
  *
  * The clip is muted (so phones let it play) and only loads when it is about
  * to be shown. With reduced motion it never plays.
@@ -15,27 +17,40 @@ interface Props {
   video: string;
   type: string;
   wideType: string;
+  /** The photo alone, and the lettering piece by piece (tall-NAME and wide-NAME files in one folder). */
+  photo: string;
+  pieces: { dir: string; names: string[] };
+  inclusion?: string;
   /** Seconds the ad must stay on screen before the clip plays. */
   after: number;
   /** object-position of the photo in each layout, so the clip lines up. */
   tallPos: string;
   widePos: string;
 }
-const { video, type, wideType, after, tallPos, widePos } = Astro.props;
+const { video, type, wideType, photo, pieces, inclusion, after, tallPos, widePos } = Astro.props;
+const WIDE = '(min-width: 761px) and (min-aspect-ratio: 5/4)';
 ---
 
 <div
   class="motion"
   data-motion-ad
   data-after={after}
+  data-inclusion={inclusion}
   style={`--tall-pos:${tallPos};--wide-pos:${widePos}`}
   aria-hidden="true"
 >
+  <img class="bare" src={url(photo)} alt="" loading="lazy" decoding="async" />
   <video data-src={url(video)} muted playsinline preload="none" disablepictureinpicture></video>
-  <picture>
-    <source media="(min-width: 761px) and (min-aspect-ratio: 5/4)" srcset={url(wideType)} />
+  <picture class="all">
+    <source media={WIDE} srcset={url(wideType)} />
     <img src={url(type)} alt="" loading="lazy" decoding="async" />
   </picture>
+  {pieces.names.map((n, i) => (
+    <picture class="piece" style={`--i:${i}`}>
+      <source media={WIDE} srcset={url(`${pieces.dir}/wide-${n}.webp`)} />
+      <img src={url(`${pieces.dir}/tall-${n}.webp`)} alt="" loading="lazy" decoding="async" />
+    </picture>
+  ))}
 </div>
 
 <script>
@@ -53,8 +68,27 @@ const { video, type, wideType, after, tallPos, widePos } = Astro.props;
         video.load();
       }
     };
+    const pieces = root.querySelectorAll('.piece').length;
     video.addEventListener('playing', () => root.classList.add('on'));
-    video.addEventListener('ended', () => root.classList.remove('on'));
+    // After the clip: the bare photo, then the lettering piece by piece; once
+    // complete it looks exactly like the ad, so the layer can quietly go.
+    video.addEventListener('ended', () => {
+      const id = root.dataset.inclusion;
+      if (id)
+        window.dispatchEvent(new CustomEvent('engene-times:unlock-request', { detail: { id } }));
+      root.classList.add('after');
+      window.setTimeout(() => root.classList.add('build'), 900);
+      window.setTimeout(
+        () => {
+          root.classList.add('reset');
+          root.classList.remove('on', 'after', 'build');
+          window.requestAnimationFrame(() =>
+            window.requestAnimationFrame(() => root.classList.remove('reset')),
+          );
+        },
+        900 + pieces * 450 + 900,
+      );
+    });
 
     // Load a little before the ad is reached, so the clip starts at once.
     new IntersectionObserver(
@@ -104,6 +138,10 @@ const { video, type, wideType, after, tallPos, widePos } = Astro.props;
   .motion.on {
     opacity: 1;
   }
+  .motion.reset,
+  .motion.reset * {
+    transition: none !important;
+  }
   .motion video,
   .motion picture,
   .motion img {
@@ -113,11 +151,34 @@ const { video, type, wideType, after, tallPos, widePos } = Astro.props;
     width: 100%;
     height: 100%;
   }
-  .motion video {
+  .motion video,
+  .motion .bare {
     object-fit: cover;
     object-position: var(--pos);
   }
-  .motion img {
+  .motion picture img {
     object-fit: cover;
+  }
+  /* After the clip: video and lettering dissolve into the bare photo... */
+  .motion video,
+  .motion .all {
+    transition: opacity 0.8s ease;
+  }
+  .after video,
+  .after .all {
+    opacity: 0;
+  }
+  /* ...then the lettering returns, one piece after another. */
+  .piece {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 0.6s ease,
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--i) * 0.45s);
+  }
+  .build .piece {
+    opacity: 1;
+    transform: none;
   }
 </style>
