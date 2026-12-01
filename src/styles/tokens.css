@@ -23,6 +23,8 @@
   --cream: #f2eee6;
   --crimson: #a3122a; /* filled red surfaces with white text */
   --crimson-dark: #7e0e21;
+  /* The red of the members' photo after the editorial litany (MemberStrips). */
+  --blood: #670b0b;
   --rose: #e2566b; /* red accent on dark surfaces */
 
   /* Type */
@@ -68,4 +70,11 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
+}
+
+/* The wide members' photo is a shade darker than the tall one. */
+@media (min-width: 761px) and (min-aspect-ratio: 5/4) {
+  :root {
+    --blood: #570a0a;
+  }
 }

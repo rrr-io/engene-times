@@ -42,3 +42,4 @@ export { default as FanbaseRows } from './FanbaseRows.astro';
 export { default as StampSheet } from './StampSheet.astro';
 export { default as VotingBand } from './VotingBand.astro';
 export { default as AdBreak } from './AdBreak.astro';
+export { default as MemberStrips } from './MemberStrips.astro';

@@ -15,6 +15,8 @@ export interface Ad {
   height: number;
   alt: string;
   before?: string;
+  /** The ad's darkest edge colour: it drips and fades into the section below. */
+  drip?: string;
 }
 
 export const ADS: Ad[] = [
@@ -22,6 +24,7 @@ export const ADS: Ad[] = [
     id: 'familiar',
     issue: '01-ily-enhypen',
     before: 'voice-of-engenes',
+    drip: '#190d21',
     src: 'ads/familiar.webp',
     wide: 'ads/familiar-wide.webp',
     width: 1600,

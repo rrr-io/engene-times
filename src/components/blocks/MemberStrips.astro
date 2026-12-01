@@ -1,0 +1,176 @@
+---
+/**
+ * MemberStrips: the six members' photo, taken apart. Each member's block
+ * slides in one at a time when the photo comes on screen, then the outlined
+ * lettering appears over them. The background is var(--blood), the photo's own
+ * red, so the block before it (Litany with bg="var(--blood)") runs straight on.
+ *
+ * Phones get the tall layout (six bands, one under the other), wide screens
+ * the wide one (six columns). The positions are in % of the original photos
+ * (public/editorial/members-*). Reduced motion or no JS: all shown at once.
+ *
+ *   <MemberStrips alt="…" />
+ */
+import { url } from '../../lib/url';
+
+interface Props {
+  alt: string;
+}
+const { alt } = Astro.props;
+
+type R = [number, number, number, number];
+const LAYOUTS: { key: 'tall' | 'wide'; w: number; h: number; rects: R[]; type: R }[] = [
+  {
+    key: 'tall',
+    w: 2580,
+    h: 5590,
+    rects: [
+      [255, 316, 2580, 1073],
+      [0, 1156, 2580, 1914],
+      [255, 1996, 2580, 2754],
+      [0, 2836, 2580, 3594],
+      [255, 3677, 2580, 4434],
+      [0, 4517, 2580, 5274],
+    ],
+    type: [192, 898, 2388, 4630],
+  },
+  {
+    key: 'wide',
+    w: 5120,
+    h: 2880,
+    rects: [
+      [108, 0, 881, 2445],
+      [932, 437, 1705, 2880],
+      [1756, 0, 2528, 2445],
+      [2580, 437, 3353, 2880],
+      [3403, 0, 4176, 2445],
+      [4228, 437, 5001, 2880],
+    ],
+    type: [703, 1630, 4417, 2293],
+  },
+];
+const box = (l: (typeof LAYOUTS)[number], [x0, y0, x1, y1]: R) =>
+  `left:${(x0 / l.w) * 100}%;top:${(y0 / l.h) * 100}%;width:${((x1 - x0) / l.w) * 100}%;height:${((y1 - y0) / l.h) * 100}%`;
+// Where each block slides in from: the side (or end) it is cut from.
+const from = (l: (typeof LAYOUTS)[number], [x0, y0]: R) =>
+  l.key === 'tall' ? (x0 === 0 ? 'l' : 'r') : y0 === 0 ? 't' : 'b';
+---
+
+<figure class="ms bleed" data-ms role="img" aria-label={alt}>
+  {LAYOUTS.map((l) => (
+    <div class={`lay ${l.key}`} style={`aspect-ratio:${l.w}/${l.h}`} aria-hidden="true">
+      {l.rects.map((r, i) => (
+        <img
+          class={`blk ${from(l, r)}`}
+          style={`${box(l, r)};--i:${i}`}
+          src={url(`editorial/members-${l.key}-${i + 1}.webp`)}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      ))}
+      <img
+        class="type"
+        style={box(l, l.type)}
+        src={url(`editorial/members-${l.key}-type.webp`)}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  ))}
+</figure>
+
+<script>
+  // One-off entrance (no scroll scrubbing): the blocks come in when the photo
+  // is well on screen; CSS staggers them and brings the lettering last.
+  document.querySelectorAll<HTMLElement>('[data-ms]').forEach((el) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.dataset.ready = '';
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        el.dataset.in = '';
+        io.disconnect();
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+  });
+</script>
+
+<style>
+  .ms {
+    margin: 0;
+    background: var(--blood);
+    overflow: hidden;
+  }
+  .lay {
+    position: relative;
+    width: 100%;
+  }
+  .wide {
+    display: none;
+  }
+  @media (min-width: 761px) and (min-aspect-ratio: 5/4) {
+    .tall {
+      display: none;
+    }
+    .wide {
+      display: block;
+    }
+  }
+  .lay img {
+    position: absolute;
+    display: block;
+    object-fit: cover;
+  }
+  .type {
+    pointer-events: none;
+  }
+
+  /* Glued to the block before it: no gap between the two reds. */
+  :global(.litany:has(+ .ms)) {
+    margin-bottom: 0;
+  }
+
+  /* Waiting for the entrance: blocks pushed out to their side, lettering
+     hidden. No transition here, so they hide at once (not visibly). */
+  [data-ready] .blk {
+    opacity: 0;
+  }
+  [data-ready] .blk.l {
+    transform: translateX(-30%);
+  }
+  [data-ready] .blk.r {
+    transform: translateX(30%);
+  }
+  [data-ready] .blk.t {
+    transform: translateY(-18%);
+  }
+  [data-ready] .blk.b {
+    transform: translateY(18%);
+  }
+  [data-ready] .type {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  /* The entrance: one block after another, the lettering last. */
+  [data-in] .blk,
+  [data-in] .type {
+    opacity: 1;
+    transform: none;
+  }
+  [data-in] .blk {
+    transition:
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.6s ease;
+    transition-delay: calc(var(--i) * 0.32s);
+  }
+  [data-in] .type {
+    transition:
+      opacity 1s ease,
+      transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: 2.3s;
+  }
+</style>

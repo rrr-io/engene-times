@@ -162,6 +162,12 @@ right 2026). Member names switch the face. Photos come from
 `src/data/years.ts`, made with `node tools/years.mjs tools/years.json <photos
 folder>` (eye positions in `tools/years.json`). Optional `title`.
 
+### `<MemberStrips alt="…" />`
+
+The six members' photo, taken apart: each member's block slides in one at a time, then the
+outlined lettering appears. Its red is `var(--blood)`: give the block before it the same
+background (for Litany, `bg="var(--blood)"`) so the two run on as one.
+
 ### `<AdBreak id="shout-out" />`
 
 A full-screen fan-made ad page (data and images in `src/data/ads.ts` and `public/ads/`).

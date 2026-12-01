@@ -9,11 +9,13 @@
 interface Props {
   items: string[];
   end?: string;
+  /** Background colour (default crimson), e.g. to run on into the next block. */
+  bg?: string;
 }
-const { items, end } = Astro.props;
+const { items, end, bg } = Astro.props;
 ---
 
-<div class="litany bleed" data-motion="litany">
+<div class="litany bleed" data-motion="litany" style={bg ? `--litany-bg: ${bg}` : undefined}>
   <div class="inner">
     <ol>
       {items.map((t) => (
@@ -29,7 +31,7 @@ const { items, end } = Astro.props;
 <style>
   /* A crimson spread, edge to edge: the phrases big, one after another. */
   .litany {
-    background: var(--crimson);
+    background: var(--litany-bg, var(--crimson));
     color: var(--cream);
     margin-block: clamp(48px, 8vw, 104px);
   }

@@ -7,7 +7,7 @@
  * sheet fade out every member but one (no extra scrolling). Each stamp opens
  * its interview in the reader (the InterviewShelf right after this block).
  *
- *   <StampSheet>Fourteen accounts, fourteen stamps…</StampSheet>
+ *   <StampSheet>Fourteen accounts. Fourteen stamps…</StampSheet>
  *
  * Stamps, designs and photos: src/data/voice.ts (part 2, `stamp`).
  */
@@ -386,9 +386,20 @@ const SIX = MEMBERS.join(' · ');
     opacity: 1;
     padding: 14px;
   }
+  /* Inside the frame line and above it, so the line never crosses the text. */
   .v-frame .den,
   .v-frame .cty {
+    z-index: 1;
     color: var(--c);
+  }
+  .v-frame .den {
+    top: 14px;
+    left: 14px;
+  }
+  .v-frame .cty {
+    right: 15px;
+    bottom: 18px;
+    font-size: 8.5px;
   }
   .v-type .art img {
     opacity: 0.28;
