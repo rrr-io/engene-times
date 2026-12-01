@@ -179,6 +179,9 @@ An ad can carry a sticker that peels off (`peel` in `src/data/ads.ts`, drawn by
 `PeelSticker.astro`): its edge lifts when the ad is on screen; peeling it opens a recall notice
 and unlocks the sticker in the Collection. Blood Pop's Sweet Venom sticker works this way.
 
+An ad can also come alive (`motion`, drawn by `AdMotion.astro`): after a few seconds on screen a
+short muted clip, aligned to the photo, fades in under the ad's lettering (Highway 1009).
+
 ### Mentions
 
 Write `<span class="mention">@handle</span>` to highlight an account name in body text.

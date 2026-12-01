@@ -22,6 +22,18 @@ export interface Ad {
    * egg, see PeelSticker.astro). `src`/`wide` above are then the pictures
    * without it, `at` its place in % of each picture: [left, top, width].
    */
+  /**
+   * Stay on the ad a few seconds and the photo comes alive (AdMotion.astro):
+   * a clip aligned to the photo, plus the ad's lettering as transparent images.
+   */
+  motion?: {
+    video: string;
+    type: string;
+    wideType: string;
+    after: number;
+    tallPos: string;
+    widePos: string;
+  };
   peel?: {
     sticker: string;
     /** What is printed under the sticker, shown once it is peeled. */
@@ -88,6 +100,14 @@ export const ADS: Ad[] = [
     before: 'creative-corner',
     src: 'ads/highway-1009.webp',
     wide: 'ads/highway-1009-wide.webp',
+    motion: {
+      video: 'ads/highway-1009-motion.mp4',
+      type: 'ads/highway-1009-type.webp',
+      wideType: 'ads/highway-1009-wide-type.webp',
+      after: 5,
+      tallPos: '50% 40%',
+      widePos: '50% 45%',
+    },
     width: 2400,
     height: 1600,
     alt: 'Ad for Highway 1009 Glass & Repair: Cracked it? We fix what the night broke.',

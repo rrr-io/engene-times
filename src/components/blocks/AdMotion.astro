@@ -1,0 +1,123 @@
+---
+/**
+ * AdMotion: an easter egg on an ad (Highway 1009). Stay on the ad for a few
+ * seconds and the still photo comes alive: a short clip, aligned frame by
+ * frame to the photo and colour-matched to it, fades in where the photo is,
+ * with the ad's lettering kept on top in exactly the same place. When the
+ * clip ends it fades back to the photo; scroll away and back to see it again.
+ *
+ * The clip is muted (so phones let it play) and only loads when it is about
+ * to be shown. With reduced motion it never plays.
+ */
+import { url } from '../../lib/url';
+
+interface Props {
+  video: string;
+  type: string;
+  wideType: string;
+  /** Seconds the ad must stay on screen before the clip plays. */
+  after: number;
+  /** object-position of the photo in each layout, so the clip lines up. */
+  tallPos: string;
+  widePos: string;
+}
+const { video, type, wideType, after, tallPos, widePos } = Astro.props;
+---
+
+<div
+  class="motion"
+  data-motion-ad
+  data-after={after}
+  style={`--tall-pos:${tallPos};--wide-pos:${widePos}`}
+  aria-hidden="true"
+>
+  <video data-src={url(video)} muted playsinline preload="none" disablepictureinpicture></video>
+  <picture>
+    <source media="(min-width: 761px) and (min-aspect-ratio: 5/4)" srcset={url(wideType)} />
+    <img src={url(type)} alt="" loading="lazy" decoding="async" />
+  </picture>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-motion-ad]').forEach((root) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const video = root.querySelector('video')!;
+    const wait = Number(root.dataset.after || 5) * 1000;
+    let timer = 0;
+    let played = false;
+
+    const load = () => {
+      if (!video.src) {
+        video.src = video.dataset.src!;
+        video.preload = 'auto';
+        video.load();
+      }
+    };
+    video.addEventListener('playing', () => root.classList.add('on'));
+    video.addEventListener('ended', () => root.classList.remove('on'));
+
+    // Load a little before the ad is reached, so the clip starts at once.
+    new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) load();
+      },
+      { rootMargin: '600px 0px' },
+    ).observe(root);
+
+    new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && e.intersectionRatio >= 0.6) {
+          if (played || timer) return;
+          timer = window.setTimeout(() => {
+            timer = 0;
+            played = true;
+            load();
+            video.currentTime = 0;
+            video.play().catch(() => (played = false));
+          }, wait);
+        } else {
+          window.clearTimeout(timer);
+          timer = 0;
+          // Out of view: ready to come alive again next time.
+          if (e.intersectionRatio === 0 && !root.classList.contains('on')) played = false;
+        }
+      },
+      { threshold: [0, 0.6] },
+    ).observe(root);
+  });
+</script>
+
+<style>
+  .motion {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+    --pos: var(--tall-pos);
+  }
+  @media (min-width: 761px) and (min-aspect-ratio: 5/4) {
+    .motion {
+      --pos: var(--wide-pos);
+    }
+  }
+  .motion.on {
+    opacity: 1;
+  }
+  .motion video,
+  .motion picture,
+  .motion img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .motion video {
+    object-fit: cover;
+    object-position: var(--pos);
+  }
+  .motion img {
+    object-fit: cover;
+  }
+</style>
