@@ -27,7 +27,12 @@ const f = entry.data;
 >
   {!f.hideHead && (
     <div class="wrap">
-      <ChapterHead number={f.number} title={f.title} titleEm={f.titleEm} />
+      <ChapterHead
+        number={f.number}
+        title={f.title}
+        titleEm={f.titleEm}
+        watermark={f.anchor === 'beyond-borders'}
+      />
     </div>
   )}
   <div class="feature-body">

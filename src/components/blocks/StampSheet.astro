@@ -39,9 +39,6 @@ const SIX = MEMBERS.join(' · ');
   <div class="in">
     {editorial ? (
       <header class="dispatch">
-        <span class="chapter-watermark serif" aria-hidden="true">
-          5
-        </span>
         <div class="dispatch-grid">
           <h2 class="serif" id="fan-accounts-title">
             Voice of ENGENEs <em>— Fan Accounts</em>
@@ -188,6 +185,29 @@ const SIX = MEMBERS.join(' · ');
     margin-inline: auto;
     padding: clamp(56px, 7vw, 96px) var(--gutter) clamp(72px, 9vw, 120px);
   }
+  /* Fine paper fibres and soft creases: decorative layer, behind all content. */
+  .editorial {
+    isolation: isolate;
+  }
+  .editorial::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 18% 12%, rgb(255 255 255 / 0.35), transparent 55%),
+      linear-gradient(
+        104deg,
+        transparent 34%,
+        rgb(79 59 39 / 0.045) 35%,
+        rgb(255 255 255 / 0.2) 35.3%,
+        transparent 37%
+      ),
+      repeating-linear-gradient(3deg, transparent 0 3px, rgb(91 72 49 / 0.035) 3px 4px),
+      repeating-linear-gradient(93deg, transparent 0 5px, rgb(255 255 255 / 0.15) 5px 6px);
+    box-shadow: inset 0 18px 30px -28px rgb(52 37 22 / 0.25);
+  }
   .editorial .in {
     padding-top: clamp(36px, 5vw, 64px);
   }
@@ -196,19 +216,6 @@ const SIX = MEMBERS.join(' · ');
     isolation: isolate;
     margin-bottom: 32px;
     padding-block: 24px;
-  }
-  .chapter-watermark {
-    position: absolute;
-    z-index: -1;
-    left: -0.035em;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: clamp(320px, 42vw, 560px);
-    line-height: 0.8;
-    color: var(--red);
-    opacity: 0.09;
-    pointer-events: none;
-    user-select: none;
   }
   .dispatch-grid {
     display: grid;

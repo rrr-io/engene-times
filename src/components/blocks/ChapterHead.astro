@@ -5,16 +5,24 @@
  */
 interface Props {
   number: string;
+  watermark?: boolean;
   title: string;
   titleEm?: string;
 }
-const { number, title, titleEm } = Astro.props;
+const { number, title, titleEm, watermark = false } = Astro.props;
 ---
 
-<div class="chead" data-motion="reveal">
-  <span class="mask">
-    <span class="num rv">{number}</span>
-  </span>
+<div class:list={['chead', { watermark }]} data-motion="reveal">
+  {watermark && (
+    <span class="chapter-watermark serif" aria-hidden="true">
+      {Number(number)}
+    </span>
+  )}
+  {!watermark && (
+    <span class="mask">
+      <span class="num rv">{number}</span>
+    </span>
+  )}
   <span class="mask">
     <span class="rv">
       <h2 class="serif">
@@ -35,6 +43,24 @@ const { number, title, titleEm } = Astro.props;
     display: grid;
     gap: 8px;
     margin-bottom: clamp(28px, 4vw, 48px);
+  }
+  .watermark {
+    position: relative;
+    isolation: isolate;
+    padding-block: clamp(44px, 7vw, 88px);
+  }
+  .chapter-watermark {
+    position: absolute;
+    z-index: -1;
+    left: -0.035em;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: clamp(280px, 38vw, 500px);
+    line-height: 0.8;
+    color: var(--red);
+    opacity: 0.09;
+    pointer-events: none;
+    user-select: none;
   }
   .mask {
     overflow: hidden;
