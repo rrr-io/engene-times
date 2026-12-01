@@ -95,6 +95,7 @@ interface Props {
 
 export default function Binder({ items, issueTitle }: Props) {
   const [unlocked, setUnlocked] = useState<Set<string>>(new Set());
+  const [ready, setReady] = useState(false);
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const [armed, setArmed] = useState(false);
   const [copyLabel, setCopyLabel] = useState('Copy my collection');
@@ -111,7 +112,10 @@ export default function Binder({ items, issueTitle }: Props) {
   }, []);
 
   useEffect(() => {
-    const sync = () => setUnlocked(getUnlocked());
+    const sync = () => {
+      setUnlocked(getUnlocked());
+      setReady(true);
+    };
     sync();
     window.addEventListener(UNLOCK_EVENT, sync);
     window.addEventListener('storage', sync); // other tabs
@@ -188,8 +192,8 @@ export default function Binder({ items, issueTitle }: Props) {
   return (
     <>
       <div className="bd-head">
-        <p className="lede">
-          {count} of {items.length} unlocked
+        <p className="lede" aria-live="polite" aria-busy={!ready}>
+          {ready ? `${count} of ${items.length} unlocked` : 'Loading progress…'}
         </p>
         <div className="acts">
           {viewable.length > 0 && (
@@ -197,10 +201,10 @@ export default function Binder({ items, issueTitle }: Props) {
               View photocards in 3D
             </button>
           )}
-          <button className="btn solid" type="button" onClick={copy}>
+          <button className="btn solid" type="button" onClick={copy} disabled={!ready}>
             {copyLabel}
           </button>
-          <button className="btn" type="button" onClick={reset}>
+          <button className="btn" type="button" onClick={reset} disabled={!ready}>
             {armed ? 'Tap again to reset' : 'Reset progress'}
           </button>
         </div>
@@ -216,12 +220,18 @@ export default function Binder({ items, issueTitle }: Props) {
           <h2 id={`bd-${g.key}`} className="bd-group-head">
             <span className="serif">{g.title}</span>
             <small>
-              {g.items.filter((i) => unlocked.has(i.id)).length} / {g.items.length}
+              {ready ? g.items.filter((i) => unlocked.has(i.id)).length : '—'} / {g.items.length}
             </small>
           </h2>
           <div className={`bd-grid${g.key === 'stickers' ? ' stickers' : learned ? '' : ' teach'}`}>
             {g.items.map((it) =>
-              unlocked.has(it.id) && !it.image ? (
+              !ready ? (
+                <span key={it.id} className="bd-card locked" aria-busy="true">
+                  <span>{it.kind}</span>
+                  <strong>{it.label}</strong>
+                  <span>Loading progress…</span>
+                </span>
+              ) : unlocked.has(it.id) && !it.image ? (
                 // Stickers have no back: shown as they are, caption below.
                 <figure key={it.id} className="bd-sticker">
                   {it.art ? (

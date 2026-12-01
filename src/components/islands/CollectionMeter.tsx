@@ -23,9 +23,13 @@ const TILT = [-3, 2, -1.5, 3, -2.5, 1.5];
 
 export default function CollectionMeter({ ids, cards }: Props) {
   const [unlocked, setUnlocked] = useState<Set<string>>(new Set());
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const sync = () => setUnlocked(getUnlocked());
+    const sync = () => {
+      setUnlocked(getUnlocked());
+      setReady(true);
+    };
     sync();
     window.addEventListener(UNLOCK_EVENT, sync);
     window.addEventListener('storage', sync);
@@ -38,13 +42,16 @@ export default function CollectionMeter({ ids, cards }: Props) {
   const n = ids.filter((id) => unlocked.has(id)).length;
 
   return (
-    <div className="cm">
+    <div className="cm" aria-busy={!ready}>
       <div className="cm-bar" aria-hidden="true">
-        <i style={{ width: `${(n / ids.length) * 100}%` }} />
+        <i
+          style={{
+            width: `${ids.length ? (n / ids.length) * 100 : 0}%`,
+            visibility: ready ? 'visible' : 'hidden',
+          }}
+        />
       </div>
-      <p className="cm-count">
-        {n} of {ids.length} unlocked
-      </p>
+      <p className="cm-count">{ready ? `${n} of ${ids.length} unlocked` : 'Loading progress…'}</p>
       <ul className="cm-mini" aria-label="Member photocards">
         {cards.map((c, i) => {
           const got = unlocked.has(c.id) && c.image;
@@ -58,7 +65,9 @@ export default function CollectionMeter({ ids, cards }: Props) {
                 <img src={c.image} alt={`${c.label} photocard, unlocked`} loading="lazy" />
               ) : (
                 <span>
-                  <span className="sr-only">{c.label} photocard, locked</span>
+                  <span className="sr-only">
+                    {c.label} photocard, {ready ? 'locked' : 'loading progress'}
+                  </span>
                   <span aria-hidden="true">{c.label}</span>
                 </span>
               )}

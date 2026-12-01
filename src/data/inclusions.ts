@@ -55,7 +55,7 @@ const ISSUE_01 = '01-ily-enhypen';
  * (see 03-voice-of-engenes.mdx). Their MAMA 2026 photocard unlocks at the end
  * of the interview; the others show "Interview coming soon" until added here.
  */
-const INTERVIEWED: readonly string[] = ['Jay', 'Sunoo', 'Ni-ki', 'Jungwon'];
+const INTERVIEWED: readonly string[] = ['Jay', 'Sunoo', 'Ni-ki', 'Jungwon', 'Jake', 'Sunghoon'];
 
 export const INCLUSIONS: Inclusion[] = [
   // MAMA 2026 photocard set (celebrating the Daesang, Fans' Choice of the Year
