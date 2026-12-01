@@ -1,0 +1,258 @@
+---
+/**
+ * ComboBag: an easter egg on the Shout Out ad. Hit the punching bag fast,
+ * again and again: every hit jolts the ad and counts a combo. Ten hits in a
+ * row (no more than 0.7 s between two) is a K.O.: stress level 0% and, the
+ * first time, the Shout Out sticker in the Collection. A slower tap does
+ * nothing special, so only someone really going for it finds it.
+ *
+ * The target follows the bag in each layout: [centre x %, width %], tilted.
+ */
+interface Props {
+  inclusion: string;
+  tall: [number, number];
+  wide: [number, number];
+  /** Tilt of the bag, in degrees. */
+  tilt: number;
+  /** Hits needed for the K.O. */
+  hits?: number;
+}
+const { inclusion, tall, wide, tilt, hits = 10 } = Astro.props;
+const style = `--tx:${tall[0]}%;--tw:${tall[1]}%;--wx:${wide[0]}%;--ww:${wide[1]}%;--tilt:${tilt}deg`;
+---
+
+<div class="cb" data-combo data-inclusion={inclusion} data-hits={hits} style={style}>
+  <button class="bag" type="button" data-bag aria-label="Punching bag"></button>
+  <p class="count" aria-live="polite">
+    <span data-n></span>
+  </p>
+  <p class="ko" aria-hidden="true">
+    <b>K.O.</b>
+    <small>Stress level 0%</small>
+  </p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-combo]').forEach((root) => {
+    const ad = root.closest('aside')!;
+    const bag = root.querySelector<HTMLButtonElement>('[data-bag]')!;
+    const count = root.querySelector<HTMLElement>('.count')!;
+    const n = root.querySelector<HTMLElement>('[data-n]')!;
+    const ko = root.querySelector<HTMLElement>('.ko')!;
+    const need = Number(root.dataset.hits || 10);
+    const id = root.dataset.inclusion;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let combo = 0;
+    let last = 0;
+    let fade = 0;
+    let busy = false;
+
+    const burst = (x: number, y: number) => {
+      const r = root.getBoundingClientRect();
+      const s = document.createElement('span');
+      s.className = 'hit';
+      s.style.left = `${x - r.left}px`;
+      s.style.top = `${y - r.top}px`;
+      root.appendChild(s);
+      window.setTimeout(() => s.remove(), 450);
+    };
+    const jolt = (strength: number) => {
+      if (reduce) return;
+      ad.style.setProperty('--jolt', `${Math.min(10, 2 + strength)}px`);
+      ad.classList.remove('jolt');
+      void ad.offsetWidth;
+      ad.classList.add('jolt');
+    };
+
+    bag.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const now = performance.now();
+      combo = now - last < 700 ? combo + 1 : 1;
+      last = now;
+      burst(e.clientX, e.clientY);
+      jolt(combo * 0.8);
+      window.clearTimeout(fade);
+      if (combo >= 2) {
+        n.textContent = `Combo ×${combo}`;
+        count.classList.remove('pop');
+        void count.offsetWidth;
+        count.classList.add('pop', 'on');
+      }
+      if (combo >= need) {
+        busy = true;
+        count.classList.remove('on');
+        ko.classList.add('on');
+        ko.removeAttribute('aria-hidden');
+        if (id) {
+          window.dispatchEvent(new CustomEvent('engene-times:unlock-request', { detail: { id } }));
+        }
+        window.setTimeout(() => {
+          ko.classList.remove('on');
+          ko.setAttribute('aria-hidden', 'true');
+          combo = 0;
+          busy = false;
+        }, 2800);
+        return;
+      }
+      fade = window.setTimeout(() => {
+        count.classList.remove('on');
+        combo = 0;
+      }, 900);
+    });
+    // Keyboard: Enter / Space are hits too (held keys do not count).
+    bag.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) {
+        e.preventDefault();
+        const r = bag.getBoundingClientRect();
+        bag.dispatchEvent(
+          new PointerEvent('pointerdown', {
+            clientX: r.left + r.width / 2,
+            clientY: r.top + r.height / 2,
+          }),
+        );
+      }
+    });
+  });
+</script>
+
+<style>
+  .cb {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    --x: var(--tx);
+    --w: var(--tw);
+  }
+  @media (min-width: 761px) and (min-aspect-ratio: 5/4) {
+    .cb {
+      --x: var(--wx);
+      --w: var(--ww);
+    }
+  }
+  .bag {
+    position: absolute;
+    left: calc(var(--x) - var(--w) / 2);
+    top: -4%;
+    width: var(--w);
+    height: 108%;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: rotate(var(--tilt));
+    pointer-events: auto;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .bag:focus-visible {
+    outline: 2px dashed #ffd21f;
+    outline-offset: -6px;
+  }
+  /* Each hit: a quick white flash where the fist lands. */
+  .cb :global(.hit) {
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    margin: -45px 0 0 -45px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgb(255 255 255 / 0.9),
+      rgb(255 210 31 / 0.5) 35%,
+      transparent 70%
+    );
+    animation: hit 0.45s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes hit {
+    from {
+      transform: scale(0.3);
+      opacity: 1;
+    }
+    to {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+  .count,
+  .ko {
+    position: absolute;
+    left: var(--x);
+    margin: 0;
+    transform: translateX(-50%);
+    text-align: center;
+    color: #fff;
+    font-family: 'Anton', 'Oswald', 'Impact', sans-serif;
+    text-transform: uppercase;
+    white-space: nowrap;
+    -webkit-text-stroke: 1.5px #111;
+    paint-order: stroke fill;
+    text-shadow: 0 4px 0 #111;
+    pointer-events: none;
+  }
+  .count {
+    top: 8%;
+    font-size: clamp(22px, 4vw, 54px);
+    color: #ffd21f;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .count.on {
+    opacity: 1;
+  }
+  .count.pop span {
+    display: inline-block;
+    animation: pop 0.22s ease-out;
+  }
+  @keyframes pop {
+    from {
+      transform: scale(1.35) rotate(-4deg);
+    }
+  }
+  .ko {
+    top: 34%;
+    opacity: 0;
+    transform: translateX(-50%) scale(2);
+    transition:
+      opacity 0.2s ease,
+      transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .ko.on {
+    opacity: 1;
+    transform: translateX(-50%) scale(1) rotate(-8deg);
+  }
+  .ko b {
+    display: block;
+    font-weight: 400;
+    font-size: clamp(64px, 12vw, 170px);
+    line-height: 0.9;
+  }
+  .ko small {
+    display: block;
+    margin-top: 6px;
+    font-size: clamp(14px, 2.2vw, 28px);
+    color: #ffd21f;
+    letter-spacing: 0.04em;
+  }
+  /* The whole ad jolts a little with each hit. */
+  :global(.adb.jolt > picture) {
+    animation: jolt 0.16s ease-out;
+  }
+  @keyframes jolt {
+    30% {
+      transform: translate(calc(var(--jolt) * -1), calc(var(--jolt) * 0.4));
+    }
+    65% {
+      transform: translate(calc(var(--jolt) * 0.6), calc(var(--jolt) * -0.3));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ko,
+    .count {
+      transition: none;
+    }
+  }
+</style>

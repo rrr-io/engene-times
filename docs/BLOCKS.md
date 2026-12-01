@@ -185,6 +185,10 @@ short muted clip, aligned to the photo, fades in under the ad's lettering (Highw
 Familiar hides a third one (`fullMoon`, drawn by `FullMoon.astro`): touch the full moon among
 the five phases and the page goes dark, the cat's eyes glow and the ad answers "We told you."
 
+Shout Out (`combo`, `ComboBag.astro`): ten fast hits on the bag in a row make a K.O. Now hiring
+(`fangs`, `NightFangs.astro`): at night (20:00 to 06:00) the newspaper smiley grows fangs; add
+`?night` to the address to test it by day.
+
 ### Mentions
 
 Write `<span class="mention">@handle</span>` to highlight an account name in body text.

@@ -34,6 +34,8 @@ export interface BinderItem {
   back?: 'mama-2026';
   /** Locked with "coming soon": not a link yet. */
   comingSoon?: boolean;
+  /** Easter egg: hidden until unlocked. */
+  secret?: boolean;
   /** Photocards: finish in the 3D viewer. */
   effect?: Effect;
   embossBack?: boolean;
@@ -91,9 +93,10 @@ function MamaBack({ item }: { item: BinderItem }) {
 interface Props {
   items: BinderItem[];
   issueTitle: string;
+  issueNumber?: string | number;
 }
 
-export default function Binder({ items, issueTitle }: Props) {
+export default function Binder({ items: all, issueTitle, issueNumber }: Props) {
   const [unlocked, setUnlocked] = useState<Set<string>>(new Set());
   const [ready, setReady] = useState(false);
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
@@ -125,7 +128,10 @@ export default function Binder({ items, issueTitle }: Props) {
     };
   }, []);
 
+  // Easter-egg stickers only appear (and count) once they have been found.
+  const items = all.filter((i) => !i.secret || unlocked.has(i.id));
   const count = items.filter((i) => unlocked.has(i.id)).length;
+  const mark = `© ENGENE TIMES · Issue ${String(issueNumber ?? '').padStart(2, '0')}`;
   const groups = [
     { key: 'photocards', title: 'Photocards', items: items.filter((i) => i.kind === 'Photocard') },
     { key: 'stickers', title: 'Stickers', items: items.filter((i) => i.kind !== 'Photocard') },
@@ -239,6 +245,7 @@ export default function Binder({ items, issueTitle }: Props) {
                   ) : (
                     <span className="bd-face">{it.face}</span>
                   )}
+                  <span className="bd-mark">{mark}</span>
                   <figcaption>
                     <strong>{it.label}</strong>
                     <small>{it.kind} · Engene Times</small>

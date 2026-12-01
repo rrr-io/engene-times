@@ -23,6 +23,7 @@ const items: BinderItem[] = inclusionsFor(issue.id).map((i) => ({
   effect: i.effect,
   embossBack: i.embossBack,
   comingSoon: i.comingSoon,
+  secret: i.secret,
 }));
 const title = `${issue.data.title.replace('\n', ' ')} ${issue.data.subtitle}`;
 ---
@@ -32,7 +33,7 @@ const title = `${issue.data.title.replace('\n', ' ')} ${issue.data.subtitle}`;
     <div class="wrap">
       <p class="label">My binder · Issue {issue.data.number}</p>
       <h1 class="serif">The Collection</h1>
-      <Binder client:load items={items} issueTitle={title} />
+      <Binder client:load items={items} issueTitle={title} issueNumber={issue.data.number} />
       <p class="sample" style="margin-top:16px">
         Tap an unlocked card to turn it over, or open the viewer to turn your photocards in 3D. Tap
         a locked one to jump to the feature that hides it. Progress is saved in this browser only.

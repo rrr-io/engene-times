@@ -36,6 +36,8 @@ export interface Inclusion {
   number?: string;
   /** Design used for the back of the card. Default: the ENGENE TIMES back. */
   back?: 'mama-2026';
+  /** Easter egg: not shown at all in the binder (nor counted) until found. */
+  secret?: boolean;
   /** Shown locked with "coming soon" and no link until it can be unlocked. */
   comingSoon?: boolean;
   /**
@@ -85,10 +87,11 @@ export const INCLUSIONS: Inclusion[] = [
     from: 'About Us · Developer’s Note',
     anchor: 'developers-note',
     light: true,
-    art: `inclusions/${ISSUE_01}/sticker-dev.webp`,
+    art: `inclusions/${ISSUE_01}/sticker-dev-v3.webp`,
   },
   {
     id: 'sticker-sweet-venom',
+    secret: true,
     issue: ISSUE_01,
     kind: 'Sticker',
     label: 'Sweet Venom',
@@ -96,10 +99,11 @@ export const INCLUSIONS: Inclusion[] = [
     from: 'Blood Pop · Advertisement',
     anchor: 'ad-blood-pop',
     light: true,
-    art: `inclusions/${ISSUE_01}/sticker-sweet-venom.webp`,
+    art: `inclusions/${ISSUE_01}/sticker-sweet-venom-v2.webp`,
   },
   {
     id: 'sticker-highway-1009',
+    secret: true,
     issue: ISSUE_01,
     kind: 'Sticker',
     label: 'Highway 1009',
@@ -107,10 +111,11 @@ export const INCLUSIONS: Inclusion[] = [
     from: 'Highway 1009 · Advertisement',
     anchor: 'ad-highway-1009',
     light: true,
-    art: `inclusions/${ISSUE_01}/sticker-highway-1009.webp`,
+    art: `inclusions/${ISSUE_01}/sticker-highway-1009-v2.webp`,
   },
   {
     id: 'sticker-moonstruck',
+    secret: true,
     issue: ISSUE_01,
     kind: 'Sticker',
     label: 'Moonstruck',
@@ -118,10 +123,11 @@ export const INCLUSIONS: Inclusion[] = [
     from: 'Moonstruck · Advertisement',
     anchor: 'ad-moonstruck',
     light: true,
-    art: `inclusions/${ISSUE_01}/sticker-moonstruck.webp`,
+    art: `inclusions/${ISSUE_01}/sticker-moonstruck-v2.webp`,
   },
   {
     id: 'sticker-familiar',
+    secret: true,
     issue: ISSUE_01,
     kind: 'Sticker',
     label: 'Familiar',
@@ -129,7 +135,31 @@ export const INCLUSIONS: Inclusion[] = [
     from: 'Familiar · Advertisement',
     anchor: 'ad-familiar',
     light: true,
-    art: `inclusions/${ISSUE_01}/sticker-familiar.webp`,
+    art: `inclusions/${ISSUE_01}/sticker-familiar-v2.webp`,
+  },
+  {
+    id: 'sticker-shout-out',
+    secret: true,
+    issue: ISSUE_01,
+    kind: 'Sticker',
+    label: 'Shout Out',
+    face: 'K.O.',
+    from: 'Shout Out · Advertisement',
+    anchor: 'ad-shout-out',
+    light: true,
+    art: `inclusions/${ISSUE_01}/sticker-shout-out.webp`,
+  },
+  {
+    id: 'sticker-now-hiring',
+    secret: true,
+    issue: ISSUE_01,
+    kind: 'Sticker',
+    label: 'Night shift',
+    face: ':)',
+    from: 'Now hiring · Advertisement',
+    anchor: 'ad-now-hiring',
+    light: true,
+    art: `inclusions/${ISSUE_01}/sticker-now-hiring.webp`,
   },
   {
     id: 'pc-anniversary',

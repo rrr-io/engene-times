@@ -37,6 +37,15 @@ export interface Ad {
     tallPos: string;
     widePos: string;
   };
+  /** Shout Out's combo easter egg (ComboBag.astro): bag target [x %, width %]. */
+  combo?: { inclusion: string; tall: [number, number]; wide: [number, number]; tilt: number };
+  /** Now hiring's night easter egg (NightFangs.astro): fangs [x, y, angle] in picture pixels. */
+  fangs?: {
+    inclusion: string;
+    tall: [number, number, number][];
+    wide: [number, number, number][];
+    size: [number, number];
+  };
   /** The full-moon easter egg (FullMoon.astro): positions in % of each picture. */
   fullMoon?: {
     inclusion: string;
@@ -103,6 +112,7 @@ export const ADS: Ad[] = [
     width: 2400,
     height: 1600,
     alt: 'Ad for the Shout Out inflatable stress relief bag: a member in a suit punches it. Can’t shout at your boss?',
+    combo: { inclusion: 'sticker-shout-out', tall: [23.55, 17], wide: [23.2, 17], tilt: -15 },
   },
   {
     id: 'blood-pop',
@@ -152,6 +162,18 @@ export const ADS: Ad[] = [
     width: 2400,
     height: 1600,
     alt: 'ENGENE TIMES recruitment ad with a Now hiring stamp: Today is good. Tomorrow is yours.',
+    fangs: {
+      inclusion: 'sticker-now-hiring',
+      tall: [
+        [1130, 1129, 9.5],
+        [1326, 1115, -21.8],
+      ],
+      wide: [
+        [1130, 929, 9.5],
+        [1326, 915, -21.8],
+      ],
+      size: [28, 46],
+    },
   },
 ];
 

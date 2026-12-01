@@ -16,7 +16,10 @@ if (!issue) throw new Error('No issue has status "current" in src/content/issues
 const d = issue.data;
 const features = await getFeatures(issue.id);
 const issueUrl = url(`issues/${issue.id}`);
-const ids = inclusionsFor(issue.id).map((i) => i.id);
+// Easter-egg stickers stay out of the count: they are a surprise.
+const ids = inclusionsFor(issue.id)
+  .filter((i) => !i.secret)
+  .map((i) => i.id);
 // One slot per member photocard of this issue (from the fan account interviews).
 const memberCards = inclusionsFor(issue.id)
   .filter((i) => i.kind === 'Photocard' && i.anchor === 'voice-of-engenes')

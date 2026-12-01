@@ -1,0 +1,137 @@
+---
+/**
+ * NightFangs: an easter egg on the Now hiring ad. By day the smiley on the
+ * newspaper is just a smiley. At night (20:00 to 06:00, the reader's own
+ * clock), when the ad is well on screen, two small fangs grow from its smile,
+ * drawn as if printed on the same paper. The first time, the fanged smiley
+ * sticker is unlocked in the Collection. Add ?night to the page address to see
+ * it by day (for testing).
+ *
+ * Fang positions are in the ad pictures' own pixels (2x): tall for phones,
+ * wide for wide screens.
+ */
+type Fang = [number, number, number]; // x, y, angle (deg)
+interface Props {
+  inclusion: string;
+  tall: Fang[];
+  wide: Fang[];
+  /** Fang size in picture pixels: [width, length]. */
+  size: [number, number];
+}
+const { inclusion, tall, wide, size } = Astro.props;
+const [w, l] = size;
+const d = `M${-w / 2} 0C${-w * 0.43} ${l * 0.4} ${-w * 0.18} ${l * 0.72} 0 ${l}C${w * 0.18} ${l * 0.72} ${w * 0.43} ${l * 0.4} ${w / 2} 0Z`;
+const layouts = [
+  { key: 'tall', vb: '0 0 2400 1600', fangs: tall },
+  { key: 'wide', vb: '0 0 2400 1200', fangs: wide },
+];
+---
+
+<div class="nf" data-fangs data-inclusion={inclusion} aria-hidden="true">
+  {layouts.map((L) => (
+    <svg class={L.key} viewBox={L.vb} preserveAspectRatio="none">
+      <defs>
+        <filter id={`nf-print-${L.key}`} x="-30%" y="-30%" width="160%" height="160%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="1.4"
+            numOctaves="2"
+            seed="3"
+            result="n"
+          />
+          <feColorMatrix
+            in="n"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.15"
+            result="m"
+          />
+          <feComposite in="SourceGraphic" in2="m" operator="in" />
+          <feGaussianBlur stdDeviation="0.7" />
+        </filter>
+        <linearGradient id={`nf-paper-${L.key}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8d928a" />
+          <stop offset="0.55" stop-color="#a7aba2" />
+          <stop offset="1" stop-color="#999d95" />
+        </linearGradient>
+      </defs>
+      <g filter={`url(#nf-print-${L.key})`}>
+        {L.fangs.map(([x, y, a]) => (
+          <g transform={`translate(${x} ${y}) rotate(${a})`}>
+            <path
+              class="fang"
+              d={d}
+              fill={`url(#nf-paper-${L.key})`}
+              stroke="#1f2523"
+              stroke-width="5"
+              stroke-linejoin="round"
+            />
+          </g>
+        ))}
+      </g>
+    </svg>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fangs]').forEach((root) => {
+    const h = new Date().getHours();
+    const night = h >= 20 || h < 6 || new URLSearchParams(location.search).has('night');
+    if (!night) return;
+    const id = root.dataset.inclusion;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting || e.intersectionRatio < 0.5) return;
+        io.disconnect();
+        window.setTimeout(() => {
+          root.classList.add('bite');
+          if (id) {
+            window.dispatchEvent(
+              new CustomEvent('engene-times:unlock-request', { detail: { id } }),
+            );
+          }
+        }, 900);
+      },
+      { threshold: [0, 0.5] },
+    );
+    io.observe(root);
+  });
+</script>
+
+<style>
+  .nf {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .nf svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .wide {
+    display: none;
+  }
+  @media (min-width: 761px) and (min-aspect-ratio: 5/4) {
+    .tall {
+      display: none;
+    }
+    .wide {
+      display: block;
+    }
+  }
+  /* The fangs grow down from the smile, slowly. */
+  .fang {
+    transform: scaleY(0);
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    transition: transform 1.6s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  .bite .fang {
+    transform: scaleY(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fang {
+      transition: none;
+    }
+  }
+</style>
