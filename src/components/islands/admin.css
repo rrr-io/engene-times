@@ -17,6 +17,25 @@
   padding: 0 16px;
 }
 
+/* Inbox / Stats switch, in the top bar. */
+.ad-views {
+  display: inline-flex;
+  border: 1.5px solid var(--line);
+}
+.ad-views button {
+  all: unset;
+  cursor: pointer;
+  padding: 8px 16px;
+  font-weight: 600;
+}
+.ad-views button.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.ad-views button:focus-visible {
+  outline: 3px solid var(--red);
+}
+
 /* Tabs: one per kind of submission. */
 .ad-tabs {
   display: flex;
@@ -223,4 +242,123 @@
 .ad-card dd a {
   color: var(--red);
   overflow-wrap: anywhere;
+}
+
+/* Stats (AdminStats.tsx). */
+.st-issue {
+  margin-top: 28px;
+}
+.st-issue h2 {
+  margin: 0 0 18px;
+  font-size: clamp(26px, 3.4vw, 36px);
+}
+.st-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 0 0 36px;
+}
+.st-kpis div {
+  padding: 16px 18px;
+  border: 1.5px solid var(--line);
+}
+.st-kpis dt {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.st-kpis dd {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.st-title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+}
+.st-table {
+  width: 100%;
+  margin-bottom: 36px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.st-table th,
+.st-table td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.st-table th:first-child {
+  text-align: left;
+  white-space: normal;
+  font-weight: 600;
+}
+.st-table thead th {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.st-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.st-track {
+  display: inline-block;
+  width: 72px;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  overflow: hidden;
+}
+.st-track span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ink);
+}
+.st-none {
+  color: var(--muted);
+}
+.st-tag {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.st-funnel {
+  margin: 0 0 36px;
+  padding-left: 22px;
+}
+.st-funnel li {
+  margin: 6px 0;
+}
+.st-funnel b {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  margin-right: 4px;
+}
+@media (max-width: 600px) {
+  .st-track {
+    display: none;
+  }
+  .st-table th,
+  .st-table td {
+    padding-right: 8px;
+    font-size: 14px;
+  }
 }

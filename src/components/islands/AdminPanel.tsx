@@ -9,12 +9,14 @@
  * - Attachments: images show as thumbnails (click to open full size), PDFs
  *   and videos open in a new tab; links (e.g. Google Drive) are clickable.
  * - Approved letters appear on the issue's wall for everyone within a minute.
+ * - "Stats": anonymous reading counters (AdminStats.tsx).
  *
  * Everything it shows comes from the API and is rendered as text by React,
  * so reader input can never inject markup.
  */
 import { useCallback, useEffect, useState, type SyntheticEvent } from 'react';
 import { API_BASE } from '../../lib/api';
+import AdminStats, { type Catalog } from './AdminStats';
 import './admin.css';
 
 type Status = 'pending' | 'approved' | 'rejected';
@@ -271,8 +273,11 @@ function Card({
   );
 }
 
-export default function AdminPanel() {
+const getJson = <T,>(path: string) => api<T>(path);
+
+export default function AdminPanel({ catalog }: { catalog: Catalog }) {
   const [user, setUser] = useState<string | null | undefined>(undefined); // undefined = checking
+  const [view, setView] = useState<'inbox' | 'stats'>('inbox');
   const [kinds, setKinds] = useState<Kind[]>([]);
   const [kind, setKind] = useState('letter');
   const [status, setStatus] = useState<Status | ''>('pending');
@@ -308,8 +313,8 @@ export default function AdminPanel() {
   }, [kind, status, handle]);
 
   useEffect(() => {
-    if (user) load();
-  }, [user, load]);
+    if (user && view === 'inbox') load();
+  }, [user, view, load]);
 
   const change = async (id: number, patch: { status?: Status; note?: string }) => {
     try {
@@ -343,62 +348,94 @@ export default function AdminPanel() {
         <p>
           Logged in as <b>{user}</b>
         </p>
-        <button className="btn" onClick={load}>
-          Refresh
-        </button>
+        <div className="ad-views" role="tablist" aria-label="Section">
+          <button
+            role="tab"
+            aria-selected={view === 'inbox'}
+            className={view === 'inbox' ? 'on' : undefined}
+            onClick={() => setView('inbox')}
+          >
+            Inbox
+          </button>
+          <button
+            role="tab"
+            aria-selected={view === 'stats'}
+            className={view === 'stats' ? 'on' : undefined}
+            onClick={() => setView('stats')}
+          >
+            Stats
+          </button>
+        </div>
+        {view === 'inbox' && (
+          <button className="btn" onClick={load}>
+            Refresh
+          </button>
+        )}
         <button className="btn" onClick={logout}>
           Log out
         </button>
       </div>
 
-      <div className="ad-tabs" role="tablist" aria-label="Kind of submission">
-        {kinds.map((k) => (
-          <button
-            key={k.name}
-            role="tab"
-            aria-selected={k.name === kind}
-            className={k.name === kind ? 'on' : undefined}
-            onClick={() => setKind(k.name)}
-          >
-            {k.label}
-            {k.counts.pending > 0 && <span className="ad-badge">{k.counts.pending}</span>}
-          </button>
-        ))}
-      </div>
-      {current && <p className="ad-help">{current.help}</p>}
+      {view === 'stats' && (
+        <>
+          <p className="formnote" role="alert">
+            {error}
+          </p>
+          <AdminStats catalog={catalog} api={getJson} onError={handle} />
+        </>
+      )}
+      {view === 'inbox' && (
+        <>
+          <div className="ad-tabs" role="tablist" aria-label="Kind of submission">
+            {kinds.map((k) => (
+              <button
+                key={k.name}
+                role="tab"
+                aria-selected={k.name === kind}
+                className={k.name === kind ? 'on' : undefined}
+                onClick={() => setKind(k.name)}
+              >
+                {k.label}
+                {k.counts.pending > 0 && <span className="ad-badge">{k.counts.pending}</span>}
+              </button>
+            ))}
+          </div>
+          {current && <p className="ad-help">{current.help}</p>}
 
-      <div className="ad-filter" role="radiogroup" aria-label="Status">
-        {(['pending', 'approved', 'rejected', ''] as const).map((s) => (
-          <label key={s || 'all'} className={status === s ? 'on' : undefined}>
-            <input
-              type="radio"
-              name="status"
-              checked={status === s}
-              onChange={() => setStatus(s)}
-            />
-            {s ? STATUS_LABEL[s] : 'All'}
-            {s && current ? ` (${current.counts[s]})` : ''}
-          </label>
-        ))}
-      </div>
+          <div className="ad-filter" role="radiogroup" aria-label="Status">
+            {(['pending', 'approved', 'rejected', ''] as const).map((s) => (
+              <label key={s || 'all'} className={status === s ? 'on' : undefined}>
+                <input
+                  type="radio"
+                  name="status"
+                  checked={status === s}
+                  onChange={() => setStatus(s)}
+                />
+                {s ? STATUS_LABEL[s] : 'All'}
+                {s && current ? ` (${current.counts[s]})` : ''}
+              </label>
+            ))}
+          </div>
 
-      <p className="formnote" role="alert">
-        {error}
-      </p>
+          <p className="formnote" role="alert">
+            {error}
+          </p>
 
-      {current && items.length === 0 && <p className="lede">Nothing here.</p>}
-      <div className="ad-list">
-        {current &&
-          items.map((item) => (
-            <Card
-              key={`${item.id}-${item.note ?? ''}`}
-              item={item}
-              kind={current}
-              onChange={change}
-              onDelete={remove}
-            />
-          ))}
-      </div>
+          {current && items.length === 0 && <p className="lede">Nothing here.</p>}
+          <div className="ad-list">
+            {current &&
+              items.map((item) => (
+                <Card
+                  key={`${item.id}-${item.note ?? ''}`}
+                  item={item}
+                  kind={current}
+                  onChange={change}
+                  onDelete={remove}
+                />
+              ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

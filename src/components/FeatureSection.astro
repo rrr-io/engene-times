@@ -5,6 +5,7 @@
  *   - the chapter heading (unless `hideHead: true`)
  *   - the MDX body, with every block from ./blocks available without imports
  *   - an unlock marker at the end if the feature declares an inclusion
+ *   - a marker for the reading counters ("read to the end", src/scripts/reading-stats.ts)
  *
  * The MDX body receives the feature frontmatter as `props.feature`.
  */
@@ -39,4 +40,11 @@ const f = entry.data;
     <Content components={blocks} feature={f} />
   </div>
   {f.inclusion && <UnlockSentinel id={f.inclusion} />}
+  <div class="stats-mark" data-stats-read={f.anchor} aria-hidden="true"></div>
 </section>
+
+<style>
+  .stats-mark {
+    height: 1px;
+  }
+</style>

@@ -8,6 +8,9 @@
  *                One generic table; `kind` says which form it came from and
  *                `payload` holds the form fields as JSON.
  *   attachments  files sent with a submission (the files live in UPLOADS_DIR)
+ *   stats        anonymous reading counters, one row per day / event / target
+ *                (e.g. 2026-12-04 · unlock · sticker-familiar · 37). No reader
+ *                ids, no IPs: see the events route in app.ts.
  *
  * Migrations run in order on start-up; PRAGMA user_version remembers which
  * ones are already applied. Never edit a migration that has shipped: add a
@@ -56,6 +59,14 @@ const MIGRATIONS = [
      created_at    TEXT NOT NULL
    );
    CREATE INDEX attachments_submission ON attachments (submission_id);`,
+  // 3: anonymous counters for the editors' stats page.
+  `CREATE TABLE stats (
+     day    TEXT NOT NULL,
+     event  TEXT NOT NULL,
+     target TEXT NOT NULL,
+     n      INTEGER NOT NULL DEFAULT 0,
+     PRIMARY KEY (day, event, target)
+   ) WITHOUT ROWID;`,
 ];
 
 export type Db = DatabaseSync;

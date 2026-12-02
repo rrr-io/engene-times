@@ -8,6 +8,8 @@
  *   POST   /api/submissions/:kind             a reader sends a letter, a pitch…
  *                                              JSON, or multipart/form-data when
  *                                              files are attached ("files" field)
+ *   POST   /api/events                        anonymous reading counters
+ *                                              { events: [{ e, t }] }, see EVENTS
  *
  * Admin (needs the session cookie from /api/admin/login)
  *   POST   /api/admin/login                   { username, password }
@@ -18,6 +20,7 @@
  *   PATCH  /api/admin/submissions/:id         { status?, note? }
  *   DELETE /api/admin/submissions/:id         also deletes its attachments
  *   GET    /api/admin/attachments/:id         view / download an attachment
+ *   GET    /api/admin/stats?days=7|30|0       counters for the period (0 = all time)
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -38,6 +41,27 @@ const COOKIE = 'et_session';
 const STATUSES = ['pending', 'approved', 'rejected'] as const;
 /** Stop accepting a kind when this many submissions wait for review (spam flood guard). */
 const MAX_PENDING = 5000;
+
+/**
+ * Reading counters the site may send (src/lib/stats.ts). Each one is counted
+ * once per browser (the browser remembers what it already sent), so the
+ * numbers read as "people". Nothing identifies the reader: the row is just
+ * day + event + target + 1.
+ */
+const EVENTS = new Set([
+  'open', //     an issue page was opened              target: issue id
+  'start', //    a feature was reached                 target: feature anchor
+  'read', //     a feature was scrolled to its end     target: feature anchor
+  'finish', //   the issue was read to the last page   target: issue id
+  'ad', //       an ad was really on screen            target: ad id
+  'unlock', //   an inclusion was unlocked             target: inclusion id
+  'download', // a photocard was saved                 target: card id
+  'click', //    a tracked link                        target: link name
+  'all', //      a set completed                       target: set name
+]);
+const TARGET = /^[a-z0-9][a-z0-9-]{0,63}$/;
+/** New rows per day are capped, so junk targets cannot fill the disk. */
+const MAX_ROWS_PER_DAY = 2000;
 
 type Env = { Variables: { editor: Editor } };
 
@@ -65,6 +89,7 @@ export function createApp(db: Db, config: typeof Config) {
   const app = new Hono<Env>().basePath('/api');
   const submitLimit = rateLimiter(5, 10 * 60_000); // 5 per kind per visitor per 10 min
   const loginLimit = rateLimiter(8, 15 * 60_000); // 8 attempts per visitor per 15 min
+  const eventLimit = rateLimiter(60, 10 * 60_000); // 60 batches per visitor per 10 min
 
   const clientIp = (c: Context) => {
     const forwarded = c.req.header('x-forwarded-for')?.split(',')[0]?.trim();
@@ -156,6 +181,32 @@ export function createApp(db: Db, config: typeof Config) {
     });
     c.header('Cache-Control', 'public, max-age=60');
     return c.json({ letters });
+  });
+
+  const rowsToday = db.prepare('SELECT COUNT(*) AS n FROM stats WHERE day = ?');
+  const bump = db.prepare(
+    `INSERT INTO stats (day, event, target, n) VALUES (?, ?, ?, 1)
+     ON CONFLICT (day, event, target) DO UPDATE SET n = n + 1`,
+  );
+  const bumpExisting = db.prepare(
+    'UPDATE stats SET n = n + 1 WHERE day = ? AND event = ? AND target = ?',
+  );
+
+  app.post('/events', async (c) => {
+    // Previews are for the editors: their visits are not counted.
+    if ((c.req.header('origin') ?? '').startsWith('https://preview.')) return c.body(null, 204);
+    if (!eventLimit.hit(ipHash(c))) return c.body(null, 204);
+    const body = await readJson(c);
+    const list = Array.isArray(body?.events) ? (body.events as unknown[]).slice(0, 20) : [];
+    const day = now().slice(0, 10);
+    const full = (rowsToday.get(day) as { n: number }).n >= MAX_ROWS_PER_DAY;
+    for (const item of list) {
+      const { e, t } = (item ?? {}) as { e?: unknown; t?: unknown };
+      if (typeof e !== 'string' || !EVENTS.has(e) || typeof t !== 'string' || !TARGET.test(t))
+        continue;
+      (full ? bumpExisting : bump).run(day, e, t);
+    }
+    return c.body(null, 204);
   });
 
   app.post('/submissions/:kind', async (c) => {
@@ -397,6 +448,33 @@ export function createApp(db: Db, config: typeof Config) {
         row.mime === 'application/pdf' ? '' : '; sandbox'
       }`,
       'Cache-Control': 'private, max-age=3600',
+    });
+  });
+
+  app.get('/admin/stats', (c) => {
+    const days = Number(c.req.query('days') ?? 30);
+    const since =
+      Number.isInteger(days) && days > 0
+        ? new Date(Date.now() - (days - 1) * 86_400_000).toISOString().slice(0, 10)
+        : '0000-00-00';
+    const counters = db
+      .prepare(
+        `SELECT event, target, SUM(n) AS n FROM stats WHERE day >= ?
+         GROUP BY event, target ORDER BY event, n DESC`,
+      )
+      .all(since) as { event: string; target: string; n: number }[];
+    const sent = db
+      .prepare(
+        `SELECT kind, COUNT(*) AS n FROM submissions
+         WHERE substr(created_at, 1, 10) >= ? AND (source IS NULL OR source NOT LIKE 'preview.%')
+         GROUP BY kind`,
+      )
+      .all(since) as { kind: string; n: number }[];
+    const first = db.prepare('SELECT MIN(day) AS day FROM stats').get() as { day: string | null };
+    return c.json({
+      since: since === '0000-00-00' ? first.day : since,
+      counters,
+      submissions: Object.fromEntries(sent.map((r) => [r.kind, r.n])),
     });
   });
 

@@ -14,6 +14,8 @@ type HireLayout = {
 
 export interface Ad {
   id: string;
+  /** The advertised product, as the editors call it (stats page). */
+  name: string;
   issue: string;
   src: string;
   /** Desktop version, 2:1, re-arranged for a wide screen. */
@@ -79,6 +81,7 @@ export interface Ad {
 export const ADS: Ad[] = [
   {
     id: 'familiar',
+    name: 'Familiar',
     issue: '01-ily-enhypen',
     before: 'individual-fanbases',
     drip: '#190d21',
@@ -105,6 +108,7 @@ export const ADS: Ad[] = [
   },
   {
     id: 'moonstruck',
+    name: 'Moonstruck',
     issue: '01-ily-enhypen',
     before: 'the-new-era',
     src: 'ads/moonstruck.webp',
@@ -115,6 +119,7 @@ export const ADS: Ad[] = [
   },
   {
     id: 'shout-out',
+    name: 'Shout Out',
     issue: '01-ily-enhypen',
     src: 'ads/shout-out.webp',
     wide: 'ads/shout-out-wide.webp',
@@ -125,6 +130,7 @@ export const ADS: Ad[] = [
   },
   {
     id: 'blood-pop',
+    name: 'Sweet Venom',
     issue: '01-ily-enhypen',
     before: 'ily-enhypen',
     src: 'ads/blood-pop-bare.webp',
@@ -143,6 +149,7 @@ export const ADS: Ad[] = [
   },
   {
     id: 'highway-1009',
+    name: 'Highway 1009',
     issue: '01-ily-enhypen',
     before: 'creative-corner',
     src: 'ads/highway-1009.webp',
@@ -164,6 +171,7 @@ export const ADS: Ad[] = [
   },
   {
     id: 'now-hiring',
+    name: 'Now hiring',
     issue: '01-ily-enhypen',
     before: 'about-us',
     src: 'ads/now-hiring.webp',

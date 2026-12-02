@@ -12,7 +12,7 @@
  * - Tapping a letter opens it in a reader on top of the page, full size and
  *   on the same paper, with previous / next to read them one after another.
  * - The wall shows the letters approved by the editors (GET /api/letters).
- *   Until the first one is approved it shows the sample letters from the MDX.
+ *   No sample letters are displayed while loading or when the wall is empty.
  * - "Write your own": pick a paper, write, and the preview shows the letter
  *   exactly as it will be read. Sending posts it to the editors (POST
  *   /api/submissions/letter, with `paper`). The writer keeps a copy in
@@ -53,8 +53,6 @@ interface MyLetter extends Letter {
 }
 
 interface Props {
-  /** Sample letters, shown until the editors approve real ones. */
-  letters: Letter[];
   /** Issue slug, so each issue has its own wall. */
   issue: string;
 }
@@ -216,7 +214,7 @@ const MINI: Record<Paper, string> = {
 
 /* ------------------------------------------------------------------- island */
 
-export default function LettersWall({ letters: samples, issue }: Props) {
+export default function LettersWall({ issue }: Props) {
   const [approved, setApproved] = useState<(Letter & { id: number })[]>([]);
   const [mine, setMine] = useState<MyLetter[]>([]);
   const [reading, setReading] = useState<number | null>(null);
@@ -250,13 +248,11 @@ export default function LettersWall({ letters: samples, issue }: Props) {
         }
       })
       .catch(() => {
-        /* API unreachable: keep showing the samples */
+        /* API unreachable: only the reader's own letters remain visible. */
       });
   }, [issue]);
 
-  const wall = approved.length
-    ? approved.map((l) => ({ ...l, key: `a${l.id}` }))
-    : samples.map((l, i) => ({ ...l, key: `s${i}` }));
+  const wall = approved.map((l) => ({ ...l, key: `a${l.id}` }));
   const all: Shown[] = [
     ...mine.map((l, i) => ({
       ...l,

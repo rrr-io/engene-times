@@ -1,20 +1,52 @@
 ---
 /**
  * Editors' admin panel: letters waiting for approval, pitches for the next
- * issues, and any future reader form. Talks to the API (server/); without the
- * API it only shows the login error. Not linked anywhere and kept out of
- * search engines. See docs/API.md.
+ * issues, any future reader form, and the reading stats. Talks to the API
+ * (server/); without the API it only shows the login error. Not linked
+ * anywhere and kept out of search engines. See docs/API.md.
+ *
+ * The stats tab gets the names of issues, features, ads and inclusions from
+ * here, so the counters (which only carry ids) read as titles.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AdminPanel from '../components/islands/AdminPanel';
+import { ADS } from '../data/ads';
+import { INCLUSIONS } from '../data/inclusions';
+import { getFeatures, getVisibleIssues } from '../lib/issues';
+
+const issues = await getVisibleIssues();
+const oneLine = (s: string) => s.replace(/\n/g, ' ');
+const catalog = {
+  issues: await Promise.all(
+    issues.map(async (i) => ({
+      id: i.id,
+      title: `Issue ${i.data.number}: ${oneLine(i.data.title)}`,
+      features: (await getFeatures(i.id)).map((f) => ({
+        id: f.data.anchor,
+        title: oneLine(`${f.data.title} ${f.data.titleEm ?? ''}`).trim(),
+      })),
+      ads: ADS.filter((a) => a.issue === i.id).map((a) => ({
+        id: a.id,
+        title: a.name,
+        egg: INCLUSIONS.find((x) => x.secret && x.anchor === `ad-${a.id}`)?.id ?? null,
+      })),
+      inclusions: INCLUSIONS.filter((x) => x.issue === i.id).map((x) => ({
+        id: x.id,
+        title: x.label,
+        kind: x.kind,
+        secret: !!x.secret,
+      })),
+    })),
+  ),
+};
 ---
 
 <BaseLayout title="Admin" noindex>
   <main class="band">
     <div class="wrap">
       <p class="label">Editors</p>
-      <h1 class="serif">Inbox</h1>
-      <AdminPanel client:only="react" />
+      <h1 class="serif">Newsroom</h1>
+      <AdminPanel client:only="react" catalog={catalog} />
     </div>
   </main>
 </BaseLayout>

@@ -28,6 +28,22 @@ sites (`ALLOWED_ORIGINS`), 5 submissions per form per visitor every 10
 minutes, a hidden honeypot field for bots, 16 KB body limit, 8 login attempts
 per 15 minutes. Visitor IPs are never stored, only a salted hash.
 
+## Reading stats
+
+The admin panel has a **Stats** view: how many readers opened each issue,
+reached and finished each feature, saw each ad and found its easter egg,
+unlocked and saved each Collection item, and the Now hiring funnel (found
+HIRE NOW, opened Contribute, pitches sent), for the last 7 days, 30 days or
+all time.
+
+The site sends anonymous counters to `POST /api/events` (`src/lib/stats.ts`,
+`src/scripts/reading-stats.ts`). Each event (e.g. `unlock` ·
+`sticker-familiar`) is sent once per browser; the API only adds 1 to that
+day's total. No cookies, no reader ids, no IPs. Nothing is sent from previews,
+from `npm run dev`, or when the browser has Do Not Track or Global Privacy
+Control on. The events the API accepts are listed in `EVENTS` in `app.ts`;
+to count something new, add it there and call `count(event, target)`.
+
 ## Attachments
 
 Pitches can carry up to 5 files (JPG, PNG, WEBP, GIF, PDF, MP4, WEBM; 20 MB

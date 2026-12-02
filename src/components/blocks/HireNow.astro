@@ -122,6 +122,8 @@ const box = (b: Box) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]
 </div>
 
 <script>
+  import { count } from '../../lib/stats';
+
   const KEY = 'engene-times:unlocked';
   document.querySelectorAll<HTMLElement>('[data-hire]').forEach((root) => {
     const id = root.dataset.inclusion;
@@ -147,6 +149,7 @@ const box = (b: Box) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]
       /* storage may be unavailable */
     }
     if (id && found.includes(id)) hire(true);
+    links.forEach((a) => a.addEventListener('click', () => count('click', 'hire-now-contribute')));
     root
       .querySelectorAll('[data-hit]')
       .forEach((b) => b.addEventListener('click', () => hire(false)));

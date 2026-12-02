@@ -264,3 +264,39 @@ test('attachments larger than the 16 KB JSON limit are accepted', async () => {
   const res = await postForm(pitchForm([[big, 'big.png']]), '6');
   assert.equal(res.status, 201);
 });
+
+test('reading counters are anonymous totals that only editors can read', async () => {
+  const sent = await req('POST', '/api/events', {
+    events: [
+      { e: 'unlock', t: 'sticker-familiar' },
+      { e: 'unlock', t: 'sticker-familiar' },
+      { e: 'read', t: 'voice-of-engenes' },
+      { e: 'nope', t: 'x' },
+      { e: 'ad', t: '<script>' },
+    ],
+  });
+  assert.equal(sent.status, 204);
+  // Visits to previews are never counted.
+  await req(
+    'POST',
+    '/api/events',
+    { events: [{ e: 'unlock', t: 'sticker-familiar' }] },
+    { origin: 'https://preview.engenetimes.com' },
+  );
+
+  assert.equal((await req('GET', '/api/admin/stats')).status, 401);
+  const login = await req('POST', '/api/admin/login', {
+    username: 'rio',
+    password: 'a-long-test-password',
+  });
+  const session = login.headers.get('set-cookie')!.split(';')[0]!;
+  const stats = await (
+    await req('GET', '/api/admin/stats?days=7', undefined, { cookie: session })
+  ).json();
+  const n = (e: string, t: string) =>
+    stats.counters.find((r: { event: string; target: string }) => r.event === e && r.target === t)
+      ?.n ?? 0;
+  assert.equal(n('unlock', 'sticker-familiar'), 2);
+  assert.equal(n('read', 'voice-of-engenes'), 1);
+  assert.equal(stats.counters.length, 2);
+});

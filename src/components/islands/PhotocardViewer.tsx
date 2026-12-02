@@ -15,6 +15,7 @@
  */
 import Icon from './Icon';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { count } from '../../lib/stats';
 import {
   CARD_H,
   CARD_W,
@@ -106,6 +107,7 @@ async function download(card: ViewerCard) {
   if (coarse && navigator.canShare?.({ files })) {
     try {
       await navigator.share({ files, title: `${card.label} photocard · ENGENE TIMES` });
+      count('download', card.id);
       return 'Saved';
     } catch (err) {
       if ((err as Error).name === 'AbortError') return '';
@@ -121,6 +123,7 @@ async function download(card: ViewerCard) {
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     await new Promise((r) => setTimeout(r, 300)); // some browsers drop a second click right after the first
   }
+  count('download', card.id);
   return 'Downloaded';
 }
 

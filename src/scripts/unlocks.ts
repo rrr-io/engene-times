@@ -6,7 +6,11 @@
  * Uses IntersectionObserver, so it works with or without the motion engine.
  */
 import { INCLUSIONS } from '../data/inclusions';
-import { unlock } from './store';
+import { count } from '../lib/stats';
+import { getUnlocked, unlock } from './store';
+
+/** The easter-egg stickers hidden in the ads: finding all of them is counted too. */
+const AD_STICKERS = INCLUSIONS.filter((i) => i.secret && i.anchor?.startsWith('ad-'));
 
 const toast = document.getElementById('toast');
 const toastText = document.getElementById('toast-text');
@@ -22,6 +26,9 @@ function showToast(message: string) {
 
 function reveal(id: string) {
   if (!unlock(id)) return;
+  count('unlock', id);
+  const have = getUnlocked();
+  if (AD_STICKERS.length && AD_STICKERS.every((i) => have.has(i.id))) count('all', 'ad-stickers');
   const item = INCLUSIONS.find((i) => i.id === id);
   // The card already says "Unlocked": the text is just what ("Sunghoon photocard").
   if (item) showToast(`${item.label} ${item.kind.toLowerCase()}`);

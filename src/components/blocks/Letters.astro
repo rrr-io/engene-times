@@ -4,25 +4,14 @@
  * island, so MDX authors can write <Letters … /> without hydration directives.
  * The island hydrates only when it scrolls into view (client:visible).
  *
- * `letters` are the sample letters shown until the editors approve the first
- * real ones. The issue slug is taken from the page URL, so letters sent from
- * an issue stay on that issue's wall.
+ * Only approved letters and the reader's own submissions are shown.
+ * The issue slug is taken from the page URL.
  */
 import LettersWall from '../islands/LettersWall';
 
-interface Letter {
-  from: string;
-  text: string;
-  /** postcard | note | airmail | folded | telegram (postcard if left out) */
-  paper?: 'postcard' | 'note' | 'airmail' | 'folded' | 'telegram';
-}
-interface Props {
-  letters: Letter[];
-}
-const { letters } = Astro.props;
 const issue = Astro.params.issue ?? 'unknown';
 ---
 
 <div class="letters-block">
-  <LettersWall client:visible letters={letters} issue={issue} />
+  <LettersWall client:visible issue={issue} />
 </div>

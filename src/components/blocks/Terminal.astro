@@ -15,6 +15,17 @@ const { lines, interactive = false } = Astro.props;
 <!-- The full text is rendered at build time, so it is readable without JavaScript. -->
 <!-- The outer div takes the reading column; the <pre> keeps its own padding. -->
 <div class="term-wrap" data-interactive={interactive || undefined}>
+  <div class="titlebar">
+    <span class="window-dots" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+    <span class="window-title">developer@engene-times: ~</span>
+    <span class="window-symbol" aria-hidden="true">
+      ⌘
+    </span>
+  </div>
   <pre class="term" data-terminal data-lines={JSON.stringify(lines)}>{lines.join('\n')}</pre>
   {interactive && (
     <div class="conversation" hidden>
@@ -77,7 +88,7 @@ const { lines, interactive = false } = Astro.props;
     if (!root || !conversation || !question || !form || !input || !reply) return;
     conversation.hidden = false;
     question.classList.add('waiting');
-    const message = 'Did you find the easter eggs already?';
+    const message = 'WAIT!\nI might have left something hidden in these pages. Did you find it?';
     const ready = () => {
       question.classList.remove('waiting');
       question.textContent = message;
@@ -168,11 +179,58 @@ const { lines, interactive = false } = Astro.props;
 <style>
   .term-wrap {
     margin-block: 32px;
+    border-radius: 12px;
+    box-shadow:
+      0 18px 44px rgb(0 0 0 / 0.18),
+      0 3px 8px rgb(0 0 0 / 0.12);
     background: #0c0b0a;
     color: var(--cream);
     border: 1px solid #3a3532;
     font: 15px/1.7 var(--font-mono);
     overflow-wrap: anywhere;
+  }
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 46px;
+    padding: 10px 16px;
+    border-radius: 11px 11px 0 0;
+    border-bottom: 1px solid #3a3532;
+    background: linear-gradient(#302d2b, #242220);
+    color: #c9c4bd;
+    user-select: none;
+  }
+  .window-dots {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 7px;
+  }
+  .window-dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff6058;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+  }
+  .window-dots i:nth-child(2) {
+    background: #febc2e;
+  }
+  .window-dots i:nth-child(3) {
+    background: #28c840;
+  }
+  .window-title {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font: 12px/1.4 var(--font-mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .window-symbol {
+    flex: 0 0 auto;
+    opacity: 0.55;
   }
   .term {
     font-family: var(--font-mono);
@@ -187,6 +245,7 @@ const { lines, interactive = false } = Astro.props;
     white-space: pre-wrap;
     line-height: 1.7;
     margin: 0;
+    border-radius: 0 0 11px 11px;
   }
   .conversation {
     padding: 0 24px 24px;

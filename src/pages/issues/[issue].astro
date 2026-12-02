@@ -25,6 +25,7 @@ const d = issue.data;
 ---
 
 <IssueLayout title={`Issue ${d.number}: ${d.title.replace('\n', ' ')}`} description={d.standfirst}>
+  <div data-stats-issue={issue.id} hidden></div>
   {d.cover ? (
     <PhotoCover
       number={d.number}
@@ -51,5 +52,16 @@ const d = issue.data;
     ads={ADS.some((a) => a.issue === issue.id)}
   />
   <IssueEnd inclusion={d.finale} />
+  <div class="stats-mark" data-stats-finish={issue.id} aria-hidden="true"></div>
   <IssueNav features={features.map((f) => f.data)} />
 </IssueLayout>
+
+<script>
+  import '../../scripts/reading-stats';
+</script>
+
+<style>
+  .stats-mark {
+    height: 1px;
+  }
+</style>

@@ -1,7 +1,8 @@
 /**
  * Reader progress: which inclusions are unlocked, plus letters written on the
  * ILY wall. Everything is stored in the reader's own browser (localStorage);
- * there is no account and nothing is sent anywhere.
+ * there is no account. (Only anonymous totals go to the editors' stats, see
+ * src/lib/stats.ts.)
  *
  * localStorage can be missing or throw (private mode, storage full, sandboxed
  * iframes), so every access is wrapped and the site keeps working without it.
