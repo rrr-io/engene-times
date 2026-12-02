@@ -196,12 +196,18 @@ export default function AdminStats({
               )}
 
               <h3 className="st-title">Collection</h3>
+              <p className="ad-help">
+                Viewed in 3D counts the first successful 3D display per browser and card.
+                Repeat views and 2D fallback displays are excluded. Periods show when that
+                first display was recorded; tracking starts with this update.
+              </p>
               <table className="st-table">
                 <thead>
                   <tr>
                     <th scope="col">Item</th>
                     <th scope="col">Kind</th>
                     <th scope="col">Unlocked</th>
+                    <th scope="col">Viewed in 3D</th>
                     <th scope="col">Saved</th>
                   </tr>
                 </thead>
@@ -214,6 +220,7 @@ export default function AdminStats({
                       </th>
                       <td>{x.kind}</td>
                       <td>{fmt(n('unlock', x.id))}</td>
+                      <td>{x.kind === 'Photocard' ? fmt(n('view3d', x.id)) : '—'}</td>
                       <td>{x.kind === 'Photocard' ? fmt(n('download', x.id)) : '—'}</td>
                     </tr>
                   ))}

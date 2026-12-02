@@ -350,6 +350,7 @@ export function createCardStage(stage: HTMLElement) {
 
   const clock = new THREE.Clock();
   let raf = 0;
+  let onShown: (() => void) | undefined;
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
@@ -370,13 +371,19 @@ export function createCardStage(stage: HTMLElement) {
     shadow.position.y = -0.14 - card.position.y * 1.5 + card.rotation.x * 0.2;
     shadow.scale.set(0.35 + 0.65 * turn, 1, 1);
     renderer.render(scene, camera);
+    if (onShown && document.visibilityState === 'visible') {
+      const notify = onShown;
+      onShown = undefined;
+      notify();
+    }
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
 
   return {
     /** Show a card (front facing, unless keepSide). */
-    show(faces: CardFaces) {
+    show(faces: CardFaces, onRendered?: () => void) {
+      onShown = onRendered;
       textures.splice(0).forEach((t) => t.dispose());
       frontMat.map = tex(faces.front);
       backMat.map = tex(faces.back);
@@ -405,6 +412,7 @@ export function createCardStage(stage: HTMLElement) {
       state.last = performance.now();
     },
     dispose() {
+      onShown = undefined;
       cancelAnimationFrame(raf);
       ro.disconnect();
       textures.forEach((t) => t.dispose());

@@ -173,7 +173,11 @@ export default function PhotocardViewer({ cards, start, onClose }: Props) {
       for (let i = 0; i < 50 && !stage3d.current && !flat; i++)
         await new Promise((r) => setTimeout(r, 60));
       if (!alive) return;
-      if (stage3d.current) stage3d.current.show(faces);
+      if (stage3d.current) {
+        stage3d.current.show(faces, () => {
+          if (alive) count('view3d', card.id);
+        });
+      }
       setFlatFaces({
         front: faces.front.toDataURL('image/webp'),
         back: faces.back.toDataURL('image/webp'),

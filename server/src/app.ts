@@ -55,6 +55,7 @@ const EVENTS = new Set([
   'finish', //   the issue was read to the last page   target: issue id
   'ad', //       an ad was really on screen            target: ad id
   'unlock', //   an inclusion was unlocked             target: inclusion id
+  'view3d', //   a photocard rendered successfully in 3D target: card id
   'download', // a photocard was saved                 target: card id
   'click', //    a tracked link                        target: link name
   'all', //      a set completed                       target: set name

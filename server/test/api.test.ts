@@ -271,6 +271,7 @@ test('reading counters are anonymous totals that only editors can read', async (
       { e: 'unlock', t: 'sticker-familiar' },
       { e: 'unlock', t: 'sticker-familiar' },
       { e: 'read', t: 'voice-of-engenes' },
+      { e: 'view3d', t: 'pc-test' },
       { e: 'nope', t: 'x' },
       { e: 'ad', t: '<script>' },
     ],
@@ -298,5 +299,6 @@ test('reading counters are anonymous totals that only editors can read', async (
       ?.n ?? 0;
   assert.equal(n('unlock', 'sticker-familiar'), 2);
   assert.equal(n('read', 'voice-of-engenes'), 1);
-  assert.equal(stats.counters.length, 2);
+  assert.equal(n('view3d', 'pc-test'), 1);
+  assert.equal(stats.counters.length, 3);
 });

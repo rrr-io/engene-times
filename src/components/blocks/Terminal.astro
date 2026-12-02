@@ -3,7 +3,7 @@
  * A terminal that types itself when it scrolls into view.
  * Lines starting with "$ " are commands (shown with a red prompt).
  *
- *   <Terminal lines={['$ whoami', 'the people who built this home']} />
+ *   <Terminal lines={['$ who', 'the people who built this home']} />
  */
 interface Props {
   lines: string[];
@@ -14,44 +14,46 @@ const { lines, interactive = false } = Astro.props;
 
 <!-- The full text is rendered at build time, so it is readable without JavaScript. -->
 <!-- The outer div takes the reading column; the <pre> keeps its own padding. -->
-<div class="term-wrap" data-interactive={interactive || undefined}>
-  <div class="titlebar">
-    <span class="window-dots" aria-hidden="true">
-      <i></i>
-      <i></i>
-      <i></i>
-    </span>
-    <span class="window-title">developer@engene-times: ~</span>
-    <span class="window-symbol" aria-hidden="true">
-      ⌘
-    </span>
-  </div>
-  <pre class="term" data-terminal data-lines={JSON.stringify(lines)}>{lines.join('\n')}</pre>
-  {interactive && (
-    <div class="conversation" hidden>
-      <p class="question" data-question aria-live="polite"></p>
-      <form hidden aria-label="Reply to the developer">
-        <label>
-          <span class="prompt" aria-hidden="true">
-            $
-          </span>
-          <span class="sr-only">Your answer (yes or no)</span>
-          <input
-            name="answer"
-            type="text"
-            maxlength="120"
-            autocomplete="off"
-            autocapitalize="none"
-            spellcheck="false"
-            placeholder="Type yes or no…"
-            required
-          />
-        </label>
-        <button type="submit">Enter</button>
-      </form>
-      <p class="reply" data-reply role="status" aria-live="polite"></p>
+<div class="term-column">
+  <div class="term-wrap" data-interactive={interactive || undefined}>
+    <div class="titlebar">
+      <span class="window-dots" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+      <span class="window-title">developer@engene-times: ~</span>
+      <span class="window-symbol" aria-hidden="true">
+        ⌘
+      </span>
     </div>
-  )}
+    <pre class="term" data-terminal data-lines={JSON.stringify(lines)}>{lines.join('\n')}</pre>
+    {interactive && (
+      <div class="conversation" hidden>
+        <p class="question" data-question aria-live="polite"></p>
+        <form hidden aria-label="Reply to the developer">
+          <label>
+            <span class="prompt" aria-hidden="true">
+              &gt;
+            </span>
+            <span class="sr-only">Your answer (yes or no)</span>
+            <input
+              name="answer"
+              type="text"
+              maxlength="120"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="Type yes or no…"
+              required
+            />
+          </label>
+          <button type="submit">Enter</button>
+        </form>
+        <p class="reply" data-reply role="status" aria-live="polite"></p>
+      </div>
+    )}
+  </div>
 </div>
 
 <script>
@@ -88,12 +90,26 @@ const { lines, interactive = false } = Astro.props;
     if (!root || !conversation || !question || !form || !input || !reply) return;
     conversation.hidden = false;
     question.classList.add('waiting');
-    const message = 'WAIT!\nI might have left something hidden in these pages. Did you find it?';
+    const command = '$ ./developers-note.sh';
+    const output = ['', 'WAIT!', 'I might have left something hidden in these pages.', 'Did you find it? [y/n]'];
     const ready = () => {
       question.classList.remove('waiting');
-      question.textContent = message;
-      form.hidden = false;
-      root.classList.add('ready');
+      question.setAttribute('aria-busy', 'true');
+      let position = 0;
+      const finish = () => {
+        render(question, [command, ...output]);
+        question.setAttribute('aria-busy', 'false');
+        form.hidden = false;
+        root.classList.add('ready');
+      };
+      const tick = () => {
+        if (!root.isConnected) return;
+        if (reduce || position >= command.length) return finish();
+        position++;
+        render(question, [], command.slice(0, position), true);
+        window.setTimeout(tick, position === command.length ? 300 : 70);
+      };
+      tick();
     };
     // No autofocus: scrolling past must not open the phone keyboard.
     root.addEventListener('click', (event) => {
@@ -177,8 +193,11 @@ const { lines, interactive = false } = Astro.props;
 </script>
 
 <style>
-  .term-wrap {
+  .term-column {
     margin-block: 32px;
+  }
+  .term-wrap {
+    overflow: hidden;
     border-radius: 12px;
     box-shadow:
       0 18px 44px rgb(0 0 0 / 0.18),
@@ -329,7 +348,8 @@ const { lines, interactive = false } = Astro.props;
       animation: none;
     }
   }
-  .term :global(.p) {
+  .term :global(.p),
+  .question :global(.p) {
     color: var(--rose);
   }
 </style>
