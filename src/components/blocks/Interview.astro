@@ -87,9 +87,10 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
           <span data-split>{name.toUpperCase()}</span>
         </h4>
         <p class="handle">
+          {x && !handle.startsWith('@') && <>{handle} · </>}
           {x ? (
             <a class="tag" href={`https://x.com/${x}`} target="_blank" rel="noopener">
-              {handle} <Icon name="out" />
+              @{x} <Icon name="out" />
             </a>
           ) : (
             handle
@@ -110,7 +111,7 @@ const minutes = Math.max(1, Math.round(wordCount / 220));
           — {x ? name : handle}
           {x && (
             <a class="tag" href={`https://x.com/${x}`} target="_blank" rel="noopener">
-              {handle} <Icon name="out" />
+              @{x} <Icon name="out" />
             </a>
           )}
         </p>

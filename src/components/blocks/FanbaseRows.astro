@@ -44,7 +44,10 @@ const { title = VOICE_PARTS[1].title, titleEm } = Astro.props;
             <span class="no">{voiceNumber(v.id)}</span>
             <span class="nm">
               <span class="serif">{v.member}</span>
-              <small>{v.handle}</small>
+              <small>
+                {v.handle}
+                {v.x && <span class="xh"> · @{v.x}</span>}
+              </small>
             </span>
             <span class="tx">
               <span class="qt">{v.soon ? 'Interview coming soon' : `“${v.quote}”`}</span>
@@ -179,6 +182,11 @@ const { title = VOICE_PARTS[1].title, titleEm } = Astro.props;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--muted);
+  }
+  /* The X handle keeps its own capitals. */
+  .xh {
+    text-transform: none;
+    letter-spacing: 0.04em;
   }
   .qt {
     display: block;
