@@ -530,9 +530,22 @@ const SIX = MEMBERS.join(' · ');
   .v-type .art img {
     opacity: 0.28;
   }
-  /* The account's own photo: the face stays readable under the big words. */
+  /* The account's own photo: tinted (not darkened) like the other real photos,
+     with a shade at the bottom only, under the big words. */
   .own.v-type .art img {
-    opacity: 0.6;
+    mix-blend-mode: luminosity;
+    filter: contrast(1.08) brightness(1.12);
+    opacity: 1;
+  }
+  .own.v-type .art::after {
+    content: '';
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.45));
+    pointer-events: none;
+  }
+  .own.v-type .big {
+    z-index: 1;
   }
   /* Real photos keep their light and shade: the member's colour tints them
      (luminosity blend) instead of darkening them (multiply). */

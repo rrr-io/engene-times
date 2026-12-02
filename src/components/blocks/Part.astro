@@ -4,15 +4,18 @@
  * Voice of ENGENEs). Smaller than ChapterHead, revealed from a mask on scroll.
  *
  *   <Part number="3.1" title="Fanbases">Optional one-line intro.</Part>
+ *   <Part title="Developer’s Note" mono />   typewriter title, no rule above
  */
 interface Props {
   number?: string;
   title: string;
+  /** Monospace title and no rule above (e.g. before a Terminal). */
+  mono?: boolean;
 }
-const { number, title } = Astro.props;
+const { number, title, mono } = Astro.props;
 ---
 
-<div class="part" data-motion="reveal">
+<div class:list={['part', { mono }]} data-motion="reveal">
   {number && (
     <span class="mask">
       <span class="num rv">{number}</span>
@@ -36,6 +39,16 @@ const { number, title } = Astro.props;
     margin-block: clamp(56px, 7vw, 96px) 28px;
     padding-top: 20px;
     border-top: 1.5px solid var(--line);
+  }
+  .mono {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .mono h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: clamp(28px, 3.6vw, 44px);
+    letter-spacing: -0.02em;
   }
   .mask {
     overflow: hidden;

@@ -70,7 +70,8 @@ export const INCLUSIONS: Inclusion[] = [
     face: m[0],
     from: 'Voice of ENGENEs',
     anchor: `iv-${memberSlug(m) === 'jake' ? 'jake-jakeyclub' : memberSlug(m) === 'sunghoon' ? 'sunghoon-prodshn' : memberSlug(m)}`,
-    image: `inclusions/${ISSUE_01}/pc-${memberSlug(m)}.webp`,
+    // Jungwon and Ni-ki have a tighter crop (v3): they were small in their photos.
+    image: `inclusions/${ISSUE_01}/pc-${memberSlug(m)}-${['jungwon', 'niki'].includes(memberSlug(m)) ? 'v3' : 'v2'}.webp`,
     number: `${String(i + 1).padStart(2, '0')} / ${String(MEMBERS.length).padStart(2, '0')}`,
     back: 'mama-2026',
     // Glossy, with sparkle on both sides and the back's lettering raised.

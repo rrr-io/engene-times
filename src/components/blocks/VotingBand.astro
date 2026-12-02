@@ -23,8 +23,10 @@ interface Props {
   headline: string | string[];
   em?: string;
   facts?: { value: string; label: string }[];
+  /** Chapter number above the headline, e.g. "06". */
+  number?: string;
 }
-const { headline, em, facts = [] } = Astro.props;
+const { headline, em, facts = [], number } = Astro.props;
 const lines = Array.isArray(headline) ? headline : [headline];
 const v = VOICE.find((x) => x.part === 3);
 const part = VOICE_PARTS[3];
@@ -44,6 +46,7 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     <div class="in">
       <div class="grid">
         <div>
+          {number && <p class="chnum serif">{number}</p>}
           <h2 class="big serif" id="voice-part-3">
             {lines.map((line, i) => (
               <span class="line">
@@ -149,6 +152,13 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: clamp(32px, 5vw, 64px);
     align-items: start;
+  }
+  /* Chapter number, as in the other chapter headings. */
+  .chnum {
+    margin: 0 0 18px;
+    font-size: clamp(56px, 8vw, 96px);
+    line-height: 0.9;
+    color: var(--accent);
   }
   .big {
     margin: 0;
