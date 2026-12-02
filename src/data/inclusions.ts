@@ -154,7 +154,7 @@ export const INCLUSIONS: Inclusion[] = [
     secret: true,
     issue: ISSUE_01,
     kind: 'Sticker',
-    label: 'Night shift',
+    label: 'Hire now',
     face: ':)',
     from: 'Now hiring · Advertisement',
     anchor: 'ad-now-hiring',

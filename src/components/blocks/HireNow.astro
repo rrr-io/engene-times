@@ -1,0 +1,271 @@
+---
+/**
+ * HireNow: an easter egg on the Now hiring ad. The newspaper on the rack
+ * behind reads "RENOW". Tap it and a red marker scribbles "HI" in front of it
+ * (HIRENOW: hire now), two fangs grow from the smiley on the newspaper, and
+ * "engenetimes.com/contribute" at the bottom becomes a real link. The first
+ * time, the fanged smiley sticker is unlocked in the Collection; readers who
+ * already have it find the ad already "hired" when they come back.
+ *
+ * SVG positions are in the ad pictures' own pixels (2x): tall for phones,
+ * wide for wide screens. Boxes (hit, link) are % of the picture.
+ */
+type Fang = [number, number, number]; // x, y, angle (deg)
+type Box = [number, number, number, number]; // left, top, width, height (%)
+interface Layout {
+  fangs: Fang[];
+  /** Where the "HI" starts: x, y, angle. */
+  hi: Fang;
+  /** The RENOW masthead: box and tilt. */
+  hit: Box;
+  /** The printed contribute address. */
+  link: Box;
+}
+interface Props {
+  inclusion: string;
+  href: string;
+  tall: Layout;
+  wide: Layout;
+  /** Fang size in picture pixels: [width, length]. */
+  size: [number, number];
+  /** Tilt of the RENOW masthead, degrees. */
+  tilt: number;
+}
+const { inclusion, href, tall, wide, size, tilt } = Astro.props;
+const [w, l] = size;
+const fang = `M${-w / 2} 0C${-w * 0.43} ${l * 0.4} ${-w * 0.18} ${l * 0.72} 0 ${l}C${w * 0.18} ${l * 0.72} ${w * 0.43} ${l * 0.4} ${w / 2} 0Z`;
+// "HI" in quick marker strokes, about 170 px tall, in drawing order.
+const hi = [
+  'M14 6C11 58 7 118 2 168',
+  'M62 -2C60 52 58 106 55 158',
+  'M-16 94C12 91 42 88 78 84',
+  'M110 -6C104 46 90 112 70 162',
+];
+const layouts = [
+  { key: 'tall', vb: '0 0 2400 1600', L: tall },
+  { key: 'wide', vb: '0 0 2400 1200', L: wide },
+];
+const box = (b: Box) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`;
+---
+
+<div class="hn" data-hire data-inclusion={inclusion} style={`--tilt:${tilt}deg`}>
+  {layouts.map(({ key, vb, L }) => (
+    <svg class={`art ${key}`} viewBox={vb} preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <filter id={`hn-print-${key}`} x="-30%" y="-30%" width="160%" height="160%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="1.4"
+            numOctaves="2"
+            seed="3"
+            result="n"
+          />
+          <feColorMatrix
+            in="n"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.15"
+            result="m"
+          />
+          <feComposite in="SourceGraphic" in2="m" operator="in" />
+          <feGaussianBlur stdDeviation="0.7" />
+        </filter>
+        <filter id={`hn-marker-${key}`} x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.06"
+            numOctaves="2"
+            seed="8"
+            result="t"
+          />
+          <feDisplacementMap in="SourceGraphic" in2="t" scale="5" result="d" />
+          <feGaussianBlur in="d" stdDeviation="0.9" />
+        </filter>
+        <linearGradient id={`hn-paper-${key}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8d928a" />
+          <stop offset="0.55" stop-color="#a7aba2" />
+          <stop offset="1" stop-color="#999d95" />
+        </linearGradient>
+      </defs>
+      <g filter={`url(#hn-print-${key})`}>
+        {L.fangs.map(([x, y, a]) => (
+          <g transform={`translate(${x} ${y}) rotate(${a})`}>
+            <path
+              class="fang"
+              d={fang}
+              fill={`url(#hn-paper-${key})`}
+              stroke="#1f2523"
+              stroke-width="5"
+              stroke-linejoin="round"
+            />
+          </g>
+        ))}
+      </g>
+      <g
+        class="hi"
+        filter={`url(#hn-marker-${key})`}
+        transform={`translate(${L.hi[0]} ${L.hi[1]}) rotate(${L.hi[2]})`}
+      >
+        {hi.map((d, i) => (
+          <path d={d} pathLength="1" style={`--i:${i}`} />
+        ))}
+      </g>
+    </svg>
+  ))}
+  {layouts.map(({ key, L }) => (
+    <button class={`hit ${key}`} type="button" data-hit style={box(L.hit)} aria-label="RENOW" />
+  ))}
+  {layouts.map(({ key, L }) => (
+    <a class={`link ${key}`} href={href} style={box(L.link)} tabindex="-1" aria-hidden="true">
+      <span class="sr">Contribute to ENGENE TIMES</span>
+      <i />
+    </a>
+  ))}
+</div>
+
+<script>
+  const KEY = 'engene-times:unlocked';
+  document.querySelectorAll<HTMLElement>('[data-hire]').forEach((root) => {
+    const id = root.dataset.inclusion;
+    const links = root.querySelectorAll<HTMLAnchorElement>('.link');
+    const hire = (instant: boolean) => {
+      if (root.classList.contains('hired')) return;
+      root.classList.toggle('instant', instant);
+      root.classList.add('hired');
+      links.forEach((a) => {
+        a.removeAttribute('tabindex');
+        a.removeAttribute('aria-hidden');
+      });
+      if (!instant && id) {
+        window.setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('engene-times:unlock-request', { detail: { id } }));
+        }, 2400);
+      }
+    };
+    let found: string[] = [];
+    try {
+      found = JSON.parse(localStorage.getItem(KEY) || '[]');
+    } catch {
+      /* storage may be unavailable */
+    }
+    if (id && found.includes(id)) hire(true);
+    root
+      .querySelectorAll('[data-hit]')
+      .forEach((b) => b.addEventListener('click', () => hire(false)));
+  });
+</script>
+
+<style>
+  .hn {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .wide {
+    display: none;
+  }
+  @media (min-width: 761px) and (min-aspect-ratio: 5/4) {
+    .tall {
+      display: none;
+    }
+    .wide {
+      display: block;
+    }
+  }
+  /* The tap target over the RENOW masthead: invisible, tilted like the paper. */
+  .hit {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: rotate(var(--tilt));
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hit:focus-visible {
+    outline: 2px dashed #d4182a;
+  }
+  .hired .hit {
+    pointer-events: none;
+  }
+  /* "HI": red marker, stroke by stroke. */
+  .hi path {
+    fill: none;
+    stroke: #d4182a;
+    stroke-width: 15;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.94;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .hired .hi path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.22s ease-in calc(var(--i) * 0.2s);
+  }
+  /* Then the fangs grow down from the smile. */
+  .fang {
+    transform: scaleY(0);
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+  }
+  .hired .fang {
+    transform: scaleY(1);
+    transition: transform 1.3s cubic-bezier(0.3, 0, 0.2, 1) 0.95s;
+  }
+  /* And the printed address becomes a real link. */
+  .link {
+    position: absolute;
+    pointer-events: none;
+  }
+  .hired .link {
+    pointer-events: auto;
+  }
+  .link i {
+    position: absolute;
+    left: 0.4%;
+    right: 1%;
+    bottom: 3%;
+    height: 3px;
+    background: #d4182a;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .hired .link i {
+    transform: scaleX(1);
+    transition: transform 0.6s ease 2.2s;
+  }
+  .hired .link:hover i,
+  .hired .link:focus-visible i {
+    height: 5px;
+  }
+  .link:focus-visible {
+    outline: 2px solid #d4182a;
+    outline-offset: 4px;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .instant .hi path,
+  .instant .fang,
+  .instant .link i {
+    transition: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hired .hi path,
+    .hired .fang,
+    .hired .link i {
+      transition-duration: 0.01s;
+    }
+  }
+</style>

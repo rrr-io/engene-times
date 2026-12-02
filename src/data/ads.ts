@@ -5,6 +5,13 @@
  * Ads without `before` are placed by hand inside a feature MDX with <AdBreak id="…" />.
  * Images live in public/ads/ (rendered at 2x): `src` for phones, `wide` for wide screens.
  */
+type HireLayout = {
+  fangs: [number, number, number][];
+  hi: [number, number, number];
+  hit: [number, number, number, number];
+  link: [number, number, number, number];
+};
+
 export interface Ad {
   id: string;
   issue: string;
@@ -39,12 +46,14 @@ export interface Ad {
   };
   /** Shout Out's combo easter egg (ComboBag.astro): bag target [x %, width %]. */
   combo?: { inclusion: string; tall: [number, number]; wide: [number, number]; tilt: number };
-  /** Now hiring's night easter egg (NightFangs.astro): fangs [x, y, angle] in picture pixels. */
-  fangs?: {
+  /** Now hiring's easter egg (HireNow.astro): see the component for the fields. */
+  hire?: {
     inclusion: string;
-    tall: [number, number, number][];
-    wide: [number, number, number][];
+    href: string;
+    tall: HireLayout;
+    wide: HireLayout;
     size: [number, number];
+    tilt: number;
   };
   /** The full-moon easter egg (FullMoon.astro): positions in % of each picture. */
   fullMoon?: {
@@ -162,17 +171,29 @@ export const ADS: Ad[] = [
     width: 2400,
     height: 1600,
     alt: 'ENGENE TIMES recruitment ad with a Now hiring stamp: Today is good. Tomorrow is yours.',
-    fangs: {
+    hire: {
       inclusion: 'sticker-now-hiring',
-      tall: [
-        [1130, 1129, 9.5],
-        [1326, 1115, -21.8],
-      ],
-      wide: [
-        [1130, 929, 9.5],
-        [1326, 915, -21.8],
-      ],
+      href: '/contribute',
       size: [28, 46],
+      tilt: 10,
+      tall: {
+        fangs: [
+          [1130, 1129, 9.5],
+          [1326, 1115, -21.8],
+        ],
+        hi: [1500, 352, 9],
+        hit: [64.5, 20.5, 18, 14],
+        link: [3.5, 87.2, 24.6, 8.8],
+      },
+      wide: {
+        fangs: [
+          [1130, 929, 9.5],
+          [1326, 915, -21.8],
+        ],
+        hi: [1500, 152, 9],
+        hit: [66.4, 13.8, 14.2, 12.5],
+        link: [3.5, 83.8, 24.6, 12.1],
+      },
     },
   },
 ];

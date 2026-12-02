@@ -186,8 +186,8 @@ Familiar hides a third one (`fullMoon`, drawn by `FullMoon.astro`): touch the fu
 the five phases and the page goes dark, the cat's eyes glow and the ad answers "We told you."
 
 Shout Out (`combo`, `ComboBag.astro`): ten fast hits on the bag in a row make a K.O. Now hiring
-(`fangs`, `NightFangs.astro`): at night (20:00 to 06:00) the newspaper smiley grows fangs; add
-`?night` to the address to test it by day.
+(`hire`, `HireNow.astro`): tap RENOW on the newspaper behind; a red HI makes it HIRE NOW, the
+smiley grows fangs and the contribute address becomes a link.
 
 ### Mentions
 

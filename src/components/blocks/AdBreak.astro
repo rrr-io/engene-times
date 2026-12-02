@@ -4,14 +4,14 @@
  * Always the whole ad, side to side, at its own height (nothing is cropped).
  * Wide screens get a 2:1 version made for them (re-arranged), about the height
  * of a desktop browser window. Moonstruck reveals a priority-booking easter egg
- * on a repeat viewing; Blood Pop has a sticker that peels off (PeelSticker); Highway 1009 comes alive after a few seconds (AdMotion); Familiar's full moon can be touched (FullMoon); Shout Out's bag takes combos (ComboBag); Now hiring's smiley grows fangs at night (NightFangs); the fan-made note is in the issue credits. Works on the issue page or inside a feature body.
+ * on a repeat viewing; Blood Pop has a sticker that peels off (PeelSticker); Highway 1009 comes alive after a few seconds (AdMotion); Familiar's full moon can be touched (FullMoon); Shout Out's bag takes combos (ComboBag); Now hiring's RENOW becomes HIRE NOW (HireNow); the fan-made note is in the issue credits. Works on the issue page or inside a feature body.
  */
 import PriorityBooking from '../islands/PriorityBooking';
 import PeelSticker from './PeelSticker.astro';
 import AdMotion from './AdMotion.astro';
 import FullMoon from './FullMoon.astro';
 import ComboBag from './ComboBag.astro';
-import NightFangs from './NightFangs.astro';
+import HireNow from './HireNow.astro';
 import { adById } from '../../data/ads';
 import { url } from '../../lib/url';
 
@@ -43,7 +43,7 @@ if (!ad) throw new Error(`AdBreak: unknown ad "${Astro.props.id}"`);
   {ad.motion && <AdMotion {...ad.motion} />}
   {ad.fullMoon && <FullMoon {...ad.fullMoon} />}
   {ad.combo && <ComboBag {...ad.combo} />}
-  {ad.fangs && <NightFangs {...ad.fangs} />}
+  {ad.hire && <HireNow {...ad.hire} />}
   {ad.peel && <PeelSticker {...ad.peel} />}
   {ad.drip && <div class="drip" aria-hidden="true" style={`--drip: ${ad.drip}`} />}
 </aside>

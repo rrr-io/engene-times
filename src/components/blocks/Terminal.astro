@@ -7,14 +7,40 @@
  */
 interface Props {
   lines: string[];
+  interactive?: boolean;
 }
-const { lines } = Astro.props;
+const { lines, interactive = false } = Astro.props;
 ---
 
 <!-- The full text is rendered at build time, so it is readable without JavaScript. -->
 <!-- The outer div takes the reading column; the <pre> keeps its own padding. -->
-<div class="term-wrap">
+<div class="term-wrap" data-interactive={interactive || undefined}>
   <pre class="term" data-terminal data-lines={JSON.stringify(lines)}>{lines.join('\n')}</pre>
+  {interactive && (
+    <div class="conversation" hidden>
+      <p class="question" data-question aria-live="polite"></p>
+      <form hidden aria-label="Reply to the developer">
+        <label>
+          <span class="prompt" aria-hidden="true">
+            $
+          </span>
+          <span class="sr-only">Your answer (yes or no)</span>
+          <input
+            name="answer"
+            type="text"
+            maxlength="120"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="Type yes or no…"
+            required
+          />
+        </label>
+        <button type="submit">Enter</button>
+      </form>
+      <p class="reply" data-reply role="status" aria-live="polite"></p>
+    </div>
+  )}
 </div>
 
 <script>
@@ -41,14 +67,72 @@ const { lines } = Astro.props;
     }
   }
 
+  function invite(el: HTMLElement) {
+    const root = el.closest<HTMLElement>('[data-interactive]');
+    const conversation = root?.querySelector<HTMLElement>('.conversation');
+    const question = root?.querySelector<HTMLElement>('[data-question]');
+    const form = root?.querySelector<HTMLFormElement>('form');
+    const input = form?.querySelector<HTMLInputElement>('input');
+    const reply = root?.querySelector<HTMLElement>('[data-reply]');
+    if (!root || !conversation || !question || !form || !input || !reply) return;
+    conversation.hidden = false;
+    question.classList.add('waiting');
+    const message = 'Did you find the easter eggs already?';
+    const ready = () => {
+      question.classList.remove('waiting');
+      question.textContent = message;
+      form.hidden = false;
+      root.classList.add('ready');
+    };
+    // No autofocus: scrolling past must not open the phone keyboard.
+    root.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      if (
+        !form.hidden &&
+        !target.closest('button, input, a') &&
+        !window.getSelection()?.toString()
+      ) {
+        input.focus({ preventScroll: true });
+      }
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const answer = input.value
+        .trim()
+        .toLowerCase()
+        .replace(/[.!?]+$/g, '');
+      if (!answer) return;
+      if (/^(no|nope|nah|not yet|not really|n|non ancora)$/.test(answer)) {
+        reply.textContent =
+          'Too bad… The ads are pretty cool, though. Worth a closer look, don’t you think? ;)';
+      } else if (/^(yes|yeah|yep|yup|y|si|sì|found them)$/.test(answer)) {
+        reply.textContent = 'Nice. You have a good eye. Are you sure you found them all? ;)';
+      } else {
+        reply.textContent = 'Just a yes or no will do. I’m a tiny terminal, not an AI. ;)';
+      }
+      input.value = '';
+    });
+    window.setTimeout(ready, 2200);
+  }
+
   function type(el: HTMLElement) {
     const lines: string[] = JSON.parse(el.dataset.lines ?? '[]');
-    if (reduce) return render(el, lines);
+    if (reduce) {
+      render(el, lines);
+      invite(el);
+      return;
+    }
     const done: string[] = [];
     let li = 0;
     let ci = 0;
     const tick = () => {
-      if (li >= lines.length) return render(el, done, '$ ', true);
+      if (li >= lines.length) {
+        if (el.closest('[data-interactive]')) {
+          render(el, done);
+          invite(el);
+        } else render(el, done, '$ ', true);
+        return;
+      }
       const line = lines[li];
       ci++;
       render(el, done, line.slice(0, ci), true);
@@ -84,13 +168,18 @@ const { lines } = Astro.props;
 <style>
   .term-wrap {
     margin-block: 32px;
+    background: #0c0b0a;
+    color: var(--cream);
+    border: 1px solid #3a3532;
+    font: 15px/1.7 var(--font-mono);
+    overflow-wrap: anywhere;
   }
   .term {
     font-family: var(--font-mono);
     font-size: 15px;
     background: #0c0b0a;
     color: var(--cream);
-    border: 1px solid #3a3532;
+    border: 0;
     padding: 24px;
     /* No fixed height: the box grows line by line as the text is typed. */
     min-height: calc(1.7em + 48px);
@@ -98,6 +187,88 @@ const { lines } = Astro.props;
     white-space: pre-wrap;
     line-height: 1.7;
     margin: 0;
+  }
+  .conversation {
+    padding: 0 24px 24px;
+  }
+  .question,
+  .reply {
+    margin: 0;
+    white-space: pre-wrap;
+  }
+  .reply:not(:empty) {
+    margin-top: 16px;
+    color: var(--rose);
+  }
+  .waiting::after {
+    content: '█';
+    color: var(--rose);
+    animation: terminal-blink 1s steps(1) infinite;
+  }
+  @keyframes terminal-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+  .prompt {
+    color: var(--rose);
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    border-bottom: 1px solid #625b55;
+    border-radius: 0;
+    padding: 8px 0;
+    background: transparent;
+    color: var(--cream);
+    caret-color: var(--rose);
+    font: 16px/1.5 var(--font-mono);
+  }
+  input::placeholder {
+    color: #bdb6ab;
+  }
+  button {
+    padding: 10px 12px;
+    min-height: 44px;
+    border: 1px solid #625b55;
+    background: transparent;
+    color: var(--cream);
+    cursor: pointer;
+    font: inherit;
+  }
+  button:hover {
+    border-color: var(--rose);
+  }
+  .ready {
+    cursor: text;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .waiting::after {
+      animation: none;
+    }
   }
   .term :global(.p) {
     color: var(--rose);
