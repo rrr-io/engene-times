@@ -148,7 +148,7 @@ export const INCLUSIONS: Inclusion[] = [
     from: 'Shout Out · Advertisement',
     anchor: 'ad-shout-out',
     light: true,
-    art: `inclusions/${ISSUE_01}/sticker-shout-out.webp`,
+    art: `inclusions/${ISSUE_01}/sticker-shout-out-v2.webp`,
   },
   {
     id: 'sticker-now-hiring',

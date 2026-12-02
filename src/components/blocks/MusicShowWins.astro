@@ -205,6 +205,41 @@ let n = 0;
     });
     strip.addEventListener('dragstart', (e) => e.preventDefault());
 
+    // The fade on the right edge says there is more; it goes at the end.
+    const edge = () =>
+      strip.classList.toggle(
+        'at-end',
+        strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 8,
+      );
+    strip.addEventListener('scroll', edge, { passive: true });
+    edge();
+
+    // On arrival, the strip slides a little to the left and back, once, to
+    // show that it scrolls sideways (unless the reader already touched it).
+    if (!reduce) {
+      let touched = false;
+      const mark = () => (touched = true);
+      strip.addEventListener('pointerdown', mark, { once: true });
+      strip.addEventListener('wheel', mark, { once: true, passive: true });
+      const io = new IntersectionObserver(
+        ([e]) => {
+          if (!e?.isIntersecting) return;
+          io.disconnect();
+          window.setTimeout(() => {
+            if (touched || strip.scrollLeft > 0) return;
+            strip.classList.add('dragging'); // no snapping during the hint
+            strip.scrollTo({ left: Math.min(160, strip.clientWidth * 0.4), behavior: 'smooth' });
+            window.setTimeout(() => {
+              strip.scrollTo({ left: 0, behavior: 'smooth' });
+              window.setTimeout(() => strip.classList.remove('dragging'), 600);
+            }, 750);
+          }, 500);
+        },
+        { threshold: 0.6 },
+      );
+      io.observe(strip);
+    }
+
     // The player.
     let current = 0;
     const show = (i: number) => {
@@ -339,6 +374,11 @@ let n = 0;
     scrollbar-width: thin;
     cursor: grab;
   }
+  /* More to the right: the strip fades out at the right edge until its end. */
+  .eras:not(.at-end) {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 72px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 72px), transparent);
+  }
   .eras.dragging {
     cursor: grabbing;
     user-select: none;
@@ -389,8 +429,11 @@ let n = 0;
     display: flex;
     gap: 12px;
   }
+  /* The width is set too, not only the flex basis: Safari sizes the era from
+     its content and would otherwise let the next era overlap the clips. */
   .tiles li {
     flex: 0 0 clamp(190px, 18vw, 240px);
+    width: clamp(190px, 18vw, 240px);
   }
   .tile {
     display: grid;

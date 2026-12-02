@@ -28,7 +28,7 @@ const { title = VOICE_PARTS[1].title, titleEm } = Astro.props;
       <div>
         <span class="chapter serif">03</span>
         <h2 class="serif" id="voice-part-1">
-          {title}
+          <span class="ghost">{title}</span>
           {titleEm && <em>{titleEm}</em>}
         </h2>
         <div class="intro">
@@ -115,12 +115,22 @@ const { title = VOICE_PARTS[1].title, titleEm } = Astro.props;
     line-height: 0.95;
     text-wrap: balance;
   }
+  /* The chapter's name, very large and see-through; the part's name in front. */
+  .ghost {
+    display: block;
+    font-size: clamp(64px, 12.5vw, 184px);
+    line-height: 0.86;
+    letter-spacing: -0.015em;
+    color: rgb(243 236 223 / 0.2);
+  }
   h2 em {
+    position: relative;
     display: block;
     color: var(--rose);
-    margin-top: 0.5em;
-    font-size: clamp(25px, 3vw, 40px);
-    line-height: 1.15;
+    margin-top: -0.42em;
+    padding-left: 0.08em;
+    font-size: clamp(34px, 4.6vw, 64px);
+    line-height: 1.05;
   }
   .intro :global(p),
   .intro {
