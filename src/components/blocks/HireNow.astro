@@ -1,8 +1,8 @@
 ---
 /**
  * HireNow: an easter egg on the Now hiring ad. The newspaper on the rack
- * behind reads "RENOW". Tap it and a red marker scribbles "HI" in front of it
- * (HIRENOW: hire now), two fangs grow from the smiley on the newspaper, and
+ * behind reads "RENOW". Tap it and an H and an I cut out of another paper are
+ * pasted on its line, in front of it (HIRENOW: hire now), two fangs grow from the smiley on the newspaper, and
  * "engenetimes.com/contribute" at the bottom becomes a real link. The first
  * time, the fanged smiley sticker is unlocked in the Collection; readers who
  * already have it find the ad already "hired" when they come back.
@@ -34,13 +34,6 @@ interface Props {
 const { inclusion, href, tall, wide, size, tilt } = Astro.props;
 const [w, l] = size;
 const fang = `M${-w / 2} 0C${-w * 0.43} ${l * 0.4} ${-w * 0.18} ${l * 0.72} 0 ${l}C${w * 0.18} ${l * 0.72} ${w * 0.43} ${l * 0.4} ${w / 2} 0Z`;
-// "HI" in quick marker strokes, about 170 px tall, in drawing order.
-const hi = [
-  'M14 6C11 58 7 118 2 168',
-  'M62 -2C60 52 58 106 55 158',
-  'M-16 94C12 91 42 88 78 84',
-  'M110 -6C104 46 90 112 70 162',
-];
 const layouts = [
   { key: 'tall', vb: '0 0 2400 1600', L: tall },
   { key: 'wide', vb: '0 0 2400 1200', L: wide },
@@ -68,17 +61,14 @@ const box = (b: Box) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]
           <feComposite in="SourceGraphic" in2="m" operator="in" />
           <feGaussianBlur stdDeviation="0.7" />
         </filter>
-        <filter id={`hn-marker-${key}`} x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.06"
-            numOctaves="2"
-            seed="8"
-            result="t"
-          />
-          <feDisplacementMap in="SourceGraphic" in2="t" scale="5" result="d" />
-          <feGaussianBlur in="d" stdDeviation="0.9" />
+        <filter id={`hn-scrap-${key}`} x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#000" flood-opacity="0.4" />
+          <feGaussianBlur stdDeviation="0.5" />
         </filter>
+        <linearGradient id={`hn-scrapfill-${key}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#dde2e6" />
+          <stop offset="1" stop-color="#b9c1c8" />
+        </linearGradient>
         <linearGradient id={`hn-paper-${key}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#8d928a" />
           <stop offset="0.55" stop-color="#a7aba2" />
@@ -101,12 +91,36 @@ const box = (b: Box) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]
       </g>
       <g
         class="hi"
-        filter={`url(#hn-marker-${key})`}
+        filter={`url(#hn-scrap-${key})`}
         transform={`translate(${L.hi[0]} ${L.hi[1]}) rotate(${L.hi[2]})`}
       >
-        {hi.map((d, i) => (
-          <path d={d} pathLength="1" style={`--i:${i}`} />
-        ))}
+        {/* Two letters cut from the same paper, on RENOW's own line and size. */}
+        <g class="scrap" transform="rotate(-3 30 44)">
+          <path d="M-4 4 L60 2 L62 98 L-2 96 Z" fill="#fbfaf6" />
+          <text
+            x="29"
+            y="88"
+            text-anchor="middle"
+            font-family="Anton, Impact, sans-serif"
+            font-size="104"
+            fill="#141414"
+          >
+            H
+          </text>
+        </g>
+        <g class="scrap" transform="rotate(4 92 44)" style="--d:0.12s">
+          <path d="M68 6 L110 3 L112 99 L70 97 Z" fill="#fbfaf6" />
+          <text
+            x="92"
+            y="88"
+            text-anchor="middle"
+            font-family="Anton, Impact, sans-serif"
+            font-size="104"
+            fill="#141414"
+          >
+            I
+          </text>
+        </g>
       </g>
     </svg>
   ))}
@@ -116,7 +130,6 @@ const box = (b: Box) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]
   {layouts.map(({ key, L }) => (
     <a class={`link ${key}`} href={href} style={box(L.link)} tabindex="-1" aria-hidden="true">
       <span class="sr">Contribute to ENGENE TIMES</span>
-      <i />
     </a>
   ))}
 </div>
@@ -196,20 +209,19 @@ const box = (b: Box) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]
   .hired .hit {
     pointer-events: none;
   }
-  /* "HI": red marker, stroke by stroke. */
-  .hi path {
-    fill: none;
-    stroke: #d4182a;
-    stroke-width: 15;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0.94;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
+  /* "HI": two cut-out letters pasted on before RENOW, one after the other. */
+  .scrap {
+    opacity: 0;
+    transform: scale(1.35) rotate(-8deg);
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
   }
-  .hired .hi path {
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset 0.22s ease-in calc(var(--i) * 0.2s);
+  .hired .scrap {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.15s ease var(--d, 0s),
+      transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) var(--d, 0s);
   }
   /* Then the fangs grow down from the smile. */
   .fang {
@@ -219,7 +231,7 @@ const box = (b: Box) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]
   }
   .hired .fang {
     transform: scaleY(1);
-    transition: transform 1.3s cubic-bezier(0.3, 0, 0.2, 1) 0.95s;
+    transition: transform 1.3s cubic-bezier(0.3, 0, 0.2, 1) 0.6s;
   }
   /* And the printed address becomes a real link. */
   .link {
@@ -228,24 +240,6 @@ const box = (b: Box) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]
   }
   .hired .link {
     pointer-events: auto;
-  }
-  .link i {
-    position: absolute;
-    left: 0.4%;
-    right: 1%;
-    bottom: 3%;
-    height: 3px;
-    background: #d4182a;
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-  }
-  .hired .link i {
-    transform: scaleX(1);
-    transition: transform 0.6s ease 2.2s;
-  }
-  .hired .link:hover i,
-  .hired .link:focus-visible i {
-    height: 5px;
   }
   .link:focus-visible {
     outline: 2px solid #d4182a;
@@ -259,15 +253,13 @@ const box = (b: Box) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  .instant .hi path,
-  .instant .fang,
-  .instant .link i {
+  .instant .scrap,
+  .instant .fang {
     transition: none !important;
   }
   @media (prefers-reduced-motion: reduce) {
-    .hired .hi path,
-    .hired .fang,
-    .hired .link i {
+    .hired .scrap,
+    .hired .fang {
       transition-duration: 0.01s;
     }
   }

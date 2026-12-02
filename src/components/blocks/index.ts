@@ -46,3 +46,4 @@ export { default as AdBreak } from './AdBreak.astro';
 export { default as MemberStrips } from './MemberStrips.astro';
 
 export { default as GroupInterviewPreviews } from './GroupInterviewPreviews.astro';
+export { default as RansomHead } from './RansomHead.astro';

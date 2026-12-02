@@ -308,3 +308,8 @@ select {
 .feature#beyond-borders::after {
   bottom: 24px;
 }
+
+/* Creative Corner: no rule above its part heading (the heading is RansomHead). */
+.feature#creative-corner .part {
+  border-top: 0;
+}
