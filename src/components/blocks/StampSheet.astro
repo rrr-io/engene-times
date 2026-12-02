@@ -19,8 +19,10 @@ interface Props {
   partNumber?: 2 | 4;
   showHeading?: boolean;
   editorial?: boolean;
+  /** Chapter number shown above the editorial title, e.g. "05". */
+  number?: string;
 }
-const { partNumber = 2, showHeading = true, editorial = false } = Astro.props;
+const { partNumber = 2, showHeading = true, editorial = false, number } = Astro.props;
 const stamps = VOICE.filter((v) => v.part === partNumber);
 const part = VOICE_PARTS[partNumber];
 const members = [...new Set(stamps.map((s) => s.member))];
@@ -41,6 +43,7 @@ const SIX = MEMBERS.join(' · ');
       <header class="dispatch">
         <div class="dispatch-grid">
           <h2 class="serif" id="fan-accounts-title">
+            {number && <span class="chnum">{number}</span>}
             Voice of ENGENEs <em>— Fan Accounts</em>
           </h2>
           <div class="dispatch-note">
@@ -206,7 +209,9 @@ const SIX = MEMBERS.join(' · ');
       ),
       repeating-linear-gradient(3deg, transparent 0 3px, rgb(91 72 49 / 0.035) 3px 4px),
       repeating-linear-gradient(93deg, transparent 0 5px, rgb(255 255 255 / 0.15) 5px 6px);
-    box-shadow: inset 0 18px 30px -28px rgb(52 37 22 / 0.25);
+    /* The texture fades in from the plain section above (no hard edge). */
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 clamp(120px, 16vw, 240px));
+    mask-image: linear-gradient(to bottom, transparent, #000 clamp(120px, 16vw, 240px));
   }
   .editorial .in {
     padding-top: clamp(36px, 5vw, 64px);
@@ -228,6 +233,14 @@ const SIX = MEMBERS.join(' · ');
     font-size: clamp(42px, 5.2vw, 76px);
     line-height: 0.88;
     margin: 0;
+  }
+  /* Chapter number, as in the other chapter headings (ChapterHead). */
+  .chnum {
+    display: block;
+    margin-bottom: 0.18em;
+    font-size: clamp(56px, 8vw, 96px);
+    line-height: 0.9;
+    color: var(--red);
   }
   .dispatch h2 em {
     display: block;

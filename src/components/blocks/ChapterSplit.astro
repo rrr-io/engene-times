@@ -1,0 +1,63 @@
+---
+/**
+ * ChapterSplit — a chapter opening with something beside it: the chapter
+ * heading (red watermark number + title, a little smaller than the usual
+ * watermark heading) on the left, the slot on the right on wide screens;
+ * stacked on phones. Use it with `hideHead: true` in the feature frontmatter,
+ * so the heading is not printed twice.
+ *
+ *   <ChapterSplit feature={props.feature}>
+ *     <VoiceContents parts={[4]} compact />
+ *   </ChapterSplit>
+ */
+import ChapterHead from './ChapterHead.astro';
+
+interface Props {
+  feature: { number: string; title: string; titleEm?: string };
+}
+const { feature } = Astro.props;
+---
+
+<div class="csplit">
+  <div class="head">
+    <ChapterHead
+      number={feature.number}
+      title={feature.title}
+      titleEm={feature.titleEm}
+      watermark
+    />
+  </div>
+  <div class="side">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .csplit {
+    display: grid;
+    gap: clamp(8px, 2vw, 24px);
+    padding-top: clamp(48px, 6vw, 88px);
+    margin-bottom: clamp(40px, 5vw, 72px);
+  }
+  .csplit :global(.chead.watermark) {
+    min-height: clamp(220px, 24vw, 360px);
+    margin-bottom: 0;
+  }
+  .csplit :global(.chapter-watermark) {
+    left: 0;
+    font-size: clamp(260px, 30vw, 440px);
+  }
+  .side :global(.vc) {
+    margin: 0;
+    padding-inline: 0;
+  }
+  .side :global(.vc.compact)::before {
+    left: 44px;
+  }
+  @media (min-width: 900px) {
+    .csplit {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: center;
+    }
+  }
+</style>

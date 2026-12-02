@@ -7,6 +7,7 @@
  * Each row is a link to its interview, which opens in the reader.
  *
  *   <VoiceContents />
+ *   <VoiceContents parts={[4]} compact />   phone layout everywhere (narrow column)
  *
  * Titles, numbers and reading times come from src/data/voice.ts.
  */
@@ -14,6 +15,8 @@ import { VOICE, VOICE_PARTS, VOICE_COLORS, voiceNumber } from '../../data/voice'
 
 interface Props {
   parts?: (keyof typeof VOICE_PARTS)[];
+  /** Numbers on the rule at the left, as on phones: for a narrow column. */
+  compact?: boolean;
 }
 const selectedParts = Astro.props.parts ?? [1, 4, 2, 3];
 const parts = selectedParts.map((p) => ({
@@ -23,7 +26,7 @@ const parts = selectedParts.map((p) => ({
 }));
 ---
 
-<nav class="vc bleed" aria-label="Interview contents">
+<nav class:list={['vc', 'bleed', { compact: Astro.props.compact }]} aria-label="Interview contents">
   {parts.map((p) => (
     <section class="part" data-part={p.part}>
       <h3 class="ph">
@@ -244,5 +247,39 @@ const parts = selectedParts.map((p) => ({
       left: 40px;
       top: 20px;
     }
+  }
+  /* compact: the phone layout at every width. */
+  .vc.compact::before {
+    left: calc(var(--gutter) + 44px);
+  }
+  .compact .ph {
+    grid-template-columns: 1fr;
+    padding-left: 62px;
+  }
+  .compact .ph span {
+    text-align: left;
+  }
+  .compact .row {
+    grid-template-columns: 1fr;
+    padding: 12px 0 12px 62px;
+  }
+  .compact .l {
+    text-align: left;
+  }
+  .compact .n {
+    position: absolute;
+    left: 0;
+    top: 13px;
+    font-size: 22px;
+  }
+  .compact .r {
+    margin-top: 4px;
+  }
+  .compact .m {
+    display: none;
+  }
+  .compact .row::after {
+    left: 40px;
+    top: 20px;
   }
 </style>

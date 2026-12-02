@@ -269,7 +269,7 @@ select {
 }
 .feature#voice-of-engenes {
   padding-block: 0;
-  border-bottom: 0;
+  border-block: 0;
 }
 .feature#encode {
   border-top: 0;

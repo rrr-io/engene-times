@@ -7,6 +7,7 @@ titleEm: Borders
 summary: ENHYPEN ASIA and About ENHYPEN share the stories behind their communities.
 anchor: beyond-borders
 theme: sand
+hideHead: true
 credits:
   - role: Coordination
     name: Kath
@@ -14,7 +15,9 @@ credits:
     name: '@Enasiabackup, @About___Enhypen'
 ---
 
-<VoiceContents parts={[4]} />
+<ChapterSplit feature={props.feature}>
+  <VoiceContents parts={[4]} compact />
+</ChapterSplit>
 
 <GroupInterviewPreviews />
 

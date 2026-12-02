@@ -20,6 +20,7 @@ export { default as IlyHero } from './IlyHero.astro';
 export { default as Letters } from './Letters.astro';
 export { default as Timeline } from './Timeline.astro';
 export { default as ChapterHead } from './ChapterHead.astro';
+export { default as ChapterSplit } from './ChapterSplit.astro';
 export { default as Part } from './Part.astro';
 export { default as Manifesto } from './Manifesto.astro';
 export { default as Litany } from './Litany.astro';

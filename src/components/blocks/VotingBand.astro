@@ -218,7 +218,8 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     position: relative;
     isolation: isolate;
   }
-  .mobile-ticker {
+  /* (doubled class: .ticker-band below would otherwise show it on desktop too) */
+  .ticker-band.mobile-ticker {
     display: none;
   }
   .facts {
@@ -294,7 +295,7 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     .section-ticker {
       display: none;
     }
-    .mobile-ticker {
+    .ticker-band.mobile-ticker {
       display: flex;
       left: 50%;
       right: auto;
@@ -303,6 +304,7 @@ const ticker = Array.from({ length: 4 }, () => `${em ?? ''} · ${v?.name ?? ''} 
     }
     .ticker {
       font-size: clamp(180px, 48vw, 300px);
+      animation-duration: 7s;
     }
     .grid {
       grid-template-columns: 1fr;
