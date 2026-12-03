@@ -105,7 +105,7 @@ export function drawBackText(ctx: CanvasRenderingContext2D, card: CardText, colo
   ctx.strokeStyle = color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  caps(ctx, card.number, W / 2, 11 * u, 3.9 * u, 0.85);
+  if (card.number) caps(ctx, card.number, W / 2, 11 * u, 3.9 * u, 0.85);
   // Award block, centred a little above the middle.
   caps(ctx, 'Daesang', W / 2, 48 * u, 3.9 * u, 0.55);
   ctx.font = `italic 400 ${15 * u}px ${SERIF}`;

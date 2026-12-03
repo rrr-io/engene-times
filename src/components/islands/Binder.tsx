@@ -20,6 +20,8 @@ export interface BinderItem {
   id: string;
   kind: string;
   label: string;
+  /** Optional name printed on the back, separate from the collection title. */
+  backLabel?: string;
   face: string;
   from: string;
   /** Link to the feature that hides this inclusion. */
@@ -68,7 +70,7 @@ function MamaBack({ item }: { item: BinderItem }) {
       <Stars seed={item.id} />
       {/* Everything centred: number at the top, the award in the middle,
           member and issue at the bottom. */}
-      <small className="mm-num">{item.number}</small>
+      {item.number && <small className="mm-num">{item.number}</small>}
       <span className="mm-award">
         <small className="mm-faint">Daesang</small>
         <strong className="mm-title">
@@ -81,7 +83,7 @@ function MamaBack({ item }: { item: BinderItem }) {
         <small className="mm-faint">2026 MAMA Awards</small>
       </span>
       <span className="mm-bot">
-        <strong>{item.label}</strong>
+        <strong>{item.backLabel ?? item.label}</strong>
         <small className="mm-faint">
           Engene Times · Issue 01
           <br />
@@ -144,6 +146,7 @@ export default function Binder({ items: all, issueTitle, issueNumber }: Props) {
     .map((i) => ({
       id: i.id,
       label: i.label,
+      backLabel: i.backLabel,
       number: i.number ?? '',
       image: i.image!,
       effect: i.effect ?? ('none' as const),

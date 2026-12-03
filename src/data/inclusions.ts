@@ -21,6 +21,8 @@ export interface Inclusion {
   issue: string;
   kind: InclusionKind;
   label: string;
+  /** Optional name printed on the back, separate from the collection title. */
+  backLabel?: string;
   face: string;
   /** Feature that hides it, shown on the locked card. */
   from: string;
@@ -169,6 +171,10 @@ export const INCLUSIONS: Inclusion[] = [
     issue: ISSUE_01,
     kind: 'Photocard',
     label: '6th anniversary',
+    backLabel: 'ENHYPEN',
+    back: 'mama-2026',
+    effect: 'sparkle',
+    embossBack: true,
     face: '6',
     from: 'ILY, ENHYPEN.',
     anchor: 'ily-enhypen',

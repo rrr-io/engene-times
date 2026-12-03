@@ -30,6 +30,8 @@ import './viewer.css';
 export interface ViewerCard {
   id: string;
   label: string;
+  /** Optional name printed on the back, separate from the collection title. */
+  backLabel?: string;
   number: string;
   image: string;
   effect: Effect;
@@ -71,7 +73,7 @@ function facesFor(card: ViewerCard): Promise<CardFaces> {
         document.fonts.load(`500 20px Inter`),
       ]).catch(() => {});
       const img = await loadImage(card.image);
-      const text = { label: card.label, number: card.number };
+      const text = { label: card.backLabel ?? card.label, number: card.number };
       const front = canvas();
       drawPhotoFront(front.getContext('2d')!, img);
       const back = canvas();
