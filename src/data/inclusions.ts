@@ -30,6 +30,8 @@ export interface Inclusion {
   light?: boolean;
   /** Photocards: front photo in /public (path without leading slash). */
   image?: string;
+  /** Photocards: description of the photo (default: the member with the MAMA trophies). */
+  alt?: string;
   /** Stickers: transparent artwork in /public, shown on the light card. Replaces `face`. */
   art?: string;
   /** Printed card number, e.g. "03 / 06". */
@@ -170,6 +172,9 @@ export const INCLUSIONS: Inclusion[] = [
     face: '6',
     from: 'ILY, ENHYPEN.',
     anchor: 'ily-enhypen',
+    // The group photo with the 2026 MAMA trophies (caption removed).
+    image: `inclusions/${ISSUE_01}/pc-anniversary-v3.webp`,
+    alt: 'ENHYPEN, all six, with their 2026 MAMA trophies',
   },
 ];
 

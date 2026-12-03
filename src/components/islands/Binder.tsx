@@ -27,6 +27,8 @@ export interface BinderItem {
   light?: boolean;
   /** Front photo (already base-path aware). */
   image?: string;
+  /** Description of the front photo. */
+  alt?: string;
   /** Sticker artwork (already base-path aware). */
   art?: string;
   /** Printed number, e.g. "03 / 06". */
@@ -270,7 +272,7 @@ export default function Binder({ items: all, issueTitle, issueNumber }: Props) {
                         <span className="bd-f photo">
                           <img
                             src={it.image}
-                            alt={`${it.label} holding the 2026 MAMA trophies`}
+                            alt={it.alt ?? `${it.label} holding the 2026 MAMA trophies`}
                             loading="lazy"
                           />
                         </span>
