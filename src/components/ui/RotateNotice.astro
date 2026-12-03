@@ -4,11 +4,11 @@
  * back upright: the site is laid out for portrait on phones, and browsers do
  * not let a web page lock the screen's rotation. Shown only on touch screens
  * that are short and in landscape (not on tablets, laptops or desktops), with
- * CSS alone. Turning the phone back hides it.
+ * screen orientation rather than viewport shape (the keyboard changes that).
  */
 ---
 
-<div class="rotate" role="alert" aria-live="polite">
+<div class="rotate" data-rotate-notice role="alert" aria-live="polite">
   <svg class="phone" viewBox="0 0 64 64" aria-hidden="true">
     <rect x="20" y="6" width="24" height="52" rx="5" />
     <line x1="29" y1="51" x2="35" y2="51" />
@@ -20,28 +20,55 @@
   <p class="sub">This issue is laid out to be read in portrait.</p>
 </div>
 
+<script>
+  import { shouldShowRotateNotice } from '../../lib/rotate-notice';
+
+  const notices = document.querySelectorAll<HTMLElement>('[data-rotate-notice]');
+  const touch = matchMedia('(pointer: coarse)');
+  function update() {
+    const active = document.activeElement;
+    const editing =
+      active instanceof HTMLElement &&
+      (active.matches('input, textarea, select') || active.isContentEditable);
+    const visible = shouldShowRotateNotice({
+      coarse: touch.matches,
+      editing,
+      orientation: screen.orientation?.type,
+      legacyAngle: (window as Window & { orientation?: number }).orientation,
+      width: screen.width,
+      height: screen.height,
+    });
+    notices.forEach((notice) => notice.toggleAttribute('data-visible', visible));
+  }
+  update();
+  touch.addEventListener('change', update);
+  screen.orientation?.addEventListener('change', update);
+  window.addEventListener('orientationchange', update);
+  window.addEventListener('resize', update);
+  document.addEventListener('focusin', update);
+  document.addEventListener('focusout', () => requestAnimationFrame(update));
+</script>
+
 <style>
   .rotate {
     display: none;
   }
-  @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
-    .rotate {
-      position: fixed;
-      inset: 0;
-      z-index: 2147483000;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 24px;
-      background: var(--paper, #f3eee4);
-      color: var(--ink, #141414);
-      text-align: center;
-    }
-    :global(html:has(.rotate)) {
-      overflow: hidden;
-    }
+  .rotate[data-visible] {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 24px;
+    background: var(--paper, #f3eee4);
+    color: var(--ink, #141414);
+    text-align: center;
+  }
+  :global(html:has(.rotate[data-visible])) {
+    overflow: hidden;
   }
   .phone {
     width: 56px;
