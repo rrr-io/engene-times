@@ -173,7 +173,7 @@ export const INCLUSIONS: Inclusion[] = [
     label: '6th anniversary',
     backLabel: 'ENHYPEN',
     back: 'mama-2026',
-    effect: 'sparkle',
+    effect: 'holo',
     embossBack: true,
     face: '6',
     from: 'ILY, ENHYPEN.',
