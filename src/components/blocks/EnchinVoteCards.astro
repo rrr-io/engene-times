@@ -1,0 +1,68 @@
+---
+import Icon from '../ui/Icon.astro';
+const characters = ['jakey', 'noxstar', 'snowe', 'kishu', 'puni', 'wonchu'];
+const projects = [
+  { theme: 'blue', title: 'ENCHIN', subtitle: 'VOTE 2.0', label: 'MAMA2026 - VOTING PROOF CUSTOMIZER', description: 'Your vote, your username, your favourite ENCHIN.', href: 'https://hayeoncafe.github.io/ENCHINMAMAVOTE2.0/', action: 'Make it cute' },
+  { theme: 'spooky', title: 'SPOOKY', subtitle: 'ENCHIN VOTE', label: 'MAMA2026 - VOTING PROOF CUSTOMIZER', description: 'Dress up your voting proof with a spooky ENCHIN.', href: 'https://hayeoncafe.github.io/spookyenchin/', action: 'Make it spooky' },
+];
+---
+
+{projects.map(project => (
+  <a class:list={['et-card', 'enchin-vote-card', project.theme]} href={project.href} target="_blank" rel="noopener noreferrer">
+    <div class="et-top">
+      <span class="et-eyebrow">{project.label}</span>
+      <h3>{project.title}<span>{project.subtitle}</span></h3>
+    </div>
+    <div class="enchin-cast" aria-hidden="true">
+      {characters.map(character => (
+        <img src={`/features/01-ily-enhypen/projects/enchin-vote/${project.theme}-${character}.webp`} alt="" width="90" height="90" loading="lazy" decoding="async" />
+      ))}
+    </div>
+    <div class="et-bottom">
+      <p>{project.description}</p>
+      <span class="et-cta">{project.action}<Icon name="out" /></span>
+      <small>made by @jaykemate</small>
+    </div>
+  </a>
+))}
+
+<style>
+  .et-card.enchin-vote-card {
+    gap: 20px;
+    color: #fff;
+    background: radial-gradient(circle at 12px 12px, #ffffff24 2px, transparent 3px) 0 0 / 32px 32px, #3474bc;
+    border: 2px solid #acd4f8;
+    box-shadow: inset 0 -7px #183d702b;
+  }
+  .enchin-vote-card .et-eyebrow { color: #fff; margin-bottom: 16px; font: 500 14px/1.3 'Fredoka', sans-serif; letter-spacing: .03em; text-transform: none; }
+  .enchin-vote-card h3 {
+    font-family: 'Chewy', 'Fredoka', sans-serif;
+    font-size: clamp(36px, 13cqw, 56px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -.025em;
+    text-shadow: 0 4px #172947;
+  }
+  .enchin-vote-card h3 span { margin-top: 6px; color: #d6f75a; font-size: .56em; letter-spacing: .03em; }
+  .enchin-cast { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; }
+  .enchin-cast img { width: 100%; height: 82px; object-fit: contain; filter: drop-shadow(0 3px 1px #111a2b33); }
+  .blue .enchin-cast { gap: 6px; margin-inline: -10px; }
+  .blue .enchin-cast img { height: auto; aspect-ratio: 1; }
+  .spooky .enchin-cast img { height: auto; aspect-ratio: 1; border-radius: 24%; border: 3px solid #fff8ec; background: #281127; box-shadow: 0 3px 0 #21132f; }
+  .enchin-vote-card .et-bottom p { font-family: 'Fredoka', sans-serif; font-size: 16px; }
+  .enchin-vote-card .et-cta { font-family: 'Fredoka', sans-serif; font-size: 14px; letter-spacing: .02em; }
+  .enchin-cast img:nth-child(3n + 1) { transform: rotate(-8deg); }
+  .enchin-cast img:nth-child(3n) { transform: rotate(8deg); }
+  .enchin-vote-card .et-bottom { gap: 12px; }
+  .enchin-vote-card .et-cta { background: #fff; color: #111a2b; border: 2px solid #111a2b; border-radius: 24px; box-shadow: 0 3px #111a2b; }
+  .enchin-vote-card small { font: 500 11px/1.5 var(--et-mono); color: #fff; }
+  .et-card.enchin-vote-card.spooky {
+    background: radial-gradient(circle at 12px 12px, #ffd23b1c 2px, transparent 3px) 0 0 / 32px 32px, linear-gradient(#d83b57, #ab1737);
+    border: 2px dashed #ffe3d5;
+    outline: 4px solid #be2545;
+    outline-offset: -6px;
+  }
+  .spooky h3 { color: #ffd23b; text-shadow: 2px 3px #21132f; }
+  .spooky h3 span { color: #fff8ec; }
+  .spooky .et-cta { background: #ffd23b; }
+</style>

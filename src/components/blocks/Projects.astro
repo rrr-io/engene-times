@@ -17,19 +17,15 @@
  *   wears its project's identity. Styles: styles/projects/*.css, scoped to
  *   .et-sites and .ensite-arcade; the carousel turns their grids into rows.
  *
- * ENCHIN: its link (enchin2026mamavote.netlify.app) answered "Site not
- * found" on 29 Nov 2026, so the card is not shown. Fix the link, then set
- * SHOW_ENCHIN to true.
  */
 import Icon from '../ui/Icon.astro';
-import { iconSvg } from '../../lib/icons';
+import EnchinVoteCards from './EnchinVoteCards.astro';
 import '../../styles/projects/et-sites.css';
 import '../../styles/projects/enarcade.css';
 import '../../styles/projects/kart.css';
 
-const SHOW_ENCHIN = false;
 const FONTS =
-  'https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Titillium+Web:wght@600;700;900&family=Press+Start+2P&family=VT323&family=Rubik:wght@700;800;900&family=Oxanium:wght@600;800&family=Fredoka:wght@500;600;700&display=swap';
+  'https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Titillium+Web:wght@600;700;900&family=Press+Start+2P&family=VT323&family=Rubik:wght@700;800;900&family=Oxanium:wght@600;800&family=Fredoka:wght@500;600;700&family=Chewy&display=swap';
 ---
 
 <link rel="stylesheet" href={FONTS} />
@@ -54,15 +50,7 @@ const FONTS =
   >
     <div class="track">
       <section class="et-sites" aria-label="Sites made by ENGENEs">
-        {SHOW_ENCHIN && (
-          <Fragment
-            set:html={`<a class="et-card et-enchin" href="https://enchin2026mamavote.netlify.app/" target="_blank" rel="noopener noreferrer">
-    <div class="et-top"><span class="et-eyebrow">ENCHIN · MAMA 2026</span><h3>Little stars.<span>Big support.</span></h3><div class="et-mini-tags" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="et-art" aria-hidden="true"><svg viewBox="0 0 160 160"><rect x="26" y="27" width="111" height="111" rx="23" fill="#c7b0dd"/><rect x="17" y="17" width="111" height="111" rx="23" fill="#fff8e9" stroke="#9a7db9" stroke-width="3"/><path d="M73 34 84 57 110 61 91 79 95 105 73 93 50 105 54 79 35 61 61 57Z" fill="#d5b4ed" stroke="#80609b" stroke-width="2"/><path d="m60 72 9 9 18-20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M137 4v18m-9-9h18M9 128v12m-6-6h12" stroke="#987ab5" stroke-width="3"/></svg></div>
-    <div class="et-bottom"><p>A little ENCHIN spirit.<br>A whole lot of love for ENHYPEN.</p><span class="et-cta">Explore ENCHIN <span class="et-arrow">${iconSvg('out')}</span></span></div>
-  </a>`}
-          />
-        )}
+        <EnchinVoteCards />
         <a
           class="et-card et-calendar"
           href="https://vote.engene.one/"
