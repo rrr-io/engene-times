@@ -241,7 +241,7 @@ export const VOICE: VoiceInterview[] = [
     id: 'iv-jay-jayjonggalaxy',
     part: 2,
     member: 'Jay',
-    handle: '@jayjonggalaxy',
+    handle: '@jayjongalaxy',
     title: 'The moment that started it all',
     quote: 'As long as I still have that love for them, I will always have a reason to continue.',
     words: ['Dare', 'to dream'],
